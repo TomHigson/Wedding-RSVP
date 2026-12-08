@@ -210,23 +210,23 @@ export default function App() {
           <footer className="relative z-10 border-t border-[#CFA95B]/65 bg-[#F4EDE0]/65 py-12 px-5 sm:px-8">
             <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
               <div>
-                <p className="font-serif text-2xl text-[#2B211B]">
+                <p className="font-serif text-2xl sm:text-[1.75rem] text-[#2B211B]">
                   Thomas{' '}
                   <span className="italic gold-foil-text">&amp;</span>{' '}
                   Tiffany
                 </p>
-                <p className="mt-1 text-xs text-[#6F5D4D]">
+                <p className="mt-1.5 text-sm sm:text-base text-[#5A4A3D]">
                   {WEDDING_CONFIG.date.displayLong[language]}{' '}
-                  <span className="text-[#C49A3E]" aria-hidden="true">
+                  <span className="text-[#A27727]" aria-hidden="true">
                     ·
                   </span>{' '}
                   {WEDDING_CONFIG.venue.name}, {WEDDING_CONFIG.venue.postcode}
                 </p>
               </div>
-              <div className="flex items-center gap-6 text-xs text-[#6F5D4D]">
+              <div className="flex items-center gap-6 text-sm sm:text-base text-[#5A4A3D]">
                 <a
                   href="#top"
-                  className="hover:text-[#7E2326] transition-colors"
+                  className="py-1.5 font-medium hover:text-[#7E2326] underline-offset-4 hover:underline transition-colors"
                 >
                   {copy.footer.backToTop}
                 </a>
@@ -234,7 +234,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSwitcherDismissed(false)}
-                    className="hover:text-[#7E2326] transition-colors cursor-pointer"
+                    className="py-1.5 font-medium hover:text-[#7E2326] underline-offset-4 hover:underline transition-colors cursor-pointer"
                   >
                     {copy.footer.openPreviewTools}
                   </button>

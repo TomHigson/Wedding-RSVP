@@ -171,7 +171,7 @@ export function BotanicalDivider({ label }: { label?: string }) {
         <rect x="13" y="25.05" width="6" height="1.5" />
       </svg>
       {label ? (
-        <span className="font-serif italic text-sm text-[#987025] tracking-wide whitespace-nowrap">
+        <span className="font-serif italic text-base sm:text-lg text-[#7A571A] tracking-wide whitespace-nowrap">
           {label}
         </span>
       ) : null}

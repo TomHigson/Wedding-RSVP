@@ -481,7 +481,7 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
               <nav
                 aria-label={copy.gallery.jumpToYearAria}
                 data-testid="timeline-year-nav"
-                className="flex items-center gap-3.5 sm:gap-4"
+                className="flex items-center gap-3.5 sm:gap-5"
               >
                 {yearAnchors.map((anchor) => {
                   const isCurrentYear = activeYear === anchor.year;
@@ -492,10 +492,10 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                       onClick={() => jumpToYear(anchor.firstIndex, anchor.year)}
                       aria-label={`${copy.gallery.jumpToYearAria} ${anchor.year}`}
                       aria-current={isCurrentYear ? 'true' : undefined}
-                      className={`font-serif text-base sm:text-lg tabular-nums pb-0.5 border-b-2 transition-colors cursor-pointer ${
+                      className={`font-serif text-lg sm:text-xl tabular-nums py-1.5 px-1 min-h-[44px] inline-flex items-center border-b-2 transition-colors cursor-pointer ${
                         isCurrentYear
-                          ? 'border-[#7E2326] text-[#7E2326] font-medium'
-                          : 'border-transparent text-[#6F5D4D] hover:text-[#2B211B] hover:border-[#CEB689]'
+                          ? 'border-[#7E2326] text-[#7E2326] font-semibold'
+                          : 'border-transparent text-[#5A4A3D] hover:text-[#2B211B] hover:border-[#CEB689]'
                       }`}
                     >
                       {anchor.year}
@@ -506,7 +506,7 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
             )}
 
             {/* Playback & Step Controls */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsAutoScrollPaused((prev) => !prev)}
@@ -517,12 +517,12 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                     : copy.gallery.pauseAutoScrollAria
                 }
                 data-testid="timeline-autoplay-toggle"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#CEB689] bg-[#FBF7EE] text-[#7E2326] hover:border-[#B58E43] hover:bg-[#F4EBDA] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#CEB689] bg-[#FBF7EE] text-[#7E2326] hover:border-[#B58E43] hover:bg-[#F4EBDA] transition-colors cursor-pointer"
               >
                 {isAutoScrollPaused ? (
-                  <Play className="w-3.5 h-3.5 translate-x-[0.5px]" aria-hidden="true" />
+                  <Play className="w-4 h-4 translate-x-[0.5px]" aria-hidden="true" />
                 ) : (
-                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Pause className="w-4 h-4" aria-hidden="true" />
                 )}
               </button>
               <button
@@ -530,18 +530,18 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                 onClick={() => scrollByStep('prev')}
                 disabled={!canScrollPrev}
                 aria-label={copy.gallery.scrollPrevAria}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#CEB689] bg-[#FBF7EE] text-[#2B211B] hover:border-[#B58E43] hover:text-[#7E2326] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#CEB689] bg-[#FBF7EE] text-[#2B211B] hover:border-[#B58E43] hover:text-[#7E2326] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => scrollByStep('next')}
                 disabled={!canScrollNext}
                 aria-label={copy.gallery.scrollNextAria}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#CEB689] bg-[#FBF7EE] text-[#2B211B] hover:border-[#B58E43] hover:text-[#7E2326] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#CEB689] bg-[#FBF7EE] text-[#2B211B] hover:border-[#B58E43] hover:text-[#7E2326] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -688,7 +688,7 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                                 : undefined
                             }
                             data-testid="timeline-date-label"
-                            className="mt-1.5 text-xs sm:text-[13px] font-medium tracking-wide text-[#5B493B] tabular-nums whitespace-nowrap"
+                            className="mt-2 text-sm sm:text-[15px] font-medium tracking-wide text-[#4A3B30] tabular-nums whitespace-nowrap"
                           >
                             {timelineDateLabel ?? ''}
                           </time>
@@ -703,7 +703,7 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
         {/* Bottom Scrubber Track & Browsing Hint */}
         {photos.length > 0 && (
           <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex-1 sm:max-w-md flex items-center h-6">
+            <div className="flex-1 sm:max-w-md flex items-center h-10">
               <input
                 type="range"
                 min={0}
@@ -716,7 +716,7 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
               />
             </div>
 
-            <p className="text-xs font-serif italic text-[#7D6031]">
+            <p className="text-base font-serif italic text-[#7A571A]">
               {copy.gallery.dragHint}
             </p>
           </div>
@@ -736,17 +736,17 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
             className="relative max-w-4xl w-full flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-full flex items-center justify-between text-[#FAF6EC]/85 text-xs mb-3">
+            <div className="w-full flex items-center justify-between text-[#FAF6EC]/90 text-sm sm:text-base mb-3">
               <div className="flex items-center gap-2.5">
-                <span className="tabular-nums text-[#E5C98E]">
+                <span className="tabular-nums font-medium text-[#E5C98E]">
                   {activeIndex + 1} / {photos.length}
                 </span>
                 {activePhotoDate && (
                   <>
-                    <span aria-hidden="true" className="text-[#E5C98E]/45">
+                    <span aria-hidden="true" className="text-[#E5C98E]/55">
                       ·
                     </span>
-                    <span className="text-[#FAF6EC]/85">{activePhotoDate}</span>
+                    <span className="text-[#FAF6EC]/95">{activePhotoDate}</span>
                   </>
                 )}
               </div>
@@ -754,9 +754,9 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                 type="button"
                 onClick={() => setActiveIndex(null)}
                 aria-label={copy.gallery.closeLightboxAria}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-md text-[#FAF6EC] hover:bg-white/10 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-md text-[#FAF6EC] hover:bg-white/15 transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-6 h-6" />
               </button>
             </div>
 
@@ -769,9 +769,9 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                   )
                 }
                 aria-label={copy.gallery.prevPhotoAria}
-                className="absolute left-2 sm:-left-14 z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#1C1410]/75 border border-[#C6A052]/35 text-[#FAF6EC] hover:bg-[#1C1410] transition-colors cursor-pointer"
+                className="absolute left-2 sm:-left-14 z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#1C1410]/80 border border-[#C6A052]/45 text-[#FAF6EC] hover:bg-[#1C1410] transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-6 h-6" />
               </button>
 
               <img
@@ -787,9 +787,9 @@ export function StoryAndGallery({ language }: StoryAndGalleryProps) {
                   setActiveIndex((activeIndex + 1) % photos.length)
                 }
                 aria-label={copy.gallery.nextPhotoAria}
-                className="absolute right-2 sm:-right-14 z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#1C1410]/75 border border-[#C6A052]/35 text-[#FAF6EC] hover:bg-[#1C1410] transition-colors cursor-pointer"
+                className="absolute right-2 sm:-right-14 z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#1C1410]/80 border border-[#C6A052]/45 text-[#FAF6EC] hover:bg-[#1C1410] transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-6 h-6" />
               </button>
             </div>
           </div>

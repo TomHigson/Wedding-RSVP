@@ -20,7 +20,7 @@ export function LanguageToggle({ language, onChange }: LanguageToggleProps) {
         role="group"
         aria-label={copy.languageControlLabel}
         data-testid="language-slider"
-        className="relative grid grid-cols-2 items-center p-1 w-[164px] rounded-full bg-[#FCF8EE]/94 backdrop-blur-md border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 shadow-md select-none"
+        className="relative grid grid-cols-2 items-center p-1 w-[196px] rounded-full bg-[#FCF8EE]/95 backdrop-blur-md border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 shadow-md select-none"
       >
         {/* Sliding active indicator pill */}
         <span
@@ -35,10 +35,10 @@ export function LanguageToggle({ language, onChange }: LanguageToggleProps) {
           lang="en"
           aria-pressed={!isCantonese}
           onClick={() => onChange('en')}
-          className={`relative z-10 py-1.5 px-2 text-xs font-medium tracking-wide text-center rounded-full transition-colors cursor-pointer ${
+          className={`relative z-10 min-h-[40px] py-2 px-3 text-sm font-medium tracking-wide text-center rounded-full transition-colors cursor-pointer ${
             !isCantonese
               ? 'text-[#FAF6EC]'
-              : 'text-[#4F4035] hover:text-[#2B211B]'
+              : 'text-[#3E3128] hover:text-[#2B211B]'
           }`}
         >
           English
@@ -49,10 +49,10 @@ export function LanguageToggle({ language, onChange }: LanguageToggleProps) {
           lang="zh-HK"
           aria-pressed={isCantonese}
           onClick={() => onChange('yue')}
-          className={`relative z-10 py-1.5 px-2 text-xs font-medium tracking-wide text-center rounded-full transition-colors cursor-pointer ${
+          className={`relative z-10 min-h-[40px] py-2 px-3 text-sm font-medium tracking-wide text-center rounded-full transition-colors cursor-pointer ${
             isCantonese
               ? 'text-[#FAF6EC]'
-              : 'text-[#4F4035] hover:text-[#2B211B]'
+              : 'text-[#3E3128] hover:text-[#2B211B]'
           }`}
         >
           廣東話

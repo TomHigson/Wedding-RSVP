@@ -78,7 +78,7 @@ export function CountdownSection({ language }: CountdownSectionProps) {
       className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-6 sm:py-8"
     >
       <div className="bg-gradient-to-b from-[#FCF8EE]/92 to-[#F5ECDA]/85 gold-card-frame rounded-xl px-5 sm:px-10 py-8 sm:py-10 text-center">
-        <p className="text-xs tracking-[0.24em] uppercase text-[#9E7428] font-medium">
+        <p className="text-sm tracking-[0.18em] uppercase text-[#7A571A] font-semibold">
           {copy.countdown.kicker}
         </p>
 
@@ -95,13 +95,13 @@ export function CountdownSection({ language }: CountdownSectionProps) {
                 className="flex flex-col items-center justify-center px-3"
               >
                 <span
-                  className={`font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-none tabular-nums ${
+                  className={`font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-none tabular-nums ${
                     unit.accent ? 'gold-foil-text font-medium' : 'text-[#2B211B]'
                   }`}
                 >
                   {unit.value}
                 </span>
-                <span className="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#987025]">
+                <span className="mt-2.5 text-sm sm:text-[15px] tracking-[0.14em] uppercase font-medium text-[#7A571A]">
                   {unit.label}
                 </span>
               </div>

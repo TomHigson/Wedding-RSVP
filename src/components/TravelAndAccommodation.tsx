@@ -31,12 +31,12 @@ export function TravelAndAccommodation({
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.16] text-[#2B211B]">
             {copy.travel.heading}
           </h2>
-          <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#4F4035]">
+          <p className="mt-4 text-base sm:text-[17px] leading-[1.75] text-[#3E3128]">
             {copy.travel.intro}
           </p>
 
-          <div className="mt-6 pt-5 border-t border-[#CFA95B]/65 text-sm text-[#6F5D4D] space-y-1.5">
-            <p className="font-medium text-[#2B211B]">
+          <div className="mt-6 pt-5 border-t border-[#CFA95B]/65 text-base text-[#5A4A3D] space-y-1.5">
+            <p className="font-semibold text-[#2B211B]">
               {WEDDING_CONFIG.venue.name}
             </p>
             <p>{WEDDING_CONFIG.venue.fullAddress}</p>
@@ -54,18 +54,18 @@ export function TravelAndAccommodation({
               className="w-full h-full border-0"
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span className="text-[#4F4035]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-base">
+            <span className="text-[#3E3128]">
               {WEDDING_CONFIG.venue.fullAddress}
             </span>
             <a
               href={WEDDING_CONFIG.venue.directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-[#7E2326] hover:text-[#631A1D] hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 py-1.5 font-semibold text-[#7E2326] hover:text-[#631A1D] underline underline-offset-4 whitespace-nowrap"
             >
               {copy.travel.openMaps}
-              <ExternalLink className="w-3.5 h-3.5 text-[#B58B34]" aria-hidden="true" />
+              <ExternalLink className="w-4 h-4 text-[#7A571A]" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -76,50 +76,50 @@ export function TravelAndAccommodation({
         <div className="gold-foil-rule w-full" aria-hidden="true" />
         <div className="pt-12 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#9E7428] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#7A571A] flex items-center justify-center shrink-0">
                 <Train className="w-4 h-4" aria-hidden="true" />
               </span>
-              <h3 className="font-serif text-2xl text-[#2B211B]">
+              <h3 className="font-serif text-2xl sm:text-[1.75rem] text-[#2B211B]">
                 {copy.travel.byTrain}
               </h3>
             </div>
-            <p className="mt-3 text-sm font-medium text-[#2B211B]">
+            <p className="mt-3 text-base font-semibold text-[#2B211B]">
               {WEDDING_CONFIG.venue.trainStation.name[language]}{' '}
-              <span className="text-[#C49A3E]" aria-hidden="true">
+              <span className="text-[#A27727]" aria-hidden="true">
                 ·
               </span>{' '}
               {WEDDING_CONFIG.venue.trainStation.distance[language]}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#4F4035]">
+            <p className="mt-2 text-base leading-[1.75] text-[#3E3128]">
               {WEDDING_CONFIG.venue.trainStation.routeDetails[language]}
             </p>
-            <div className="mt-3 pt-3 border-t border-[#CFA95B]/45">
-              <p className="text-xs font-medium text-[#7E2326]">
+            <div className="mt-4 pt-3.5 border-t border-[#CFA95B]/45">
+              <p className="text-sm sm:text-base font-semibold text-[#7E2326]">
                 {copy.travel.walkingHeading}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[#4F4035]">
+              <p className="mt-1.5 text-base leading-[1.75] text-[#3E3128]">
                 {WEDDING_CONFIG.venue.trainStation.walkingNote[language]}
               </p>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#6F5D4D]">
+            <p className="mt-3.5 text-sm sm:text-[15px] leading-relaxed text-[#5A4A3D]">
               {WEDDING_CONFIG.venue.trainStation.taxiTip[language]}
             </p>
           </div>
 
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#9E7428] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#7A571A] flex items-center justify-center shrink-0">
                 <Car className="w-4 h-4" aria-hidden="true" />
               </span>
-              <h3 className="font-serif text-2xl text-[#2B211B]">
+              <h3 className="font-serif text-2xl sm:text-[1.75rem] text-[#2B211B]">
                 {copy.travel.byCar}
               </h3>
             </div>
-            <p className="mt-3 text-sm font-medium text-[#2B211B]">
+            <p className="mt-3 text-base font-semibold text-[#2B211B]">
               {copy.travel.satNavLabel} {WEDDING_CONFIG.venue.postcode}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#4F4035]">
+            <p className="mt-2 text-base leading-[1.75] text-[#3E3128]">
               {WEDDING_CONFIG.venue.parkingNote[language]}
             </p>
           </div>

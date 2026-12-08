@@ -294,7 +294,7 @@ export function RsvpSection({
       <BotanicalDivider label={copy.rsvp.divider} />
 
       <div className="mt-12 text-center max-w-2xl mx-auto">
-        <p className="text-xs tracking-[0.18em] uppercase text-[#8C6723]">
+        <p className="text-sm sm:text-[15px] tracking-[0.14em] uppercase text-[#7A571A] font-semibold">
           {language === 'en'
             ? `${copy.rsvp.deadlinePrefix} ${WEDDING_CONFIG.date.rsvpDeadline[language]}`
             : `${copy.rsvp.deadlinePrefix}${WEDDING_CONFIG.date.rsvpDeadline[language]}`}
@@ -305,7 +305,7 @@ export function RsvpSection({
           </span>
           {guest.household_name}
         </h2>
-        <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#4F4035]">
+        <p className="mt-3.5 text-base sm:text-[17px] leading-relaxed text-[#3E3128]">
           {copy.rsvp.instructions}
         </p>
       </div>
@@ -316,7 +316,7 @@ export function RsvpSection({
           className="mt-10 bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-10"
         >
           <div className="flex flex-col items-center text-center pb-8 border-b border-[#CFA95B]/50">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-2 ring-[#DFBE72]/35 text-[#9E7428] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-2 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center">
               <Check className="w-6 h-6" aria-hidden="true" />
             </div>
             <h3 className="mt-4 font-serif text-3xl sm:text-4xl text-[#2B211B]">
@@ -324,13 +324,13 @@ export function RsvpSection({
                 ? `${copy.rsvp.confirmThankYou} ${guest.household_name}`
                 : `${copy.rsvp.confirmThankYou}${guest.household_name}`}
             </h3>
-            <p className="mt-2 text-sm sm:text-base text-[#4F4035] max-w-lg">
+            <p className="mt-2.5 text-base sm:text-[17px] leading-relaxed text-[#3E3128] max-w-lg">
               {submittedPayload.responses.some((r) => r.attending === 'Yes')
                 ? copy.rsvp.confirmAttendingBody
                 : copy.rsvp.confirmDeclineBody}
             </p>
             {wasSimulated && (
-              <p className="mt-2 text-xs text-[#6F5D4D]">
+              <p className="mt-2.5 text-sm sm:text-[15px] text-[#5A4A3D]">
                 {copy.rsvp.confirmSimulatedNote}
               </p>
             )}
@@ -338,7 +338,7 @@ export function RsvpSection({
 
           {/* Summary of submitted responses */}
           <div className="mt-7">
-            <h4 className="text-xs tracking-[0.16em] uppercase text-[#8C6723]">
+            <h4 className="text-sm font-semibold tracking-[0.14em] uppercase text-[#7A571A]">
               {copy.rsvp.summaryHeading}
             </h4>
             <ul className="mt-4 divide-y divide-[#DFD0B5]">
@@ -348,19 +348,19 @@ export function RsvpSection({
                   className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
                 >
                   <div>
-                    <p className="font-serif text-xl text-[#2B211B]">
+                    <p className="font-serif text-2xl text-[#2B211B]">
                       {row.guest_name}
                     </p>
-                    <p className="mt-0.5 text-xs sm:text-sm text-[#6F5D4D]">
+                    <p className="mt-1 text-sm sm:text-base text-[#5A4A3D]">
                       {copy.rsvp.summaryDietaryLabel}{' '}
                       {formatDietarySummary(row.dietary_requirements, language)}
                     </p>
                   </div>
                   <span
-                    className={`text-sm font-medium whitespace-nowrap ${
+                    className={`text-base font-semibold whitespace-nowrap ${
                       row.attending === 'Yes'
                         ? 'text-[#7E2326]'
-                        : 'text-[#6F5D4D]'
+                        : 'text-[#5A4A3D]'
                     }`}
                   >
                     {row.attending === 'Yes'
@@ -385,9 +385,9 @@ export function RsvpSection({
                   : copy.rsvp.summaryRoomsPlural;
 
               return (
-                <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-sm text-[#4F4035] space-y-1.5">
+                <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-base text-[#3E3128] space-y-2">
                   <div>
-                    <span className="font-medium text-[#2B211B]">
+                    <span className="font-semibold text-[#2B211B]">
                       {copy.rsvp.summaryOvernightLabel}{' '}
                     </span>
                     {isStaying
@@ -396,7 +396,7 @@ export function RsvpSection({
                   </div>
                   {isStaying && attendingRow.room_requests && (
                     <div>
-                      <span className="font-medium text-[#2B211B]">
+                      <span className="font-semibold text-[#2B211B]">
                         {copy.rsvp.summaryRoomRequestsLabel}{' '}
                       </span>
                       {attendingRow.room_requests}
@@ -407,8 +407,8 @@ export function RsvpSection({
             })()}
 
             {submittedPayload.responses[0]?.update_emails ? (
-              <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-sm text-[#4F4035]">
-                <span className="font-medium text-[#2B211B]">
+              <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-base text-[#3E3128]">
+                <span className="font-semibold text-[#2B211B]">
                   {copy.rsvp.summaryEmailsLabel}{' '}
                 </span>
                 {submittedPayload.responses[0].update_emails}
@@ -416,8 +416,8 @@ export function RsvpSection({
             ) : null}
 
             {submittedPayload.responses[0]?.notes ? (
-              <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-sm text-[#4F4035]">
-                <span className="font-medium text-[#2B211B]">
+              <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-base text-[#3E3128]">
+                <span className="font-semibold text-[#2B211B]">
                   {copy.rsvp.summaryNotesLabel}{' '}
                 </span>
                 {submittedPayload.responses[0].notes}
@@ -429,18 +429,18 @@ export function RsvpSection({
             <button
               type="button"
               onClick={handleDownloadIcs}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3.5 text-base font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md transition-colors cursor-pointer"
             >
-              <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+              <CalendarPlus className="w-5 h-5" aria-hidden="true" />
               {copy.rsvp.addToCalendar}
             </button>
 
             <button
               type="button"
               onClick={() => setSubmittedPayload(null)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-[#2B211B] border border-[#CEB689] hover:border-[#B58E43] rounded-md transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3.5 text-base font-medium text-[#2B211B] border border-[#CEB689] hover:border-[#7A571A] rounded-md transition-colors cursor-pointer"
             >
-              <Edit3 className="w-4 h-4" aria-hidden="true" />
+              <Edit3 className="w-5 h-5" aria-hidden="true" />
               {copy.rsvp.editRsvp}
             </button>
           </div>
@@ -465,7 +465,7 @@ export function RsvpSection({
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h3 className="font-serif text-2xl sm:text-[1.7rem] text-[#2B211B]">
+                      <h3 className="font-serif text-2xl sm:text-[1.85rem] text-[#2B211B]">
                         {member.guest_name}
                       </h3>
                     </div>
@@ -474,7 +474,7 @@ export function RsvpSection({
                     <div
                       role="group"
                       aria-label={`${copy.rsvp.attendanceGroupAria} ${displayLabel}`}
-                      className="flex items-center gap-2.5 shrink-0"
+                      className="flex flex-wrap items-center gap-2.5 shrink-0"
                     >
                       <button
                         type="button"
@@ -485,10 +485,10 @@ export function RsvpSection({
                             attending: 'Yes',
                           }))
                         }
-                        className={`px-5 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[46px] px-5 py-2.5 text-base font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
                           member.attending === 'Yes'
                             ? 'bg-[#7E2326] text-[#FAF6EC] border-[#7E2326]'
-                            : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#B58E43]'
+                            : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#7A571A]'
                         }`}
                       >
                         {copy.rsvp.attendingYes}
@@ -502,7 +502,7 @@ export function RsvpSection({
                             attending: 'No',
                           }))
                         }
-                        className={`px-5 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[46px] px-5 py-2.5 text-base font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
                           member.attending === 'No'
                             ? 'bg-[#2B211B] text-[#FAF6EC] border-[#2B211B]'
                             : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#2B211B]'
@@ -540,10 +540,10 @@ export function RsvpSection({
                           <div className="pt-5 border-t border-[#E6DAC2] space-y-5">
                             {/* Dietary Requirements */}
                             <div>
-                              <p className="text-xs font-medium tracking-wide uppercase text-[#8C6723]">
+                              <p className="text-sm font-semibold tracking-wider uppercase text-[#7A571A]">
                                 {copy.rsvp.dietaryHeading} {displayLabel}
                               </p>
-                              <div className="mt-2.5 flex flex-wrap gap-2">
+                              <div className="mt-3 flex flex-wrap gap-2.5">
                                 {WEDDING_CONFIG.dietaryOptions.map((option) => {
                                   const selected = member.dietaryTags.includes(
                                     option.value
@@ -557,10 +557,10 @@ export function RsvpSection({
                                       onClick={() =>
                                         toggleDietaryTag(index, option.value)
                                       }
-                                      className={`px-3.5 py-1.5 text-xs sm:text-sm rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                                      className={`min-h-[44px] px-4 py-2 text-sm sm:text-base rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                                         selected
-                                          ? 'bg-[#7E2326]/10 border-[#7E2326] text-[#7E2326] font-medium'
-                                          : 'bg-[#FAF6EE] border-[#D6C29C] text-[#4F4035] hover:border-[#B58E43]'
+                                          ? 'bg-[#7E2326]/10 border-[#7E2326] text-[#7E2326] font-semibold'
+                                          : 'bg-[#FAF6EE] border-[#D6C29C] text-[#3E3128] hover:border-[#7A571A]'
                                       }`}
                                     >
                                       {selected ? `✓ ${tagLabel}` : tagLabel}
@@ -568,7 +568,7 @@ export function RsvpSection({
                                   );
                                 })}
                               </div>
-                              <div className="mt-3">
+                              <div className="mt-3.5">
                                 <label
                                   htmlFor={`dietary-custom-${index}`}
                                   className="sr-only"
@@ -586,7 +586,7 @@ export function RsvpSection({
                                     }))
                                   }
                                   placeholder={copy.rsvp.dietaryPlaceholder}
-                                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#8E7B68] focus:border-[#B58E43] focus:outline-none"
+                                  className="w-full px-4 py-3 text-base bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
                                 />
                               </div>
                             </div>
@@ -625,33 +625,33 @@ export function RsvpSection({
               >
                 <div className="pt-6 border-t border-[#DFD0B5] space-y-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#A47C30] flex items-center justify-center shrink-0">
-                      <BedDouble className="w-4 h-4" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#7A571A] flex items-center justify-center shrink-0">
+                      <BedDouble className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-[#2B211B]">
+                    <h3 className="font-serif text-2xl sm:text-[1.7rem] text-[#2B211B]">
                       {copy.rsvp.overnightHeading}
                     </h3>
                   </div>
 
-                  <div className="p-4 sm:p-5 rounded-xl bg-[#F4EDE0]/75 border border-[#DECBA8] text-xs sm:text-sm leading-relaxed text-[#4F4035] space-y-2">
-                    <p className="text-[#2B211B]">
+                  <div className="p-4 sm:p-5 rounded-xl bg-[#F4EDE0]/75 border border-[#DECBA8] text-base leading-relaxed text-[#3E3128] space-y-2.5">
+                    <p className="font-medium text-[#2B211B]">
                       {copy.rsvp.overnightRateHighlight}
                     </p>
                     <p>{copy.rsvp.overnightBedsNote}</p>
-                    <p className="font-medium text-[#7E2326]">
+                    <p className="font-semibold text-[#7E2326]">
                       {copy.rsvp.overnightPaymentNote}
                     </p>
                   </div>
 
                   {/* Single Yes / No toggle for the party (styled to match Attending controls) */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <p className="text-sm font-medium text-[#2B211B]">
+                    <p className="text-base font-medium text-[#2B211B]">
                       {copy.rsvp.overnightQuestion}
                     </p>
                     <div
                       role="group"
                       aria-label={copy.rsvp.overnightGroupAria}
-                      className="flex items-center gap-2.5 shrink-0"
+                      className="flex flex-wrap items-center gap-2.5 shrink-0"
                     >
                       <button
                         type="button"
@@ -661,10 +661,10 @@ export function RsvpSection({
                           if (roomsNeeded < 1) setRoomsNeeded(1);
                           if (validationErrors.length > 0) setValidationErrors([]);
                         }}
-                        className={`px-5 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[46px] px-5 py-2.5 text-base font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
                           stayingOvernight === 'Yes'
                             ? 'bg-[#7E2326] text-[#FAF6EC] border-[#7E2326]'
-                            : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#B58E43]'
+                            : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#7A571A]'
                         }`}
                       >
                         {copy.rsvp.overnightYes}
@@ -676,7 +676,7 @@ export function RsvpSection({
                           setStayingOvernight('No');
                           if (validationErrors.length > 0) setValidationErrors([]);
                         }}
-                        className={`px-5 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[46px] px-5 py-2.5 text-base font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
                           stayingOvernight === 'No'
                             ? 'bg-[#2B211B] text-[#FAF6EC] border-[#2B211B]'
                             : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#2B211B]'
@@ -714,11 +714,11 @@ export function RsvpSection({
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <label
                               htmlFor="rsvp-rooms-needed"
-                              className="text-sm font-medium text-[#2B211B]"
+                              className="text-base font-medium text-[#2B211B]"
                             >
                               {copy.rsvp.roomsNeededLabel}
                             </label>
-                            <div className="inline-flex items-center gap-2 self-start sm:self-auto">
+                            <div className="inline-flex items-center gap-2.5 self-start sm:self-auto">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -726,9 +726,9 @@ export function RsvpSection({
                                 }
                                 disabled={roomsNeeded <= 1}
                                 aria-label={copy.rsvp.roomsDecreaseAria}
-                                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#B58E43] disabled:opacity-40 transition-colors cursor-pointer"
+                                className="w-11 h-11 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#7A571A] disabled:opacity-40 transition-colors cursor-pointer"
                               >
-                                <Minus className="w-4 h-4" aria-hidden="true" />
+                                <Minus className="w-5 h-5" aria-hidden="true" />
                               </button>
                               <input
                                 id="rsvp-rooms-needed"
@@ -744,7 +744,7 @@ export function RsvpSection({
                                     );
                                   }
                                 }}
-                                className="w-16 px-2.5 py-2 text-center text-sm font-medium tabular-nums bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] focus:border-[#B58E43] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="w-16 h-11 px-2.5 text-center text-base font-semibold tabular-nums bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] focus:border-[#7A571A] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               />
                               <button
                                 type="button"
@@ -753,9 +753,9 @@ export function RsvpSection({
                                 }
                                 disabled={roomsNeeded >= 3}
                                 aria-label={copy.rsvp.roomsIncreaseAria}
-                                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#B58E43] disabled:opacity-40 transition-colors cursor-pointer"
+                                className="w-11 h-11 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#7A571A] disabled:opacity-40 transition-colors cursor-pointer"
                               >
-                                <Plus className="w-4 h-4" aria-hidden="true" />
+                                <Plus className="w-5 h-5" aria-hidden="true" />
                               </button>
                             </div>
                           </div>
@@ -763,11 +763,11 @@ export function RsvpSection({
                           <div>
                             <label
                               htmlFor="rsvp-room-requests"
-                              className="block text-sm font-medium text-[#2B211B]"
+                              className="block text-base font-medium text-[#2B211B]"
                             >
                               {copy.rsvp.roomRequestsLabel}
                             </label>
-                            <p className="mt-1 text-xs text-[#6F5D4D]">
+                            <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[#5A4A3D]">
                               {copy.rsvp.roomRequestsHelp}
                             </p>
                             <textarea
@@ -776,7 +776,7 @@ export function RsvpSection({
                               value={roomRequests}
                               onChange={(e) => setRoomRequests(e.target.value)}
                               placeholder={copy.rsvp.roomRequestsPlaceholder}
-                              className="mt-2 w-full px-3.5 py-2.5 text-sm bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#8E7B68] focus:border-[#B58E43] focus:outline-none resize-y"
+                              className="mt-2.5 w-full px-4 py-3 text-base bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none resize-y"
                             />
                           </div>
                         </div>
@@ -794,14 +794,14 @@ export function RsvpSection({
             className="pt-6 border-t border-[#DFD0B5] space-y-4"
           >
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#A47C30] flex items-center justify-center shrink-0 mt-0.5">
-                <Mail className="w-4 h-4" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#7A571A] flex items-center justify-center shrink-0 mt-0.5">
+                <Mail className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-serif text-xl sm:text-2xl text-[#2B211B]">
+                <h3 className="font-serif text-2xl sm:text-[1.7rem] text-[#2B211B]">
                   {copy.rsvp.emailUpdatesHeading}
                 </h3>
-                <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#4F4035]">
+                <p className="mt-1.5 text-base leading-relaxed text-[#3E3128]">
                   {hasKnownEmail
                     ? copy.rsvp.emailKnownMessage
                     : copy.rsvp.emailUnknownMessage}
@@ -815,9 +815,9 @@ export function RsvpSection({
                 {knownEmails.map((email) => (
                   <span
                     key={email}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-[#7E2326] bg-[#FDFBF7] border border-[#D4BF96] rounded-md"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 text-sm sm:text-base font-medium text-[#7E2326] bg-[#FDFBF7] border border-[#D4BF96] rounded-md"
                   >
-                    <Mail className="w-3.5 h-3.5 shrink-0 text-[#A47C30]" aria-hidden="true" />
+                    <Mail className="w-4 h-4 shrink-0 text-[#7A571A]" aria-hidden="true" />
                     <span className="break-all">{email}</span>
                   </span>
                 ))}
@@ -830,7 +830,7 @@ export function RsvpSection({
                 <button
                   type="button"
                   onClick={() => setShowAdditionalEmailInput(true)}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#7E2326] hover:text-[#631A1D] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 py-1.5 text-base font-semibold text-[#7E2326] hover:text-[#631A1D] underline underline-offset-4 cursor-pointer"
                 >
                   {copy.rsvp.emailKnownAddToggle}
                 </button>
@@ -861,12 +861,12 @@ export function RsvpSection({
                 >
                   <div className="space-y-3 pt-1">
                     {hasKnownEmail && (
-                      <p className="text-xs text-[#6F5D4D]">
+                      <p className="text-sm sm:text-[15px] leading-relaxed text-[#5A4A3D]">
                         {copy.rsvp.emailKnownAddPrompt}
                       </p>
                     )}
 
-                    <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2.5">
                       <label htmlFor="rsvp-update-email" className="sr-only">
                         {copy.rsvp.emailInputLabel}
                       </label>
@@ -880,12 +880,12 @@ export function RsvpSection({
                         }}
                         onKeyDown={handleEmailKeyDown}
                         placeholder={copy.rsvp.emailInputPlaceholder}
-                        className="flex-1 px-3.5 py-2.5 text-sm bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#8E7B68] focus:border-[#B58E43] focus:outline-none"
+                        className="flex-1 px-4 py-3 text-base bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleAddEmails}
-                        className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium text-[#7E2326] bg-[#EFE6D4] hover:bg-[#E5D7BC] border border-[#CEB689] rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-5 py-3 text-base font-medium text-[#7E2326] bg-[#EFE6D4] hover:bg-[#E5D7BC] border border-[#CEB689] rounded-md transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Plus className="w-4 h-4" aria-hidden="true" />
                         {copy.rsvp.emailAddButton}
@@ -893,14 +893,14 @@ export function RsvpSection({
                     </div>
 
                     {emailInputError && (
-                      <p role="alert" className="text-xs text-[#9E2A2B]">
+                      <p role="alert" className="text-sm sm:text-base font-medium text-[#8C1D1F]">
                         {emailInputError}
                       </p>
                     )}
 
                     {additionalEmails.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#6F5D4D]">
+                        <p className="text-sm sm:text-[15px] font-medium text-[#5A4A3D]">
                           {hasKnownEmail
                             ? copy.rsvp.emailAdditionalHeading
                             : copy.rsvp.emailAddedHeading}
@@ -909,16 +909,16 @@ export function RsvpSection({
                           {additionalEmails.map((email) => (
                             <li
                               key={email}
-                              className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 text-xs sm:text-sm text-[#2B211B] bg-[#FAF6EE] border border-[#D4BF96] rounded-md"
+                              className="inline-flex items-center gap-1.5 pl-3.5 pr-1.5 py-1.5 text-sm sm:text-base text-[#2B211B] bg-[#FAF6EE] border border-[#D4BF96] rounded-md"
                             >
                               <span className="break-all">{email}</span>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveAdditionalEmail(email)}
                                 aria-label={`${copy.rsvp.emailRemoveAria}: ${email}`}
-                                className="inline-flex items-center justify-center w-6 h-6 rounded text-[#6F5D4D] hover:text-[#2B211B] hover:bg-[#E5D7BC] transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded text-[#5A4A3D] hover:text-[#2B211B] hover:bg-[#E5D7BC] transition-colors cursor-pointer"
                               >
-                                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                                <X className="w-4 h-4" aria-hidden="true" />
                               </button>
                             </li>
                           ))}
@@ -935,18 +935,20 @@ export function RsvpSection({
           <div className="pt-6 border-t border-[#DFD0B5]">
             <label
               htmlFor="shared-notes"
-              className="block text-sm font-medium text-[#2B211B]"
+              className="block text-base font-medium text-[#2B211B]"
             >
               {copy.rsvp.notesLabel}
             </label>
-            <p className="mt-1 text-xs text-[#6F5D4D]">{copy.rsvp.notesHelp}</p>
+            <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[#5A4A3D]">
+              {copy.rsvp.notesHelp}
+            </p>
             <textarea
               id="shared-notes"
               rows={3}
               value={sharedNotes}
               onChange={(e) => setSharedNotes(e.target.value)}
               placeholder={copy.rsvp.notesPlaceholder}
-              className="mt-2.5 w-full px-4 py-3 text-sm bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#8E7B68] focus:border-[#B58E43] focus:outline-none resize-y"
+              className="mt-2.5 w-full px-4 py-3 text-base bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none resize-y"
             />
           </div>
 
@@ -954,9 +956,9 @@ export function RsvpSection({
           {validationErrors.length > 0 && (
             <div
               role="alert"
-              className="p-4 bg-[#F9ECEA] border border-[#DFB4B0] rounded-lg text-sm text-[#7E2326]"
+              className="p-4 bg-[#F9ECEA] border border-[#DFB4B0] rounded-lg text-base text-[#7E2326]"
             >
-              <ul className="list-disc pl-5 space-y-1">
+              <ul className="list-disc pl-5 space-y-1.5">
                 {validationErrors.map((err, i) => (
                   <li key={i}>{err}</li>
                 ))}
@@ -967,7 +969,7 @@ export function RsvpSection({
           {submitError && (
             <div
               role="alert"
-              className="p-4 bg-[#F9ECEA] border border-[#DFB4B0] rounded-lg text-sm text-[#7E2326]"
+              className="p-4 bg-[#F9ECEA] border border-[#DFB4B0] rounded-lg text-base text-[#7E2326]"
             >
               {submitError}
             </div>
@@ -975,7 +977,7 @@ export function RsvpSection({
 
           {/* Submit / Update CTA */}
           <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs text-[#6F5D4D]">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-[#5A4A3D]">
               {isPreviewMode
                 ? copy.rsvp.previewFooterNote
                 : copy.rsvp.liveFooterNote}
@@ -983,7 +985,7 @@ export function RsvpSection({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-8 py-3.5 text-sm font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+              className="min-h-[50px] px-8 py-3.5 text-base font-semibold text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               {isSubmitting
                 ? copy.rsvp.submittingButton

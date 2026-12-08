@@ -7,6 +7,7 @@ import redSplashImg from '../assets/swatches/red.webp';
 
 interface DressCodeSectionProps {
   language: LanguageCode;
+  embedded?: boolean;
 }
 
 const SWATCH_IMAGES: Record<
@@ -30,14 +31,19 @@ const SWATCH_IMAGES: Record<
   },
 };
 
-export function DressCodeSection({ language }: DressCodeSectionProps) {
+export function DressCodeSection({
+  language,
+  embedded = false,
+}: DressCodeSectionProps) {
   const copy = getCopy(language);
 
   return (
     <section
       id="dress-code"
       data-testid="dress-code-section"
-      className="relative max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"
+      className={`relative max-w-6xl mx-auto px-5 sm:px-8 ${
+        embedded ? 'py-10 sm:py-14' : 'py-14 sm:py-20'
+      }`}
     >
       <BotanicalDivider label={copy.dressCode.divider} />
 
@@ -48,15 +54,15 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
             {copy.dressCode.heading}
           </h2>
 
-          <p className="mt-5 text-base sm:text-[17px] leading-[1.8] text-[#3E3128]">
+          <p className="mt-5 text-[15.5px] sm:text-[16.5px] leading-[1.78] text-[#3E3128]">
             {copy.dressCode.comfortParagraph}
           </p>
 
           <div className="mt-7 pt-6 border-t border-[#CFA95B]/65">
-            <h3 className="font-serif text-2xl text-[#7E2326]">
+            <h3 className="font-serif text-[1.35rem] text-[#7E2326]">
               {copy.dressCode.footwearHeading}
             </h3>
-            <p className="mt-2 text-base leading-[1.75] text-[#5A4A3D]">
+            <p className="mt-2 text-[15px] sm:text-[15.5px] leading-relaxed text-[#5A4A3D]">
               {copy.dressCode.footwearParagraph}
             </p>
           </div>
@@ -64,10 +70,10 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
 
         {/* Right wedding colour palette swatches */}
         <div className="lg:col-span-5 bg-[#FDFBF7]/94 gold-card-frame rounded-xl p-6 sm:p-8">
-          <h3 className="font-serif text-2xl sm:text-[1.7rem] text-[#2B211B]">
+          <h3 className="font-serif text-2xl sm:text-[1.6rem] text-[#2B211B]">
             {copy.dressCode.paletteHeading}
           </h3>
-          <p className="mt-2.5 text-base leading-relaxed text-[#5A4A3D]">
+          <p className="mt-2 text-[15px] leading-relaxed text-[#5A4A3D]">
             {copy.dressCode.paletteDescription}
           </p>
 
@@ -91,7 +97,7 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
                     decoding="async"
                     className={`w-20 h-20 sm:w-24 sm:h-24 object-contain select-none ${asset.blendClass} ${asset.scaleClass}`}
                   />
-                  <span className="text-sm sm:text-base font-medium text-[#2B211B] tracking-wide">
+                  <span className="text-[13.5px] sm:text-[15px] font-medium text-[#2B211B] tracking-wide">
                     {swatch.name[language]}
                   </span>
                 </li>

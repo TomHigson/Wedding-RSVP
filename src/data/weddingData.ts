@@ -57,6 +57,21 @@ export interface DietaryOption {
   label: LocalizedText;
 }
 
+export interface NearbyHotel {
+  id: string;
+  name: string;
+  area: LocalizedText;
+  distance: LocalizedText;
+  description: LocalizedText;
+  mapsUrl: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: LocalizedText;
+  answer: LocalizedText;
+}
+
 export const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbye_cgdl0vGjhi_8NCxXCfodpJ39AkXyqA5yTkjNwOLJs3D5494o42XpqO6arzpFKkC/exec';
 
@@ -402,6 +417,131 @@ export const WEDDING_CONFIG = {
     { value: 'Dairy-Free', label: { en: 'Dairy-Free', yue: '無乳製品' } },
     { value: 'Nut Allergy', label: { en: 'Nut Allergy', yue: '果仁敏感' } },
   ] as DietaryOption[],
+  accommodation: {
+    nearbyHotels: [
+      {
+        id: 'premier-inn-wokingham',
+        name: 'Premier Inn Wokingham Town Centre',
+        area: {
+          en: 'Wokingham Town Centre',
+          yue: 'Wokingham 市中心',
+        },
+        distance: {
+          en: '~1.3 miles · ~5 mins by taxi',
+          yue: '約 1.3 英里 · 乘的士約 5 分鐘',
+        },
+        description: {
+          en: 'A straightforward, comfortable town-centre option close to Wokingham Station and local shops and cafés.',
+          yue: '位於市中心、交通方便嘅舒適酒店，鄰近 Wokingham 火車站及市內餐廳商店。',
+        },
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Premier+Inn+Wokingham+Town+Centre',
+      },
+      {
+        id: 'the-rose-inn',
+        name: 'The Rose Inn',
+        area: {
+          en: 'Market Place, Wokingham',
+          yue: 'Wokingham 市集廣場（Market Place）',
+        },
+        distance: {
+          en: '~1.4 miles · ~5 mins by taxi',
+          yue: '約 1.4 英里 · 乘的士約 5 分鐘',
+        },
+        description: {
+          en: 'A characterful boutique pub with stylish guest rooms right in the heart of Wokingham.',
+          yue: '位於 Wokingham 市中心嘅特色精品英式旅舍連餐廳，房間佈置雅緻。',
+        },
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=The+Rose+Inn+Market+Place+Wokingham',
+      },
+      {
+        id: 'holiday-inn-winnersh',
+        name: 'Holiday Inn Reading M4, Jct. 10',
+        area: {
+          en: 'Winnersh Triangle',
+          yue: 'Winnersh Triangle',
+        },
+        distance: {
+          en: '~2.2 miles · ~8 mins by taxi',
+          yue: '約 2.2 英里 · 乘的士約 8 分鐘',
+        },
+        description: {
+          en: 'Modern full-service hotel with leisure facilities and direct access to the M4 and Winnersh Triangle station.',
+          yue: '設備齊全嘅現代化酒店，附設康樂設施，連接 M4 公路及 Winnersh Triangle 火車站。',
+        },
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Holiday+Inn+Reading+M4+Jct+10+Winnersh',
+      },
+      {
+        id: 'easthampstead-park',
+        name: 'Easthampstead Park',
+        area: {
+          en: 'Peacock Lane, Wokingham',
+          yue: 'Wokingham Peacock Lane',
+        },
+        distance: {
+          en: '~3.2 miles · ~10 mins by taxi',
+          yue: '約 3.2 英里 · 乘的士約 10 分鐘',
+        },
+        description: {
+          en: 'A Victorian country-house hotel set in tranquil Berkshire parkland just south of Wokingham.',
+          yue: '座落於 Wokingham 南面寧靜園林之中嘅維多利亞式莊園酒店。',
+        },
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Easthampstead+Park+Wokingham',
+      },
+    ] as NearbyHotel[],
+  },
+  faq: {
+    // Add more questions and answers here anytime — they render automatically in the FAQ view
+    items: [
+      {
+        id: 'update-rsvp',
+        question: {
+          en: 'Can I update my RSVP after submitting?',
+          yue: '提交回覆之後，仲可以更改資料嗎？',
+        },
+        answer: {
+          en: 'Yes — simply revisit your personal invitation link at any time before 1st May 2027 to update your attendance, dietary notes, or room requests.',
+          yue: '可以！只要喺 2027年5月1日 之前重開你嘅專屬邀請連結，就可以隨時更新出席狀況、飲食要求或房間安排。',
+        },
+      },
+      {
+        id: 'checkin-baggage',
+        question: {
+          en: 'When can overnight guests check in to their rooms?',
+          yue: '留宿賓客幾點可以辦理入住手續？',
+        },
+        answer: {
+          en: 'Guests are welcome to leave baggage at reception upon arrival. Hotel rooms at Cantley House will be ready from 15:00 so you can check in before the wedding breakfast.',
+          yue: '賓客到達時可以先將行李寄存於酒店前台；Cantley House 客房會於下午 15:00 開放入住，方便大家喺婚禮午宴前安頓行李。',
+        },
+      },
+      {
+        id: 'overnight-parking',
+        question: {
+          en: 'Is parking available, and can cars be left overnight?',
+          yue: '場地有泊車位嗎？車輛可唔可以停泊過夜？',
+        },
+        answer: {
+          en: 'Yes, complimentary guest parking is available directly on the Cantley House grounds. Cars may be left overnight and collected by 11:00 on Sunday morning.',
+          yue: '有，Cantley House 莊園內設有免費賓客泊車位。車輛可以停泊過夜，並於星期日早上 11:00 前取車即可。',
+        },
+      },
+      {
+        id: 'pets',
+        question: {
+          en: 'Are pets welcome?',
+          yue: '可以帶寵物出席嗎？',
+        },
+        answer: {
+          en: 'Yes, pets are welcome! Please note that if you are staying overnight at Cantley House, the hotel charges an additional £25 per night for them to stay in your room — just let us know in your room requests on the RSVP form so we can arrange it for you.',
+          yue: '歡迎帶同寵物出席！如果你打算喺 Cantley House 留宿，請留意酒店會就寵物入住客房收取每晚額外 £25 費用——記得喺回覆出席（RSVP）表格嘅房間特別要求入面話我哋知，方便我哋為你安排。',
+        },
+      },
+    ] as FaqItem[],
+  },
   galleryManifestUrl: '/gallery/manifest.json',
   previewGuests: {
     all_day: {

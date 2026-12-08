@@ -3,6 +3,30 @@ import type { LanguageCode } from './weddingData';
 export const UI_COPY = {
   en: {
     languageControlLabel: 'Switch language',
+    nav: {
+      ariaLabel: 'Primary navigation',
+      menuButton: 'Menu',
+      closeMenu: 'Close menu',
+      brandAria: 'Go to Welcome',
+      switchToOtherLang: '廣東話',
+      languageLabel: 'Language',
+      previousView: 'Previous',
+      nextView: 'Next',
+      views: {
+        welcome: 'Welcome',
+        schedule: 'The Day',
+        travel: 'Travel',
+        story: 'Our Story',
+        faq: 'FAQ',
+        rsvp: 'RSVP',
+      },
+    },
+    welcomeCta: {
+      rsvpButton: 'Kindly Reply (RSVP)',
+      exploreLabel: 'Explore the wedding details',
+      scheduleLink: 'View Order of the Day',
+      faqLink: 'Dress Code, Hotels & FAQ',
+    },
     gate: {
       title: 'Private Wedding Invitation',
       description:
@@ -69,7 +93,7 @@ export const UI_COPY = {
         'Some of the celebration will take place outdoors on the gardens and lawn, so please bear this in mind when choosing your shoes.',
       paletteHeading: 'Our Wedding Colours',
       paletteDescription:
-        'Our celebration is styled around cream, red, and gold.',
+        'Please wear whatever colours you feel most comfortable in — though if you would like to match our wedding colours, our celebration is styled around cream, red, and gold.',
     },
     gifts: {
       divider: 'Gifts',
@@ -179,6 +203,50 @@ export const UI_COPY = {
       addToCalendar: 'Add to Calendar (.ics)',
       editRsvp: 'Update RSVP',
       attendanceGroupAria: 'Attendance for',
+      reactionAttending: "We can't wait to celebrate with you!",
+      reactionNotAttending:
+        "So sorry you can't make it! You'll be missed on the day. Let's celebrate together another time.",
+    },
+    faq: {
+      divider: 'Questions & Details',
+      heading: 'Frequently Asked Questions',
+      intro:
+        'Everything you need to plan your weekend at Cantley House — from what to wear and wedding gifts to staying overnight.',
+      jumpNavAria: 'Jump to FAQ section',
+      jumpDressCode: 'Dress Code',
+      jumpGifts: 'Gifts',
+      jumpCantleyStay: 'Cantley House Stay',
+      jumpOtherHotels: 'Other Hotels',
+      jumpMoreQuestions: 'More Questions',
+      stayDivider: 'Accommodation',
+      stayHeading: 'Staying at Cantley House',
+      stayIntro:
+        'We would love for you to wake up at the estate with us the morning after the celebration.',
+      stayRateLabel: 'Wedding Guest Rate',
+      stayRateValue: '£120 per room',
+      stayRateDetail:
+        'For the night of Saturday 14th August 2027 — breakfast on Sunday morning at 10:00 is included with all rooms.',
+      stayBedsLabel: 'Rooms & Additional Beds',
+      stayBedsDetail:
+        'Rooms come with double beds, and additional beds can be added for £25 per bed.',
+      stayCheckInLabel: 'Baggage & Check-In',
+      stayCheckInDetail:
+        'Leave your bags at reception upon arrival; rooms are available from 15:00 before the wedding breakfast.',
+      stayBookingNoteHeading: 'How to Reserve Your Room',
+      stayBookingNote:
+        'Please do not book directly through the hotel — let us know on your RSVP and pay us directly so we can arrange your room(s) for you.',
+      stayRsvpCta: 'Request Rooms on Your RSVP',
+      otherHotelsDivider: 'Nearby Stays',
+      otherHotelsHeading: 'Other Hotel Options',
+      otherHotelsIntro:
+        'We’d love you to stay with us at Cantley House if possible, though if you prefer to arrange your own stay nearby — or if rooms at Cantley House fill up — there are alternative hotels within a taxi ride of the venue.',
+      otherHotelsDirectNote:
+        'Please book any of these nearby hotels directly with the property.',
+      viewOnMaps: 'View on Google Maps',
+      moreQuestionsDivider: 'Good to Know',
+      moreQuestionsHeading: 'More Questions',
+      moreQuestionsIntro:
+        'A few quick answers to common questions — we will continue adding more helpful details here as the day approaches.',
     },
     footer: {
       backToTop: 'Back to top',
@@ -187,6 +255,30 @@ export const UI_COPY = {
   },
   yue: {
     languageControlLabel: '切換語言',
+    nav: {
+      ariaLabel: '主導覽選單',
+      menuButton: '選單',
+      closeMenu: '關閉選單',
+      brandAria: '返回歡迎頁',
+      switchToOtherLang: 'English',
+      languageLabel: '語言',
+      previousView: '上一頁',
+      nextView: '下一頁',
+      views: {
+        welcome: '歡迎',
+        schedule: '當日行程',
+        travel: '交通指南',
+        story: '我哋嘅故事',
+        faq: '常見問題',
+        rsvp: '回覆出席',
+      },
+    },
+    welcomeCta: {
+      rsvpButton: '敬請賜覆（回覆出席）',
+      exploreLabel: '瀏覽婚禮詳情',
+      scheduleLink: '查看當日行程',
+      faqLink: '服裝、住宿及常見問題',
+    },
     gate: {
       title: '私人婚禮邀請',
       description:
@@ -252,7 +344,7 @@ export const UI_COPY = {
         '部分慶祝活動會喺戶外花園同草地進行，揀鞋嘅時候可以留意返方便行草地嘅款式。',
       paletteHeading: '婚禮主題色調',
       paletteDescription:
-        '我哋嘅婚禮以米白色、紅色同金色作為主題色調。',
+        '歡迎你穿著任何令你覺得自在舒服嘅顏色——如果你希望配合婚禮主題色調，我哋嘅婚禮係以米白色、紅色同金色為主。',
     },
     gifts: {
       divider: '賀禮心意',
@@ -355,6 +447,50 @@ export const UI_COPY = {
       addToCalendar: '加入日曆 (.ics)',
       editRsvp: '更改回覆',
       attendanceGroupAria: '出席意願：',
+      reactionAttending: '我哋急不及待想同你一齊慶祝！',
+      reactionNotAttending:
+        '好可惜你當日未能出席，我哋當日一定會掛住你！遲啲再約時間一齊慶祝啦。',
+    },
+    faq: {
+      divider: '常見問題與詳情',
+      heading: '常見問題',
+      intro:
+        '喺呢度可以搵到參加 Cantley House 婚禮週末嘅所有實用資訊——由當日衣著、賀禮心意，以至住宿同附近酒店選擇。',
+      jumpNavAria: '跳至常見問題分類',
+      jumpDressCode: '服裝建議',
+      jumpGifts: '賀禮心意',
+      jumpCantleyStay: '留宿 Cantley House',
+      jumpOtherHotels: '其他酒店',
+      jumpMoreQuestions: '更多問題',
+      stayDivider: '住宿安排',
+      stayHeading: '留宿 Cantley House',
+      stayIntro:
+        '我哋好期待婚禮翌日早上同大家喺莊園一齊享用早餐。',
+      stayRateLabel: '婚禮賓客優惠房價',
+      stayRateValue: '每間房 £120',
+      stayRateDetail:
+        '適用於 2027年8月14日（星期六）晚——房價已包括星期日早上 10:00 早餐。',
+      stayBedsLabel: '房型及加床',
+      stayBedsDetail:
+        '所有客房均設雙人床，如有需要可加床，每張加床 £25。',
+      stayCheckInLabel: '行李寄存及入住時間',
+      stayCheckInDetail:
+        '到達時可先將行李寄存於前台；客房會於 15:00 開放入住，方便大家喺婚禮午宴前安頓。',
+      stayBookingNoteHeading: '預訂方法',
+      stayBookingNote:
+        '請唔好直接經酒店預訂——請喺回覆出席（RSVP）表格話我哋知並直接付款俾我哋，方便我哋為你統一安排房間。',
+      stayRsvpCta: '前往回覆出席預訂房間',
+      otherHotelsDivider: '附近其他酒店',
+      otherHotelsHeading: '其他酒店選擇',
+      otherHotelsIntro:
+        '如果可以嘅話，我哋非常希望你哋同我哋一齊留宿 Cantley House；不過如果你想自行安排附近住宿，又或者 Cantley House 客房額滿，場地附近亦有其他酒店選擇，乘搭的士即可到達。',
+      otherHotelsDirectNote:
+        '以上附近酒店請直接向各酒店預訂。',
+      viewOnMaps: '喺 Google 地圖查看',
+      moreQuestionsDivider: '實用資訊',
+      moreQuestionsHeading: '更多問題',
+      moreQuestionsIntro:
+        '以下係幾條常見問題嘅簡短解答——隨住婚禮日子臨近，我哋會繼續喺度補充更多實用資料。',
     },
     footer: {
       backToTop: '返回頂部',

@@ -1,4 +1,4 @@
-import arrivalIllustration from '../assets/itinerary/arrival.webp';
+import arrivalIllustration from '../assets/images/arrival_luggage_icon_1796773677053.jpg';
 import breakfastIllustration from '../assets/itinerary/breakfast.webp';
 import cakeDanceIllustration from '../assets/itinerary/cake.webp';
 import canapesIllustration from '../assets/itinerary/canapes.webp';
@@ -47,7 +47,7 @@ export function TimetableSection({
   return (
     <section
       id="schedule"
-      className="relative max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"
+      className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-10"
     >
       <BotanicalDivider label={copy.timetable.divider} />
 
@@ -55,7 +55,7 @@ export function TimetableSection({
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.16] text-[#2B211B]">
           {copy.timetable.heading}
         </h2>
-        <p className="mt-3 text-base sm:text-[17px] leading-relaxed text-[#5A4A3D]">
+        <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#5A4A3D]">
           {copy.timetable.subtitle}
         </p>
       </div>
@@ -70,14 +70,14 @@ export function TimetableSection({
             return (
               <li
                 key={`${inviteType}-${item.time}-${item.title.en}`}
-                className={item.dayBanner ? 'pt-7 pb-5 sm:pt-8 sm:pb-6' : 'py-5 sm:py-6'}
+                className={item.dayBanner ? 'pt-6 pb-4 sm:pt-7 sm:pb-5' : 'py-4 sm:py-5'}
               >
                 {item.dayBanner && (
-                  <p className="mb-3 text-sm font-semibold tracking-[0.14em] uppercase text-[#7A571A]">
+                  <p className="mb-3 text-[13px] sm:text-sm font-medium tracking-[0.16em] uppercase text-[#7A571A]">
                     {item.dayBanner[language]}
                   </p>
                 )}
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[76px_108px_1fr] lg:grid-cols-[84px_120px_1fr] gap-x-4 sm:gap-x-6 items-center">
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[76px_104px_1fr] lg:grid-cols-[84px_116px_1fr] gap-x-4 sm:gap-x-6 items-center">
                   <div
                     aria-hidden="true"
                     className="flex items-center justify-center shrink-0"
@@ -87,25 +87,26 @@ export function TimetableSection({
                       alt=""
                       loading="lazy"
                       decoding="async"
+                      referrerPolicy="no-referrer"
                       className="w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none"
                     />
                   </div>
 
                   <div className="min-w-0 sm:contents">
                     <div className="sm:self-center">
-                      <span className="font-serif text-2xl sm:text-[1.85rem] text-[#7A571A] font-semibold tabular-nums">
+                      <span className="font-serif text-2xl sm:text-[1.78rem] text-[#7A571A] font-medium tabular-nums">
                         {item.time}
                       </span>
                     </div>
                     <div className="mt-0.5 sm:mt-0 min-w-0">
-                      <h3 className="font-serif text-2xl sm:text-[1.65rem] font-medium text-[#2B211B]">
+                      <h3 className="font-serif text-[1.35rem] sm:text-[1.55rem] font-medium text-[#2B211B]">
                         {item.title[language]}
                       </h3>
-                      <p className="mt-1 text-sm sm:text-base font-medium tracking-wide text-[#7A571A]">
+                      <p className="mt-0.5 text-[13.5px] sm:text-[15px] font-medium tracking-wide text-[#7A571A]">
                         {item.location[language]}
                       </p>
                       {item.note && (
-                        <p className="mt-1.5 text-base leading-relaxed text-[#3E3128] max-w-2xl">
+                        <p className="mt-1.5 text-[15px] leading-relaxed text-[#3E3128] max-w-2xl">
                           {item.note[language]}
                         </p>
                       )}

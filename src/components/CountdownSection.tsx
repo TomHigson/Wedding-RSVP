@@ -77,8 +77,8 @@ export function CountdownSection({ language }: CountdownSectionProps) {
       aria-label={copy.countdown.ariaLabel}
       className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-6 sm:py-8"
     >
-      <div className="bg-gradient-to-b from-[#FCF8EE]/92 to-[#F5ECDA]/85 gold-card-frame rounded-xl px-5 sm:px-10 py-8 sm:py-10 text-center">
-        <p className="text-sm tracking-[0.18em] uppercase text-[#7A571A] font-semibold">
+      <div className="bg-[#FDFBF7]/94 gold-card-frame rounded-xl px-5 sm:px-10 py-8 sm:py-10 text-center">
+        <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
           {copy.countdown.kicker}
         </p>
 
@@ -95,13 +95,13 @@ export function CountdownSection({ language }: CountdownSectionProps) {
                 className="flex flex-col items-center justify-center px-3"
               >
                 <span
-                  className={`font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-none tabular-nums ${
+                  className={`font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-none tabular-nums ${
                     unit.accent ? 'gold-foil-text font-medium' : 'text-[#2B211B]'
                   }`}
                 >
                   {unit.value}
                 </span>
-                <span className="mt-2.5 text-sm sm:text-[15px] tracking-[0.14em] uppercase font-medium text-[#7A571A]">
+                <span className="mt-2.5 text-[13px] tracking-[0.16em] uppercase font-medium text-[#7A571A]">
                   {unit.label}
                 </span>
               </div>

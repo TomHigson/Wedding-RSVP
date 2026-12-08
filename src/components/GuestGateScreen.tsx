@@ -89,7 +89,7 @@ export function GuestGateScreen({
   return (
     <main className="relative z-10 min-h-screen flex items-center justify-center px-5 sm:px-8 py-20">
       <div className="w-full max-w-lg text-center">
-        <p className="text-sm sm:text-[15px] tracking-[0.18em] uppercase text-[#7A571A] font-semibold">
+        <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
           {WEDDING_CONFIG.hero.kicker[language]}
         </p>
 
@@ -99,7 +99,7 @@ export function GuestGateScreen({
           Tiffany
         </h1>
 
-        <p className="mt-4 font-serif italic text-xl sm:text-2xl text-[#3E3128]">
+        <p className="mt-4 font-serif italic text-xl sm:text-[1.35rem] text-[#3E3128]">
           {WEDDING_CONFIG.date.displayLong[language]}
         </p>
 
@@ -109,29 +109,29 @@ export function GuestGateScreen({
 
         <div className="bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-9 text-left">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center shrink-0">
-              <KeyRound className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center shrink-0">
+              <KeyRound className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-serif text-2xl sm:text-[1.85rem] leading-tight text-[#2B211B]">
+              <h2 className="font-serif text-2xl sm:text-[1.78rem] leading-tight text-[#2B211B]">
                 {copy.gate.title}
               </h2>
-              <p className="mt-2 text-base leading-relaxed text-[#3E3128]">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[#3E3128]">
                 {copy.gate.description}
               </p>
             </div>
           </div>
 
           {loadingFromUrl ? (
-            <p className="mt-6 text-base font-serif italic text-[#5A4A3D] text-center py-4">
+            <p className="mt-6 text-[15px] font-serif italic text-[#5A4A3D] text-center py-4">
               {copy.gate.loadingUrl}
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-3.5" noValidate>
               <div>
                 <label
                   htmlFor="guest-invitation-code"
-                  className="block text-sm font-semibold tracking-wider uppercase text-[#7A571A] mb-2"
+                  className="block text-[13px] font-semibold tracking-wider uppercase text-[#7A571A] mb-2"
                 >
                   {copy.gate.inputLabel}
                 </label>
@@ -149,14 +149,14 @@ export function GuestGateScreen({
                   placeholder={copy.gate.inputPlaceholder}
                   autoComplete="off"
                   autoFocus
-                  className="w-full px-4 py-3.5 text-base bg-[#FAF6EE] border border-[#CFA95B]/90 rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
+                  className="w-full px-4 py-3 text-base sm:text-[15px] bg-[#FAF6EE] border border-[#CFA95B]/90 rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={verifyingCode}
-                className="w-full min-h-[48px] py-3.5 px-6 text-base font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors cursor-pointer shadow-xs"
+                className="w-full min-h-[46px] py-3.5 px-6 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors cursor-pointer shadow-xs"
               >
                 {verifyingCode ? copy.gate.checkingButton : copy.gate.submitButton}
               </button>
@@ -164,7 +164,7 @@ export function GuestGateScreen({
               {activeError && (
                 <p
                   role="alert"
-                  className="pt-1 text-sm sm:text-base font-medium text-[#8C1D1F]"
+                  className="pt-1 text-sm font-medium text-[#8C1D1F]"
                 >
                   {activeError}
                 </p>

@@ -94,6 +94,12 @@
   mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 84%, transparent 100%);
 }
 
+/* Blends white-ground watercolour character vignettes cleanly onto cotton paper with zero box edges */
+.watercolour-character-blend {
+  mix-blend-mode: multiply;
+  filter: brightness(1.02) contrast(1.03);
+}
+
 /* Soft rendering for transparent-ground watercolour botanical floral accents */
 .watercolour-botanical-blend {
   filter: saturate(0.95);
@@ -139,28 +145,28 @@
   -webkit-appearance: none;
   appearance: none;
   background: #DFCEAE;
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
 }
 
 .timeline-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   border-radius: 9999px;
   background: #7E2326;
   border: 2px solid #FAF6F0;
-  box-shadow: 0 0 0 1.5px #9E7428;
+  box-shadow: 0 0 0 1.25px #9E7428;
   cursor: pointer;
 }
 
 .timeline-scrubber::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   border-radius: 9999px;
   background: #7E2326;
   border: 2px solid #FAF6F0;
-  box-shadow: 0 0 0 1.5px #9E7428;
+  box-shadow: 0 0 0 1.25px #9E7428;
   cursor: pointer;
 }

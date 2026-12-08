@@ -20,7 +20,7 @@ export function LanguageToggle({ language, onChange }: LanguageToggleProps) {
         role="group"
         aria-label={copy.languageControlLabel}
         data-testid="language-slider"
-        className="relative grid grid-cols-2 items-center p-1 w-[164px] rounded-full bg-[#FBF7EE]/92 backdrop-blur-md border border-[#CEB689] ring-1 ring-[#C6A052]/20 shadow-md select-none"
+        className="relative grid grid-cols-2 items-center p-1 w-[164px] rounded-full bg-[#FCF8EE]/94 backdrop-blur-md border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 shadow-md select-none"
       >
         {/* Sliding active indicator pill */}
         <span

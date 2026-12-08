@@ -313,10 +313,10 @@ export function RsvpSection({
       {submittedPayload ? (
         <div
           data-testid="rsvp-confirmation"
-          className="mt-10 bg-[#FDFBF7] border border-[#DAC6A0] ring-1 ring-[#C6A052]/15 rounded-2xl p-6 sm:p-10 shadow-xs"
+          className="mt-10 bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-10"
         >
-          <div className="flex flex-col items-center text-center pb-8 border-b border-[#DFD0B5]">
-            <div className="w-12 h-12 rounded-full bg-[#7E2326]/10 border border-[#C6A052]/40 text-[#7E2326] flex items-center justify-center">
+          <div className="flex flex-col items-center text-center pb-8 border-b border-[#CFA95B]/50">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-2 ring-[#DFBE72]/35 text-[#9E7428] flex items-center justify-center">
               <Check className="w-6 h-6" aria-hidden="true" />
             </div>
             <h3 className="mt-4 font-serif text-3xl sm:text-4xl text-[#2B211B]">
@@ -449,10 +449,10 @@ export function RsvpSection({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-10 bg-[#FDFBF7] border border-[#DAC6A0] ring-1 ring-[#C6A052]/15 rounded-2xl p-6 sm:p-10 space-y-8 shadow-xs"
+          className="mt-10 bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-10 space-y-8"
         >
           {/* Individual Guest Rows */}
-          <div className="divide-y divide-[#DFD0B5]">
+          <div className="divide-y divide-[#CFA95B]/45">
             {members.map((member, index) => {
               const displayLabel =
                 member.guest_name.trim() || `Guest ${index + 1}`;
@@ -983,7 +983,7 @@ export function RsvpSection({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-8 py-3.5 text-sm font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+              className="px-8 py-3.5 text-sm font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               {isSubmitting
                 ? copy.rsvp.submittingButton

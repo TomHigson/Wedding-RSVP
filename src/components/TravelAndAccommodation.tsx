@@ -35,7 +35,7 @@ export function TravelAndAccommodation({
             {copy.travel.intro}
           </p>
 
-          <div className="mt-6 pt-5 border-t border-[#D6C29C] text-sm text-[#6F5D4D] space-y-1.5">
+          <div className="mt-6 pt-5 border-t border-[#CFA95B]/65 text-sm text-[#6F5D4D] space-y-1.5">
             <p className="font-medium text-[#2B211B]">
               {WEDDING_CONFIG.venue.name}
             </p>
@@ -45,7 +45,7 @@ export function TravelAndAccommodation({
 
         {/* Embedded Google Maps iframe + directions */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#CEB689] bg-[#E7DCC7]">
+          <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 bg-[#E7DCC7] shadow-xs">
             <iframe
               title={copy.travel.mapTitle}
               src={WEDDING_CONFIG.venue.mapEmbedUrl}
@@ -65,30 +65,36 @@ export function TravelAndAccommodation({
               className="inline-flex items-center gap-1.5 font-medium text-[#7E2326] hover:text-[#631A1D] hover:underline whitespace-nowrap"
             >
               {copy.travel.openMaps}
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#B58B34]" aria-hidden="true" />
             </a>
           </div>
         </div>
       </div>
 
       {/* Detailed Travel Grid */}
-      <div className="mt-14 pt-12 border-t border-[#D6C29C]">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+      <div className="mt-14">
+        <div className="gold-foil-rule w-full" aria-hidden="true" />
+        <div className="pt-12 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           <div>
-            <div className="flex items-center gap-2 text-[#A47C30]">
-              <Train className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#9E7428] flex items-center justify-center shrink-0">
+                <Train className="w-4 h-4" aria-hidden="true" />
+              </span>
               <h3 className="font-serif text-2xl text-[#2B211B]">
                 {copy.travel.byTrain}
               </h3>
             </div>
             <p className="mt-3 text-sm font-medium text-[#2B211B]">
-              {WEDDING_CONFIG.venue.trainStation.name[language]} ·{' '}
+              {WEDDING_CONFIG.venue.trainStation.name[language]}{' '}
+              <span className="text-[#C49A3E]" aria-hidden="true">
+                ·
+              </span>{' '}
               {WEDDING_CONFIG.venue.trainStation.distance[language]}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[#4F4035]">
               {WEDDING_CONFIG.venue.trainStation.routeDetails[language]}
             </p>
-            <div className="mt-3 pt-3 border-t border-[#DFD0B5]">
+            <div className="mt-3 pt-3 border-t border-[#CFA95B]/45">
               <p className="text-xs font-medium text-[#7E2326]">
                 {copy.travel.walkingHeading}
               </p>
@@ -102,8 +108,10 @@ export function TravelAndAccommodation({
           </div>
 
           <div>
-            <div className="flex items-center gap-2 text-[#A47C30]">
-              <Car className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#9E7428] flex items-center justify-center shrink-0">
+                <Car className="w-4 h-4" aria-hidden="true" />
+              </span>
               <h3 className="font-serif text-2xl text-[#2B211B]">
                 {copy.travel.byCar}
               </h3>

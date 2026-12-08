@@ -1,203 +1,96 @@
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import floralCornerTr from '../assets/botanical/floral-corner-tr.webp';
+import floralCornerBl from '../assets/botanical/floral-corner-bl.webp';
+import washBloomTl from '../assets/botanical/wash-bloom-tl.webp';
+import washBloomBr from '../assets/botanical/wash-bloom-br.webp';
+import floralEdgeLeft from '../assets/botanical/floral-edge-left.webp';
+import washEdgeRight from '../assets/botanical/wash-edge-right.webp';
+import floralEdgeRight from '../assets/botanical/floral-edge-right.webp';
 
 /**
- * Scroll-linked lightweight decorative botanical SVG layers.
- * Uses only GPU-composited transforms (translateY, rotate) and honours
- * prefers-reduced-motion for silky performance on mobile devices.
+ * Page-scrolling storybook botanical stationery backdrop.
+ * Anchored directly onto the cotton-paper canvas (absolute inset-0, no parallax)
+ * so all watercolour washes and botanical clusters scroll naturally 1:1
+ * together with the page content.
+ * - Four outer corners use dedicated corner compositions.
+ * - Mid-page side accents use dedicated uncropped side-edge compositions whose
+ *   petals, leaves, and washes terminate naturally on both top and bottom.
  */
-export function BotanicalParallaxBackdrop() {
-  const prefersReduced = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-
-  const slowDriftY = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const midDriftY = useTransform(scrollYProgress, [0, 1], [20, -240]);
-  const reverseDriftY = useTransform(scrollYProgress, [0, 1], [-40, 160]);
-  const gentleRotateA = useTransform(scrollYProgress, [0, 1], [-4, 8]);
-  const gentleRotateB = useTransform(scrollYProgress, [0, 1], [6, -7]);
-
+export function BotanicalParallaxBackdrop({
+  showMidPageAccents = true,
+}: {
+  showMidPageAccents?: boolean;
+}) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden select-none"
+      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
-      {/* Top-left delicate olive sprig */}
-      <motion.div
-        style={
-          prefersReduced
-            ? undefined
-            : { y: slowDriftY, rotate: gentleRotateA, willChange: 'transform' }
-        }
-        className="absolute -left-28 sm:-left-12 lg:-left-8 top-24 w-44 sm:w-56 opacity-[0.11] sm:opacity-[0.18] text-[#A8823B]"
-      >
-        <svg viewBox="0 0 200 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M28 308C46 244 74 176 138 36"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M52 240C24 226 16 198 30 180C54 190 66 214 52 240Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M66 208C98 198 122 212 126 232C98 238 74 228 66 208Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M84 164C54 150 44 122 60 104C82 114 96 138 84 164Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M100 132C130 118 156 128 162 148C136 156 112 148 100 132Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M118 86C94 74 88 50 102 36C122 44 130 66 118 86Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M134 52C158 38 176 42 184 58C164 68 144 66 134 52Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <circle cx="88" cy="186" r="3" stroke="currentColor" strokeWidth="1" />
-          <circle cx="114" cy="108" r="2.8" stroke="currentColor" strokeWidth="1" />
-        </svg>
-      </motion.div>
+      {/* Top-left organic wet-on-wet champagne & muted burnt-orange watercolour wash */}
+      <img
+        src={washBloomTl}
+        alt=""
+        loading="eager"
+        decoding="async"
+        className="absolute top-0 left-0 w-[210px] sm:w-[340px] lg:w-[430px] h-auto opacity-60 sm:opacity-90 watercolour-botanical-blend"
+      />
 
-      {/* Mid-right wild botanical stem */}
-      <motion.div
-        style={
-          prefersReduced
-            ? undefined
-            : { y: midDriftY, rotate: gentleRotateB, willChange: 'transform' }
-        }
-        className="absolute -right-24 sm:-right-10 lg:-right-6 top-[44vh] w-44 sm:w-64 opacity-[0.1] sm:opacity-[0.16] text-[#9E7936]"
-      >
-        <svg viewBox="0 0 220 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M196 324C166 248 136 172 78 24"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M156 236C124 234 102 250 96 270C124 274 148 260 156 236Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M142 198C172 182 196 188 206 206C182 220 156 218 142 198Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M122 152C92 146 72 162 66 182C92 186 116 174 122 152Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M104 114C132 96 156 100 166 118C144 132 118 132 104 114Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M84 68C58 64 42 78 38 94C60 98 78 88 84 68Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M78 24C64 12 46 14 38 28C52 38 68 38 78 24Z"
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M126 172C108 164 102 146 110 134"
-            stroke="currentColor"
-            strokeWidth="0.9"
-            strokeDasharray="2 3"
-          />
-        </svg>
-      </motion.div>
+      {/* Top-right lush burnt-orange, apricot & sage botanical floral corner cluster */}
+      <img
+        src={floralCornerTr}
+        alt=""
+        loading="eager"
+        decoding="async"
+        className="absolute -top-2 -right-4 sm:top-0 sm:right-0 w-[185px] sm:w-[310px] lg:w-[400px] h-auto opacity-55 sm:opacity-88 lg:opacity-92 watercolour-botanical-blend"
+      />
 
-      {/* Lower-left trailing eucalyptus & blossom line art */}
-      <motion.div
-        style={
-          prefersReduced
-            ? undefined
-            : { y: reverseDriftY, willChange: 'transform' }
-        }
-        className="hidden md:block absolute -left-6 bottom-[10vh] w-52 opacity-[0.14] text-[#8F7053]"
-      >
-        <svg viewBox="0 0 210 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M16 18C68 82 116 146 164 246"
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeLinecap="round"
+      {showMidPageAccents && (
+        <>
+          {/* Upper-mid left uncropped botanical floral spray (scrolls alongside Countdown / Getting There) */}
+          <img
+            src={floralEdgeLeft}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute top-[22%] -left-16 sm:-left-10 lg:-left-6 w-[195px] sm:w-[270px] lg:w-[340px] h-auto opacity-30 sm:opacity-78 lg:opacity-90 watercolour-botanical-blend"
           />
-          <ellipse
-            cx="54"
-            cy="92"
-            rx="18"
-            ry="11"
-            transform="rotate(-24 54 92)"
-            stroke="currentColor"
-            strokeWidth="1"
+
+          {/* Mid-right uncropped organic watercolour wash with delicate droplets (scrolls alongside Schedule) */}
+          <img
+            src={washEdgeRight}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute top-[43%] right-0 w-[200px] sm:w-[310px] lg:w-[390px] h-auto opacity-45 sm:opacity-78 lg:opacity-88 watercolour-botanical-blend"
           />
-          <ellipse
-            cx="94"
-            cy="88"
-            rx="16"
-            ry="10"
-            transform="rotate(28 94 88)"
-            stroke="currentColor"
-            strokeWidth="1"
+
+          {/* Lower-mid right uncropped botanical floral spray (scrolls alongside Dress Code / Wedding Gifts) */}
+          <img
+            src={floralEdgeRight}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute top-[64%] -right-8 sm:-right-4 lg:right-0 w-[190px] sm:w-[275px] lg:w-[355px] h-auto opacity-30 sm:opacity-78 lg:opacity-90 watercolour-botanical-blend"
           />
-          <ellipse
-            cx="84"
-            cy="144"
-            rx="19"
-            ry="11"
-            transform="rotate(-20 84 144)"
-            stroke="currentColor"
-            strokeWidth="1"
-          />
-          <ellipse
-            cx="130"
-            cy="144"
-            rx="17"
-            ry="10"
-            transform="rotate(24 130 144)"
-            stroke="currentColor"
-            strokeWidth="1"
-          />
-          <ellipse
-            cx="118"
-            cy="198"
-            rx="17"
-            ry="10"
-            transform="rotate(-18 118 198)"
-            stroke="currentColor"
-            strokeWidth="1"
-          />
-          <ellipse
-            cx="162"
-            cy="202"
-            rx="15"
-            ry="9"
-            transform="rotate(20 162 202)"
-            stroke="currentColor"
-            strokeWidth="1"
-          />
-        </svg>
-      </motion.div>
+        </>
+      )}
+
+      {/* Bottom-left lush burnt-orange, apricot & sage botanical floral corner cluster */}
+      <img
+        src={floralCornerBl}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute bottom-0 -left-4 sm:left-0 w-[210px] sm:w-[320px] lg:w-[410px] h-auto opacity-65 sm:opacity-85 lg:opacity-92 watercolour-botanical-blend"
+      />
+
+      {/* Bottom-right organic wet-on-wet champagne & terracotta watercolour wash */}
+      <img
+        src={washBloomBr}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute bottom-0 right-0 w-[220px] sm:w-[330px] lg:w-[430px] h-auto opacity-75 sm:opacity-88 watercolour-botanical-blend"
+      />
     </div>
   );
 }
@@ -209,9 +102,10 @@ export function BotanicalParallaxBackdrop() {
 export function BotanicalDivider({ label }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3.5 my-2" aria-hidden="true">
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#CEB37D]/70 to-[#C4A15A]/80" />
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#CFA95B]/80 to-[#C49A3E]" />
+      <span className="w-1.5 h-1.5 rotate-45 bg-[#D4AE5E] shrink-0" />
       <svg
-        className={`${label ? 'w-[22px] h-[22px]' : 'w-6 h-6'} text-[#B58E43] shrink-0`}
+        className={`${label ? 'w-[22px] h-[22px]' : 'w-6 h-6'} text-[#C2973C] shrink-0 drop-shadow-[0_1px_1px_rgba(140,103,35,0.16)]`}
         viewBox="0 0 32 32"
         fill="currentColor"
         xmlns="http://www.w3.org/2000/svg"
@@ -277,11 +171,12 @@ export function BotanicalDivider({ label }: { label?: string }) {
         <rect x="13" y="25.05" width="6" height="1.5" />
       </svg>
       {label ? (
-        <span className="font-serif italic text-sm text-[#7D6031] tracking-wide whitespace-nowrap">
+        <span className="font-serif italic text-sm text-[#987025] tracking-wide whitespace-nowrap">
           {label}
         </span>
       ) : null}
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#CEB37D]/70 to-[#C4A15A]/80" />
+      <span className="w-1.5 h-1.5 rotate-45 bg-[#D4AE5E] shrink-0" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#CFA95B]/80 to-[#C49A3E]" />
     </div>
   );
 }

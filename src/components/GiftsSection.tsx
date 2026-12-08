@@ -23,7 +23,7 @@ export function GiftsSection({ language }: GiftsSectionProps) {
       <div className="mt-12 max-w-2xl mx-auto text-center">
         <div
           aria-hidden="true"
-          className="w-11 h-11 mx-auto rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#A47C30] flex items-center justify-center"
+          className="w-12 h-12 mx-auto rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-2 ring-[#DFBE72]/35 text-[#9E7428] flex items-center justify-center shadow-xs"
         >
           <Gift className="w-5 h-5" />
         </div>
@@ -50,18 +50,18 @@ export function GiftsSection({ language }: GiftsSectionProps) {
                   }
             }
             data-testid="honeymoon-fund-link"
-            className={`inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium rounded-md transition-colors whitespace-nowrap shadow-xs ${
+            className={`inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium rounded-md transition-colors whitespace-nowrap shadow-xs ring-1 ring-[#CFA95B]/55 ${
               hasFundUrl
                 ? 'text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D]'
                 : 'text-[#FAF6EC] bg-[#7E2326]/75 hover:bg-[#7E2326]/85 cursor-not-allowed'
             }`}
           >
             {copy.gifts.ctaLabel}
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#E8CD89]" aria-hidden="true" />
           </a>
 
           {!hasFundUrl && (
-            <p className="text-xs font-serif italic text-[#7D6031]">
+            <p className="text-xs font-serif italic text-[#987025]">
               {copy.gifts.comingSoonNote}
             </p>
           )}

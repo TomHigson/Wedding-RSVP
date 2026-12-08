@@ -52,7 +52,7 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
             {copy.dressCode.comfortParagraph}
           </p>
 
-          <div className="mt-7 pt-6 border-t border-[#D6C29C]">
+          <div className="mt-7 pt-6 border-t border-[#CFA95B]/65">
             <h3 className="font-serif text-xl text-[#7E2326]">
               {copy.dressCode.footwearHeading}
             </h3>
@@ -63,7 +63,7 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
         </div>
 
         {/* Right wedding colour palette swatches */}
-        <div className="lg:col-span-5 bg-[#FDFBF7]/90 border border-[#DECBA8] ring-1 ring-[#C6A052]/15 rounded-xl p-6 sm:p-8 shadow-xs">
+        <div className="lg:col-span-5 bg-[#FDFBF7]/94 gold-card-frame rounded-xl p-6 sm:p-8">
           <h3 className="font-serif text-2xl text-[#2B211B]">
             {copy.dressCode.paletteHeading}
           </h3>
@@ -74,7 +74,7 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
           <ul
             aria-label={copy.dressCode.paletteHeading}
             data-testid="wedding-colour-swatches"
-            className="mt-6 pt-5 border-t border-[#DFD0B5] flex items-center justify-center gap-4 sm:gap-7"
+            className="mt-6 pt-5 border-t border-[#CFA95B]/50 flex items-center justify-center gap-4 sm:gap-7"
           >
             {WEDDING_CONFIG.dressCode.swatches.map((swatch) => {
               const asset = SWATCH_IMAGES[swatch.id];

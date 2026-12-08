@@ -28,12 +28,14 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
     >
       {/* Centred fine-stationery header */}
       <div className="text-center max-w-2xl mx-auto">
-        <p className="text-xs sm:text-sm tracking-[0.22em] uppercase text-[#8C6723]">
+        <p className="text-xs sm:text-sm tracking-[0.24em] uppercase text-[#9E7428] font-medium">
           {WEDDING_CONFIG.hero.kicker[language]}
         </p>
 
         <h1 className="mt-3 sm:mt-4 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
-          {WEDDING_CONFIG.hero.headline}
+          Thomas{' '}
+          <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
+          Tiffany
         </h1>
 
         <p className="mt-3.5 text-base sm:text-lg leading-relaxed text-[#4F4035]">
@@ -44,8 +46,8 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
           <span className="font-medium text-[#2B211B] whitespace-nowrap">
             {WEDDING_CONFIG.date.displayLong[language]}
           </span>
-          <span aria-hidden="true" className="hidden sm:inline text-[#B58E43]">
-            ·
+          <span aria-hidden="true" className="hidden sm:inline text-[#C49A3E]">
+            ◆
           </span>
           <span className="whitespace-nowrap">
             {WEDDING_CONFIG.venue.name}, {WEDDING_CONFIG.venue.postcode}
@@ -56,8 +58,8 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
       {/* Unboxed panoramic watercolour illustration blended directly into the aged-paper texture */}
       <figure className="mt-5 sm:mt-6 max-w-4xl mx-auto">
         {imageError ? (
-          <div className="w-full py-16 px-8 text-center rounded-xl border border-[#DECBA8] bg-[#F4EDE0]/60">
-            <span className="font-serif text-3xl text-[#8C6723]">
+          <div className="w-full py-16 px-8 text-center rounded-xl gold-card-frame bg-[#F4EDE0]/60">
+            <span className="font-serif text-3xl gold-foil-text">
               {WEDDING_CONFIG.couple.monogram}
             </span>
             <p className="mt-2 font-serif italic text-lg text-[#4F4035]">
@@ -76,41 +78,58 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
             />
           </div>
         )}
-        <figcaption className="mt-1 text-xs font-serif italic text-[#7D6031] text-center">
+        <figcaption className="mt-1 text-xs font-serif italic text-[#987025] text-center">
           {copy.hero.estateCaption}
         </figcaption>
       </figure>
 
+      {/* Delicate gilded diamond flourish above personal note */}
+      <div
+        aria-hidden="true"
+        className="mt-6 flex items-center justify-center gap-3 max-w-xs mx-auto"
+      >
+        <span className="gold-foil-rule flex-1" />
+        <span className="w-1.5 h-1.5 rotate-45 bg-[#C89F49] shrink-0" />
+        <span className="gold-foil-rule flex-1" />
+      </div>
+
       {/* Personal note from the couple */}
-      <p className="mt-6 sm:mt-7 max-w-2xl mx-auto text-center font-serif italic text-lg sm:text-[1.22rem] leading-relaxed text-[#4F4035]">
+      <p className="mt-4 sm:mt-5 max-w-2xl mx-auto text-center font-serif italic text-lg sm:text-[1.22rem] leading-relaxed text-[#4F4035]">
         {copy.hero.personalNote}
       </p>
 
       {/* Full-width editorial summary strip below hero */}
-      <div className="mt-7 sm:mt-8 pt-7 border-t border-[#DECBA8] grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center sm:text-left">
-        <div>
-          <p className="text-xs tracking-[0.16em] uppercase text-[#8C6723]">
-            {copy.hero.theDateLabel}
-          </p>
-          <p className="mt-1.5 font-serif text-xl sm:text-2xl text-[#2B211B]">
-            {WEDDING_CONFIG.date.displayLong[language]}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs tracking-[0.16em] uppercase text-[#8C6723]">
-            {copy.hero.theVenueLabel}
-          </p>
-          <p className="mt-1.5 font-serif text-xl sm:text-2xl text-[#2B211B]">
-            {WEDDING_CONFIG.venue.name} · {WEDDING_CONFIG.venue.postcode}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs tracking-[0.16em] uppercase text-[#8C6723]">
-            {copy.hero.arrivalLabel}
-          </p>
-          <p className="mt-1.5 font-serif text-xl sm:text-2xl text-[#2B211B] tabular-nums">
-            {arrivalDisplay}
-          </p>
+      <div className="mt-7 sm:mt-8">
+        <div className="gold-foil-rule w-full" aria-hidden="true" />
+        <div className="pt-7 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x divide-[#CFA95B]/50 text-center sm:text-left">
+          <div className="sm:pr-6">
+            <p className="text-xs tracking-[0.18em] uppercase text-[#9E7428] font-medium">
+              {copy.hero.theDateLabel}
+            </p>
+            <p className="mt-1.5 font-serif text-xl sm:text-2xl text-[#2B211B]">
+              {WEDDING_CONFIG.date.displayLong[language]}
+            </p>
+          </div>
+          <div className="sm:px-7">
+            <p className="text-xs tracking-[0.18em] uppercase text-[#9E7428] font-medium">
+              {copy.hero.theVenueLabel}
+            </p>
+            <p className="mt-1.5 font-serif text-xl sm:text-2xl text-[#2B211B]">
+              {WEDDING_CONFIG.venue.name}{' '}
+              <span className="text-[#C49A3E]" aria-hidden="true">
+                ·
+              </span>{' '}
+              {WEDDING_CONFIG.venue.postcode}
+            </p>
+          </div>
+          <div className="sm:pl-7">
+            <p className="text-xs tracking-[0.18em] uppercase text-[#9E7428] font-medium">
+              {copy.hero.arrivalLabel}
+            </p>
+            <p className="mt-1.5 font-serif text-xl sm:text-2xl text-[#2B211B] tabular-nums">
+              {arrivalDisplay}
+            </p>
+          </div>
         </div>
       </div>
     </section>

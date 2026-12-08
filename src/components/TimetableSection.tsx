@@ -61,8 +61,9 @@ export function TimetableSection({
       </div>
 
       {/* Compact editorial timetable with simple watercolour icons on the left before the schedule text */}
-      <div className="mt-10 border-t border-[#D6C29C]">
-        <ol className="divide-y divide-[#DFD0B5]">
+      <div className="mt-10">
+        <div className="gold-foil-rule w-full" aria-hidden="true" />
+        <ol className="divide-y divide-[#CFA95B]/45">
           {events.map((item) => {
             const illustrationSrc = ITINERARY_ILLUSTRATIONS[item.illustration];
 
@@ -72,7 +73,7 @@ export function TimetableSection({
                 className={item.dayBanner ? 'pt-6 pb-4 sm:pt-7 sm:pb-5' : 'py-4 sm:py-5'}
               >
                 {item.dayBanner && (
-                  <p className="mb-3 text-xs font-medium tracking-[0.16em] uppercase text-[#7E2326]">
+                  <p className="mb-3 text-xs font-medium tracking-[0.18em] uppercase text-[#9E7428]">
                     {item.dayBanner[language]}
                   </p>
                 )}
@@ -92,7 +93,7 @@ export function TimetableSection({
 
                   <div className="min-w-0 sm:contents">
                     <div className="sm:self-center">
-                      <span className="font-serif text-2xl sm:text-[1.7rem] text-[#8C6723] tabular-nums">
+                      <span className="font-serif text-2xl sm:text-[1.75rem] text-[#A27727] font-medium tabular-nums">
                         {item.time}
                       </span>
                     </div>
@@ -100,7 +101,7 @@ export function TimetableSection({
                       <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#2B211B]">
                         {item.title[language]}
                       </h3>
-                      <p className="mt-0.5 text-xs sm:text-sm tracking-wide text-[#7D6031]">
+                      <p className="mt-0.5 text-xs sm:text-sm tracking-wide text-[#956E25]">
                         {item.location[language]}
                       </p>
                       {item.note && (

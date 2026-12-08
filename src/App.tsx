@@ -176,7 +176,7 @@ export default function App() {
 
   const pageContent = (
     <div className="relative min-h-screen aged-paper-bg text-[#2B211B] overflow-x-clip">
-      <BotanicalParallaxBackdrop />
+      <BotanicalParallaxBackdrop showMidPageAccents={Boolean(activeGuest)} />
 
       {!activeGuest ? (
         <GuestGateScreen
@@ -188,7 +188,7 @@ export default function App() {
         />
       ) : (
         <>
-          <main>
+          <main className="relative">
             <HeroSection guest={activeGuest} language={language} />
             <StoryAndGallery language={language} />
             <CountdownSection language={language} />
@@ -207,14 +207,19 @@ export default function App() {
             />
           </main>
 
-          <footer className="relative z-10 border-t border-[#DFCFAE] bg-[#F4EDE0]/60 py-12 px-5 sm:px-8">
+          <footer className="relative z-10 border-t border-[#CFA95B]/65 bg-[#F4EDE0]/65 py-12 px-5 sm:px-8">
             <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
               <div>
                 <p className="font-serif text-2xl text-[#2B211B]">
-                  {WEDDING_CONFIG.couple.displayNames}
+                  Thomas{' '}
+                  <span className="italic gold-foil-text">&amp;</span>{' '}
+                  Tiffany
                 </p>
                 <p className="mt-1 text-xs text-[#6F5D4D]">
-                  {WEDDING_CONFIG.date.displayLong[language]} ·{' '}
+                  {WEDDING_CONFIG.date.displayLong[language]}{' '}
+                  <span className="text-[#C49A3E]" aria-hidden="true">
+                    ·
+                  </span>{' '}
                   {WEDDING_CONFIG.venue.name}, {WEDDING_CONFIG.venue.postcode}
                 </p>
               </div>
@@ -248,7 +253,7 @@ export default function App() {
 
       {viewportFrame === 'mobile' ? (
         <div className="min-h-screen bg-[#EFE7D8] py-8 px-4 flex justify-center">
-          <div className="w-[390px] max-w-full rounded-[28px] overflow-hidden border border-[#D4BF96] shadow-2xl bg-[#FAF6EE]">
+          <div className="w-[390px] max-w-full rounded-[28px] overflow-hidden border border-[#D4BF96] shadow-2xl bg-[#FAF6F0]">
             {pageContent}
           </div>
         </div>

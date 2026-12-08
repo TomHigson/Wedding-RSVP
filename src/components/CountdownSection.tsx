@@ -77,8 +77,8 @@ export function CountdownSection({ language }: CountdownSectionProps) {
       aria-label={copy.countdown.ariaLabel}
       className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-6 sm:py-8"
     >
-      <div className="bg-[#F4EDE0]/65 border border-[#DECBA8] ring-1 ring-[#C6A052]/15 rounded-xl px-5 sm:px-10 py-7 sm:py-9 text-center">
-        <p className="text-xs tracking-[0.22em] uppercase text-[#8C6723]">
+      <div className="bg-gradient-to-b from-[#FCF8EE]/92 to-[#F5ECDA]/85 gold-card-frame rounded-xl px-5 sm:px-10 py-8 sm:py-10 text-center">
+        <p className="text-xs tracking-[0.24em] uppercase text-[#9E7428] font-medium">
           {copy.countdown.kicker}
         </p>
 
@@ -87,7 +87,7 @@ export function CountdownSection({ language }: CountdownSectionProps) {
             {copy.countdown.arrived}
           </p>
         ) : (
-          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-0 sm:divide-x divide-[#DECBA8]">
+          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-0 sm:divide-x divide-[#CFA95B]/55">
             {units.map((unit) => (
               <div
                 key={unit.id}
@@ -95,13 +95,13 @@ export function CountdownSection({ language }: CountdownSectionProps) {
                 className="flex flex-col items-center justify-center px-3"
               >
                 <span
-                  className={`font-serif text-4xl sm:text-5xl lg:text-[3.35rem] leading-none tabular-nums ${
-                    unit.accent ? 'text-[#8C6723]' : 'text-[#2B211B]'
+                  className={`font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-none tabular-nums ${
+                    unit.accent ? 'gold-foil-text font-medium' : 'text-[#2B211B]'
                   }`}
                 >
                   {unit.value}
                 </span>
-                <span className="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#6F5D4D]">
+                <span className="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#987025]">
                   {unit.label}
                 </span>
               </div>

@@ -69,6 +69,8 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
             <img
               src={WEDDING_CONFIG.hero.image}
               alt={WEDDING_CONFIG.hero.imageAlt[language]}
+              fetchPriority="high"
+              decoding="async"
               onError={() => setImageError(true)}
               className="w-full max-w-[780px] max-h-[470px] h-auto object-contain watercolour-blend select-none"
             />
@@ -79,37 +81,13 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
         </figcaption>
       </figure>
 
-      {/* Personalised household greeting & primary CTAs */}
-      <div className="mt-7 sm:mt-8 max-w-3xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-5 p-5 sm:px-7 sm:py-5 bg-[#F4EDE0]/65 border border-[#DECBA8] rounded-xl">
-        <div className="text-center md:text-left">
-          <p className="font-serif italic text-xl text-[#7E2326]">
-            {language === 'en'
-              ? `${copy.hero.welcomePrefix} ${guest.household_name}`
-              : `${copy.hero.welcomePrefix}${guest.household_name}`}
-          </p>
-          <p className="mt-1 text-sm text-[#4F4035]">
-            {copy.hero.welcomeSubtitle}
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 shrink-0">
-          <a
-            href="#rsvp"
-            className="inline-flex items-center justify-center px-6 py-3 text-sm font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md transition-colors whitespace-nowrap shadow-xs"
-          >
-            {copy.hero.confirmCta}
-          </a>
-          <a
-            href="#schedule"
-            className="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-[#2B211B] hover:text-[#7E2326] border border-[#CEB689] hover:border-[#B58E43] bg-[#FDFBF7]/85 rounded-md transition-colors whitespace-nowrap"
-          >
-            {copy.hero.scheduleCta}
-          </a>
-        </div>
-      </div>
+      {/* Personal note from the couple */}
+      <p className="mt-6 sm:mt-7 max-w-2xl mx-auto text-center font-serif italic text-lg sm:text-[1.22rem] leading-relaxed text-[#4F4035]">
+        {copy.hero.personalNote}
+      </p>
 
       {/* Full-width editorial summary strip below hero */}
-      <div className="mt-10 pt-7 border-t border-[#DECBA8] grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center sm:text-left">
+      <div className="mt-7 sm:mt-8 pt-7 border-t border-[#DECBA8] grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center sm:text-left">
         <div>
           <p className="text-xs tracking-[0.16em] uppercase text-[#8C6723]">
             {copy.hero.theDateLabel}

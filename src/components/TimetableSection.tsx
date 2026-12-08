@@ -1,13 +1,14 @@
-import arrivalIllustration from '../assets/images/itinerary_simple_arrival_1796732481299.jpg';
-import breakfastIllustration from '../assets/images/itinerary_simple_breakfast_1796732486078.jpg';
-import cakeDanceIllustration from '../assets/images/itinerary_simple_cake_1796732521667.jpg';
-import canapesIllustration from '../assets/images/itinerary_simple_canapes_1796732484691.jpg';
-import carriagesIllustration from '../assets/images/itinerary_simple_carriages_1796732524128.jpg';
-import ceremonyIllustration from '../assets/images/itinerary_simple_ceremony_1796732493225.jpg';
-import grazingIllustration from '../assets/images/itinerary_simple_grazing_1796732526013.jpg';
-import musicIllustration from '../assets/images/itinerary_simple_music_1796732523445.jpg';
-import roomsIllustration from '../assets/images/itinerary_simple_rooms_1796732485537.jpg';
-import twilightIllustration from '../assets/images/itinerary_simple_twilight_1796732520424.jpg';
+import arrivalIllustration from '../assets/itinerary/arrival.webp';
+import breakfastIllustration from '../assets/itinerary/breakfast.webp';
+import cakeDanceIllustration from '../assets/itinerary/cake.webp';
+import canapesIllustration from '../assets/itinerary/canapes.webp';
+import carriagesIllustration from '../assets/itinerary/carriages.webp';
+import ceremonyIllustration from '../assets/itinerary/ceremony.webp';
+import grazingIllustration from '../assets/itinerary/grazing.webp';
+import morningBreakfastIllustration from '../assets/itinerary/morning-breakfast.webp';
+import musicIllustration from '../assets/itinerary/music.webp';
+import roomsIllustration from '../assets/itinerary/rooms.webp';
+import twilightIllustration from '../assets/itinerary/twilight.webp';
 import { getCopy } from '../data/translations';
 import {
   WEDDING_CONFIG,
@@ -28,6 +29,7 @@ const ITINERARY_ILLUSTRATIONS: Record<ItineraryIllustrationId, string> = {
   music: musicIllustration,
   grazing: grazingIllustration,
   carriages: carriagesIllustration,
+  morning_breakfast: morningBreakfastIllustration,
 };
 
 interface TimetableSectionProps {
@@ -67,39 +69,46 @@ export function TimetableSection({
             return (
               <li
                 key={`${inviteType}-${item.time}-${item.title.en}`}
-                className="py-4 sm:py-5 grid grid-cols-[64px_1fr] sm:grid-cols-[76px_100px_1fr] lg:grid-cols-[84px_112px_1fr] gap-x-4 sm:gap-x-6 items-center"
+                className={item.dayBanner ? 'pt-6 pb-4 sm:pt-7 sm:pb-5' : 'py-4 sm:py-5'}
               >
-                <div
-                  aria-hidden="true"
-                  className="flex items-center justify-center shrink-0"
-                >
-                  <img
-                    src={illustrationSrc}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none"
-                  />
-                </div>
-
-                <div className="min-w-0 sm:contents">
-                  <div className="sm:self-center">
-                    <span className="font-serif text-2xl sm:text-[1.7rem] text-[#8C6723] tabular-nums">
-                      {item.time}
-                    </span>
+                {item.dayBanner && (
+                  <p className="mb-3 text-xs font-medium tracking-[0.16em] uppercase text-[#7E2326]">
+                    {item.dayBanner[language]}
+                  </p>
+                )}
+                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[76px_100px_1fr] lg:grid-cols-[84px_112px_1fr] gap-x-4 sm:gap-x-6 items-center">
+                  <div
+                    aria-hidden="true"
+                    className="flex items-center justify-center shrink-0"
+                  >
+                    <img
+                      src={illustrationSrc}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none"
+                    />
                   </div>
-                  <div className="mt-0.5 sm:mt-0 min-w-0">
-                    <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#2B211B]">
-                      {item.title[language]}
-                    </h3>
-                    <p className="mt-0.5 text-xs sm:text-sm tracking-wide text-[#7D6031]">
-                      {item.location[language]}
-                    </p>
-                    {item.note && (
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#4F4035] max-w-2xl">
-                        {item.note[language]}
+
+                  <div className="min-w-0 sm:contents">
+                    <div className="sm:self-center">
+                      <span className="font-serif text-2xl sm:text-[1.7rem] text-[#8C6723] tabular-nums">
+                        {item.time}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 sm:mt-0 min-w-0">
+                      <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#2B211B]">
+                        {item.title[language]}
+                      </h3>
+                      <p className="mt-0.5 text-xs sm:text-sm tracking-wide text-[#7D6031]">
+                        {item.location[language]}
                       </p>
-                    )}
+                      {item.note && (
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#4F4035] max-w-2xl">
+                          {item.note[language]}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </li>

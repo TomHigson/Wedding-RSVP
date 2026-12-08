@@ -1,8 +1,10 @@
 /**
  * Central wedding configuration file.
- * Edit names, dates, schedule items, venue details, and gallery photos
+ * Edit names, dates, schedule items, venue details, and manifest paths
  * in this single location.
  */
+
+import heroCantleyHouse from '../assets/hero/cantley-house.webp';
 
 export type InviteType = 'all_day' | 'evening';
 export type LanguageCode = 'en' | 'yue';
@@ -31,11 +33,13 @@ export type ItineraryIllustrationId =
   | 'cake_dance'
   | 'music'
   | 'grazing'
-  | 'carriages';
+  | 'carriages'
+  | 'morning_breakfast';
 
 export interface TimetableEvent {
   time: string;
   illustration: ItineraryIllustrationId;
+  dayBanner?: LocalizedText;
   title: LocalizedText;
   location: LocalizedText;
   note?: LocalizedText;
@@ -46,13 +50,6 @@ export interface DressCodeSwatch {
   hex: string;
   borderHex: string;
   name: LocalizedText;
-}
-
-export interface GalleryPhoto {
-  id: string;
-  src: string;
-  alt: LocalizedText;
-  aspect: 'landscape' | 'portrait';
 }
 
 export interface DietaryOption {
@@ -93,10 +90,10 @@ export const WEDDING_CONFIG = {
     },
     headline: 'Thomas & Tiffany',
     subtitle: {
-      en: 'Invite you to celebrate their marriage at Cantley House in Berkshire.',
-      yue: '誠邀閣下蒞臨伯克郡 Cantley House，共同見證我哋嘅婚禮喜悅。',
+      en: 'Invite you to celebrate their marriage at Cantley House in Wokingham.',
+      yue: '誠邀閣下蒞臨 Wokingham 嘅 Cantley House，共同見證我哋嘅婚禮喜悅。',
     },
-    image: '/assets/aistudio/Gemini_Generated_Image_3lgqql3lgqql3lgq_25233d03.jpg',
+    image: heroCantleyHouse,
     imageAlt: {
       en: 'Watercolour illustration of Cantley House surrounded by summer gardens, wildflowers, and an oak tree',
       yue: '被夏日花園、野花及橡樹環繞嘅 Cantley House 水彩插畫',
@@ -114,15 +111,6 @@ export const WEDDING_CONFIG = {
         },
       },
       {
-        id: 'gold',
-        hex: '#C6A052',
-        borderHex: '#AE893D',
-        name: {
-          en: 'Gold',
-          yue: '金色',
-        },
-      },
-      {
         id: 'red',
         hex: '#9E2A2B',
         borderHex: '#822021',
@@ -131,7 +119,20 @@ export const WEDDING_CONFIG = {
           yue: '紅色',
         },
       },
+      {
+        id: 'gold',
+        hex: '#C6A052',
+        borderHex: '#AE893D',
+        name: {
+          en: 'Gold',
+          yue: '金色',
+        },
+      },
     ] as DressCodeSwatch[],
+  },
+  gifts: {
+    // Populate with your payment / honeymoon fund URL when ready (e.g. 'https://...')
+    honeymoonFundUrl: '',
   },
   venue: {
     name: 'Cantley House',
@@ -144,10 +145,6 @@ export const WEDDING_CONFIG = {
     parkingNote: {
       en: 'Complimentary guest parking is available directly on the estate grounds. Cars may be left overnight and collected by 11:00 the following morning.',
       yue: '莊園內設有免費賓客泊車位。車輛可停泊過夜，並於翌日早上 11:00 前取車。',
-    },
-    overnightVenueNote: {
-      en: 'Bedrooms are available at Cantley House for guests wishing to stay overnight. Please let us know in the RSVP form below if you plan to stay on site and reference code HIGSON2027 when settling with reception (placeholder booking note — update before sending).',
-      yue: 'Cantley House 設有莊園客房供賓客留宿。如果你想當晚留宿場地，請喺下方 RSVP 表格確認，並於辦理登記時提供參考編號 HIGSON2027（示範備註，發送前可自行更新）。',
     },
     trainStation: {
       name: {
@@ -290,6 +287,26 @@ export const WEDDING_CONFIG = {
           yue: '莊園主入口車道',
         },
       },
+      {
+        time: '10:00',
+        illustration: 'morning_breakfast',
+        dayBanner: {
+          en: 'Sunday 15th August — The Following Morning',
+          yue: '翌日早上 · 2027年8月15日（星期日）',
+        },
+        title: {
+          en: 'Breakfast',
+          yue: '翌日早餐',
+        },
+        location: {
+          en: 'Cantley House',
+          yue: 'Cantley House',
+        },
+        note: {
+          en: 'For guests staying overnight at Cantley House, breakfast is included with your room.',
+          yue: '僅供留宿 Cantley House 嘅賓客享用——房價已包括翌日早餐。',
+        },
+      },
     ] as TimetableEvent[],
     evening: [
       {
@@ -356,6 +373,26 @@ export const WEDDING_CONFIG = {
           yue: '莊園主入口車道',
         },
       },
+      {
+        time: '10:00',
+        illustration: 'morning_breakfast',
+        dayBanner: {
+          en: 'Sunday 15th August — The Following Morning',
+          yue: '翌日早上 · 2027年8月15日（星期日）',
+        },
+        title: {
+          en: 'Breakfast',
+          yue: '翌日早餐',
+        },
+        location: {
+          en: 'Cantley House',
+          yue: 'Cantley House',
+        },
+        note: {
+          en: 'For guests staying overnight at Cantley House, breakfast is included with your room.',
+          yue: '僅供留宿 Cantley House 嘅賓客享用——房價已包括翌日早餐。',
+        },
+      },
     ] as TimetableEvent[],
   },
   dietaryOptions: [
@@ -365,53 +402,7 @@ export const WEDDING_CONFIG = {
     { value: 'Dairy-Free', label: { en: 'Dairy-Free', yue: '無乳製品' } },
     { value: 'Nut Allergy', label: { en: 'Nut Allergy', yue: '果仁敏感' } },
   ] as DietaryOption[],
-  gallery: [
-    {
-      id: 'photo-1',
-      src: '/src/assets/images/gallery_engagement_walk_1796481593540.jpg',
-      alt: {
-        en: 'Thomas and Tiffany walking hand in hand down a sunlit English wildflower meadow path',
-        yue: 'Thomas 同 Tiffany 喺金色夕陽下拖手行過英格蘭野花草徑',
-      },
-      aspect: 'landscape',
-    },
-    {
-      id: 'photo-2',
-      src: '/src/assets/images/gallery_coastal_sunset_1796481594206.jpg',
-      alt: {
-        en: 'Thomas and Tiffany embracing along a breezy coastal cliff path at sunset',
-        yue: 'Thomas 同 Tiffany 喺康和郡海崖日落微風中相擁而笑',
-      },
-      aspect: 'portrait',
-    },
-    {
-      id: 'photo-3',
-      src: '/src/assets/images/gallery_coffee_morning_1796481593442.jpg',
-      alt: {
-        en: 'Thomas and Tiffany laughing over morning coffee and croissants at a sunlit stone courtyard cafe',
-        yue: 'Thomas 同 Tiffany 喺陽光庭園咖啡座一邊歎咖啡牛角包一邊開懷大笑',
-      },
-      aspect: 'landscape',
-    },
-    {
-      id: 'photo-4',
-      src: '/src/assets/images/gallery_autumn_woodland_1796481595016.jpg',
-      alt: {
-        en: 'Thomas and Tiffany embracing beneath dappled sunlight in a quiet woodland garden',
-        yue: 'Thomas 同 Tiffany 喺林間斑駁陽光下輕輕相擁',
-      },
-      aspect: 'portrait',
-    },
-    {
-      id: 'photo-5',
-      src: '/src/assets/images/gallery_ring_garden_1796481594605.jpg',
-      alt: {
-        en: 'Close-up of Thomas and Tiffany holding hands beside blooming ivory garden roses and eucalyptus',
-        yue: 'Thomas 同 Tiffany 喺盛開嘅象牙白玫瑰與尤加利葉旁十指緊扣',
-      },
-      aspect: 'landscape',
-    },
-  ] as GalleryPhoto[],
+  galleryManifestUrl: '/gallery/manifest.json',
   previewGuests: {
     all_day: {
       guest_id: 'PREVIEW-AD',

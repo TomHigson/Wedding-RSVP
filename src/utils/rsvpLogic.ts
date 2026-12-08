@@ -12,7 +12,14 @@ export interface MemberFormState {
   attending: AttendingChoice;
   dietaryTags: string[];
   dietaryCustom: string;
-  staying_overnight: OvernightChoice;
+}
+
+export type OvernightSelection = 'Yes' | 'No' | '';
+
+export interface AccommodationFormState {
+  staying_overnight: OvernightSelection;
+  rooms_needed: number;
+  room_requests: string;
 }
 
 export interface RsvpResponseRow {
@@ -20,6 +27,8 @@ export interface RsvpResponseRow {
   attending: 'Yes' | 'No';
   dietary_requirements: string;
   staying_overnight: 'Yes' | 'No' | 'N/A';
+  rooms_needed: string;
+  room_requests: string;
   update_emails: string;
   notes: string;
 }
@@ -192,7 +201,6 @@ export function createInitialMemberStates(
     attending: '',
     dietaryTags: [],
     dietaryCustom: '',
-    staying_overnight: 'No',
   }));
 }
 
@@ -202,6 +210,7 @@ export function createInitialMemberStates(
 export function validateRsvpForm(params: {
   guestId: string;
   members: MemberFormState[];
+  accommodation?: AccommodationFormState;
   language?: LanguageCode;
 }): ValidationResult {
   const errors: string[] = [];
@@ -241,6 +250,27 @@ export function validateRsvpForm(params: {
     }
   });
 
+  const anyAttending = params.members.some((m) => m.attending === 'Yes');
+  if (anyAttending && params.accommodation) {
+    const stay = params.accommodation.staying_overnight;
+    if (stay !== 'Yes' && stay !== 'No') {
+      errors.push(
+        isYue
+          ? '請選擇你哋係咪需要預訂 Cantley House 客房。'
+          : 'Please select whether you would like room(s) at Cantley House.'
+      );
+    } else if (stay === 'Yes') {
+      const rooms = params.accommodation.rooms_needed;
+      if (!Number.isInteger(rooms) || rooms < 1 || rooms > 3) {
+        errors.push(
+          isYue
+            ? '請輸入有效嘅房間數目（1 至 3 間）。'
+            : 'Please enter a valid number of rooms needed (between 1 and 3).'
+        );
+      }
+    }
+  }
+
   return {
     valid: errors.length === 0,
     errors,
@@ -253,6 +283,7 @@ export function validateRsvpForm(params: {
 export function buildRsvpPayload(params: {
   guestId: string;
   members: MemberFormState[];
+  accommodation?: AccommodationFormState;
   sharedNotes: string;
   knownEmails?: string[];
   additionalEmails?: string[];
@@ -264,6 +295,18 @@ export function buildRsvpPayload(params: {
     params.additionalEmails ?? []
   );
 
+  const partyStaying = params.accommodation?.staying_overnight === 'Yes';
+  const partyRoomsNeeded =
+    partyStaying &&
+    params.accommodation &&
+    Number.isInteger(params.accommodation.rooms_needed) &&
+    params.accommodation.rooms_needed >= 1
+      ? String(params.accommodation.rooms_needed)
+      : '';
+  const partyRoomRequests = partyStaying
+    ? (params.accommodation?.room_requests ?? '').trim()
+    : '';
+
   const responses: RsvpResponseRow[] = params.members.map((member) => {
     const attending: 'Yes' | 'No' = member.attending === 'Yes' ? 'Yes' : 'No';
     const isAttending = attending === 'Yes';
@@ -272,7 +315,7 @@ export function buildRsvpPayload(params: {
       : 'N/A';
 
     const staying_overnight: 'Yes' | 'No' | 'N/A' = isAttending
-      ? member.staying_overnight === 'Yes'
+      ? partyStaying
         ? 'Yes'
         : 'No'
       : 'N/A';
@@ -282,6 +325,8 @@ export function buildRsvpPayload(params: {
       attending,
       dietary_requirements,
       staying_overnight,
+      rooms_needed: isAttending && partyStaying ? partyRoomsNeeded : '',
+      room_requests: isAttending && partyStaying ? partyRoomRequests : '',
       update_emails: mergedEmails,
       notes: trimmedNotes,
     };

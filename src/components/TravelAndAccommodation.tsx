@@ -1,4 +1,4 @@
-import { ExternalLink, Train, Car, BedDouble } from 'lucide-react';
+import { ExternalLink, Train, Car } from 'lucide-react';
 import { getCopy } from '../data/translations';
 import {
   WEDDING_CONFIG,
@@ -11,7 +11,7 @@ interface TravelAndAccommodationProps {
 }
 
 /**
- * Venue details, map, transport, and on-site stay — rendered exclusively
+ * Venue details, map, and transport — rendered exclusively
  * for guests who have identified themselves with a valid invitation code.
  */
 export function TravelAndAccommodation({
@@ -71,9 +71,9 @@ export function TravelAndAccommodation({
         </div>
       </div>
 
-      {/* Detailed Travel & On-Site Stay Grid */}
+      {/* Detailed Travel Grid */}
       <div className="mt-14 pt-12 border-t border-[#D6C29C]">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           <div>
             <div className="flex items-center gap-2 text-[#A47C30]">
               <Train className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -113,21 +113,6 @@ export function TravelAndAccommodation({
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[#4F4035]">
               {WEDDING_CONFIG.venue.parkingNote[language]}
-            </p>
-          </div>
-
-          <div>
-            <div className="flex items-center gap-2 text-[#A47C30]">
-              <BedDouble className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <h3 className="font-serif text-2xl text-[#2B211B]">
-                {copy.travel.stayingAtVenue}
-              </h3>
-            </div>
-            <p className="mt-3 text-sm font-medium text-[#2B211B]">
-              {copy.travel.overnightAvailable}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#4F4035]">
-              {WEDDING_CONFIG.venue.overnightVenueNote[language]}
             </p>
           </div>
         </div>

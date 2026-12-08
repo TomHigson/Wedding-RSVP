@@ -22,6 +22,7 @@ import { HeroSection } from './components/HeroSection';
 import { CountdownSection } from './components/CountdownSection';
 import { StoryAndGallery } from './components/StoryAndGallery';
 import { DressCodeSection } from './components/DressCodeSection';
+import { GiftsSection } from './components/GiftsSection';
 import { TimetableSection } from './components/TimetableSection';
 import { TravelAndAccommodation } from './components/TravelAndAccommodation';
 import { RsvpSection } from './components/RsvpSection';
@@ -189,14 +190,15 @@ export default function App() {
         <>
           <main>
             <HeroSection guest={activeGuest} language={language} />
-            <CountdownSection language={language} />
             <StoryAndGallery language={language} />
-            <DressCodeSection language={language} />
+            <CountdownSection language={language} />
+            <TravelAndAccommodation language={language} />
             <TimetableSection
               inviteType={activeGuest.invite_type}
               language={language}
             />
-            <TravelAndAccommodation language={language} />
+            <DressCodeSection language={language} />
+            <GiftsSection language={language} />
             <RsvpSection
               guest={activeGuest}
               inviteType={activeGuest.invite_type}

@@ -23,12 +23,9 @@ export const UI_COPY = {
         'We could not verify your invitation code right now. Please try again.',
     },
     hero: {
-      welcomePrefix: 'Welcome,',
-      welcomeSubtitle:
-        'We would love for you to join us at Cantley House to celebrate our wedding day.',
-      confirmCta: 'Confirm Your Attendance',
-      scheduleCta: 'Order of the Day',
       estateCaption: 'Cantley House Estate · Wokingham, Berkshire',
+      personalNote:
+        'Nothing would make us happier than to declare the rest of our lives together surrounded by the people we love, raising a glass, and dancing the night away.',
       theDateLabel: 'The Date',
       theVenueLabel: 'The Venue',
       arrivalLabel: 'Arrival',
@@ -49,8 +46,14 @@ export const UI_COPY = {
     },
     gallery: {
       heading: 'Our Journey so far',
-      scrollPrevAria: 'Scroll gallery left',
-      scrollNextAria: 'Scroll gallery right',
+      momentsLabel: 'moments',
+      scrollPrevAria: 'Scroll timeline left',
+      scrollNextAria: 'Scroll timeline right',
+      pauseAutoScrollAria: 'Pause timeline auto-scroll',
+      playAutoScrollAria: 'Resume timeline auto-scroll',
+      jumpToYearAria: 'Jump to year',
+      scrubberAria: 'Timeline position',
+      dragHint: 'Flick or drag to browse · Tap any photo to enlarge',
       viewPhotoAria: 'View photo',
       closeLightboxAria: 'Close photo lightbox',
       prevPhotoAria: 'Previous photo',
@@ -66,7 +69,14 @@ export const UI_COPY = {
         'Some of the celebration will take place outdoors on the gardens and lawn, so please bear this in mind when choosing your shoes.',
       paletteHeading: 'Our Wedding Colours',
       paletteDescription:
-        'Our celebration is styled around cream, gold, and red.',
+        'Our celebration is styled around cream, red, and gold.',
+    },
+    gifts: {
+      divider: 'Gifts',
+      heading: 'Wedding Gifts',
+      body: 'The pleasure of your company is all that we request. However, for those who insist, a contribution towards our honeymoon fund would be deeply appreciated.',
+      ctaLabel: 'Contribute to Our Honeymoon Fund',
+      comingSoonNote: 'Honeymoon fund link coming soon.',
     },
     timetable: {
       divider: 'Order of the Day',
@@ -75,7 +85,7 @@ export const UI_COPY = {
         'Timings for our celebration at Cantley House.',
     },
     travel: {
-      divider: 'Getting There & Accommodation',
+      divider: 'Getting There',
       heading: 'Cantley House',
       intro:
         'Set in 50 acres of quiet Berkshire parkland just outside Wokingham, Cantley House is easily reached by train from London Waterloo and Reading, or by car via the M4.',
@@ -85,8 +95,6 @@ export const UI_COPY = {
       walkingHeading: 'Walking from the station',
       byCar: 'By Car & Parking',
       satNavLabel: 'Sat-Nav Postcode:',
-      stayingAtVenue: 'Staying at Cantley House',
-      overnightAvailable: 'On-site bedrooms available for wedding guests',
     },
     rsvp: {
       divider: 'Kindly Reply',
@@ -99,11 +107,25 @@ export const UI_COPY = {
       dietaryHeading: 'Dietary Requirements for',
       dietaryPlaceholder: 'Any other allergies or dietary notes (optional)',
       dietaryCustomSrLabel: 'Other dietary requirements or allergies for',
-      overnightQuestion: 'Staying overnight at Cantley House?',
-      overnightSub:
-        'On-site bedrooms are available at the venue — let us know if you plan to stay.',
+      overnightHeading: 'Staying Overnight at Cantley House',
+      overnightRateHighlight:
+        'We have arranged a special wedding guest rate of £120 per room for the night of Saturday 14th August 2027 — breakfast the next morning is included with all rooms.',
+      overnightBedsNote:
+        'Rooms come with double beds, and additional beds can be added for £25 per bed.',
+      overnightPaymentNote:
+        'Please do not book directly through the hotel — let us know below and pay us directly so we can arrange your room(s) for you.',
+      overnightQuestion: 'Would you like room(s) at Cantley House?',
       overnightYes: 'Yes, Staying',
-      overnightNo: 'No, Travelling Home',
+      overnightNo: 'No, Not Staying',
+      overnightGroupAria: 'Staying overnight at Cantley House',
+      roomsNeededLabel: 'How many rooms will you need?',
+      roomsDecreaseAria: 'Decrease number of rooms',
+      roomsIncreaseAria: 'Increase number of rooms',
+      roomRequestsLabel: 'Room requests (optional)',
+      roomRequestsHelp:
+        'Let us know any preferences — for example, a quieter room away from the music, additional bed(s) (+£25 per bed), or accessibility needs.',
+      roomRequestsPlaceholder:
+        'e.g. Away from the music (quieter room), 1 additional bed needed...',
       emailUpdatesHeading: 'Wedding Updates by Email',
       emailKnownMessage:
         'We will send any wedding updates and reminders to the email address we have on file for your party:',
@@ -143,7 +165,11 @@ export const UI_COPY = {
         'Preview mode active — this submission was simulated locally without modifying your live spreadsheet.',
       summaryHeading: 'Summary of Your Response',
       summaryDietaryLabel: 'Dietary:',
-      summaryOvernightLabel: 'Staying overnight:',
+      summaryOvernightLabel: 'Cantley House stay:',
+      summaryRoomsSingular: 'room',
+      summaryRoomsPlural: 'rooms',
+      summaryRoomRequestsLabel: 'Room requests:',
+      summaryNotStaying: 'Not staying overnight',
       summaryYes: 'Yes',
       summaryNo: 'No',
       summaryAttendingBadge: 'Joyfully Attending',
@@ -153,7 +179,6 @@ export const UI_COPY = {
       addToCalendar: 'Add to Calendar (.ics)',
       editRsvp: 'Update RSVP',
       attendanceGroupAria: 'Attendance for',
-      overnightGroupAria: 'Overnight stay at venue for',
     },
     footer: {
       backToTop: 'Back to top',
@@ -181,12 +206,9 @@ export const UI_COPY = {
       codeNetworkError: '暫時未能核實邀請碼，請稍後再試。',
     },
     hero: {
-      welcomePrefix: '歡迎蒞臨，',
-      welcomeSubtitle:
-        '誠意邀請你蒞臨 Cantley House，同我哋一齊慶祝呢個特別嘅日子。',
-      confirmCta: '回覆出席（RSVP）',
-      scheduleCta: '當日行程',
       estateCaption: 'Cantley House 莊園 · 伯克郡 Wokingham',
+      personalNote:
+        '能夠喺各位摯愛親友嘅見證同陪伴下，共同許下相伴一生嘅承諾，一齊舉杯暢飲、盡情起舞，就係我哋最幸福嘅事。',
       theDateLabel: '婚禮日期',
       theVenueLabel: '婚禮場地',
       arrivalLabel: '蒞臨時間',
@@ -207,8 +229,14 @@ export const UI_COPY = {
     },
     gallery: {
       heading: '我哋嘅旅程',
-      scrollPrevAria: '向左捲動相簿',
-      scrollNextAria: '向右捲動相簿',
+      momentsLabel: '個珍貴時刻',
+      scrollPrevAria: '向左捲動時間軸',
+      scrollNextAria: '向右捲動時間軸',
+      pauseAutoScrollAria: '暫停時間軸自動捲動',
+      playAutoScrollAria: '恢復時間軸自動捲動',
+      jumpToYearAria: '跳至年份',
+      scrubberAria: '時間軸進度',
+      dragHint: '可輕撥或拖動瀏覽 · 點擊相片放大',
       viewPhotoAria: '放大相片',
       closeLightboxAria: '關閉相片檢視',
       prevPhotoAria: '上一張相片',
@@ -224,7 +252,14 @@ export const UI_COPY = {
         '部分慶祝活動會喺戶外花園同草地進行，揀鞋嘅時候可以留意返方便行草地嘅款式。',
       paletteHeading: '婚禮主題色調',
       paletteDescription:
-        '我哋嘅婚禮以米白色、金色同紅色作為主題色調。',
+        '我哋嘅婚禮以米白色、紅色同金色作為主題色調。',
+    },
+    gifts: {
+      divider: '賀禮心意',
+      heading: '婚禮賀禮',
+      body: '各位親友能夠撥冗蒞臨，已經係我哋最珍貴嘅禮物。如果你仍然希望送上一份心意，我哋會非常感激你對我哋蜜月基金嘅支持。',
+      ctaLabel: '支持我哋嘅蜜月基金',
+      comingSoonNote: '蜜月基金連結即將公佈。',
     },
     timetable: {
       divider: '當日行程',
@@ -232,7 +267,7 @@ export const UI_COPY = {
       subtitle: '當日喺 Cantley House 嘅慶典安排。',
     },
     travel: {
-      divider: '交通及住宿',
+      divider: '交通指南',
       heading: '前往 Cantley House',
       intro:
         'Cantley House 座落於 Wokingham 市郊 50 英畝寧靜嘅伯克郡園林之中，無論由倫敦 Waterloo、Reading 乘火車，定係經 M4 公路自駕前往都非常方便。',
@@ -242,8 +277,6 @@ export const UI_COPY = {
       walkingHeading: '由火車站步行前往',
       byCar: '自駕及泊車',
       satNavLabel: '導航郵編：',
-      stayingAtVenue: '莊園留宿',
-      overnightAvailable: '場地內設有婚禮賓客客房',
     },
     rsvp: {
       divider: '敬請賜覆',
@@ -256,10 +289,25 @@ export const UI_COPY = {
       dietaryHeading: '飲食特別要求：',
       dietaryPlaceholder: '其他食物敏感或特別飲食備註（選填）',
       dietaryCustomSrLabel: '其他食物敏感或飲食備註：',
-      overnightQuestion: '當晚會唔會留宿 Cantley House？',
-      overnightSub: '場地設有客房供賓客留宿，請話我哋知你會唔會過夜。',
+      overnightHeading: '留宿 Cantley House',
+      overnightRateHighlight:
+        '我哋已經為婚禮賓客爭取到婚禮當晚（2027年8月14日星期六）特別優惠房價，每間房 £120，房價已包括翌日早餐。',
+      overnightBedsNote:
+        '所有客房均設雙人床，如有需要可加床，每張加床 £25。',
+      overnightPaymentNote:
+        '請唔好直接經酒店預訂——請喺下方話我哋知並直接付款俾我哋，方便我哋為你統一安排房間。',
+      overnightQuestion: '你哋需要預訂 Cantley House 客房嗎？',
       overnightYes: '會留宿場地',
-      overnightNo: '唔留宿／自行返程',
+      overnightNo: '唔需要留宿',
+      overnightGroupAria: '留宿 Cantley House 選擇',
+      roomsNeededLabel: '需要幾多間房？',
+      roomsDecreaseAria: '減少房間數目',
+      roomsIncreaseAria: '增加房間數目',
+      roomRequestsLabel: '房間特別要求（選填）',
+      roomRequestsHelp:
+        '如有任何房間偏好歡迎話我哋知——例如遠離音樂（較寧靜房間）、需要加床（每張 +£25）或其他需要。',
+      roomRequestsPlaceholder:
+        '例如：希望遠離音樂（較寧靜）、需要加 1 張床…',
       emailUpdatesHeading: '電郵接收婚禮最新資訊',
       emailKnownMessage: '我哋會將婚禮最新消息同提醒發送到你已登記嘅電郵地址：',
       emailKnownAddPrompt:
@@ -293,7 +341,11 @@ export const UI_COPY = {
         '現正處於預覽模式——是次提交僅作本地示範，並無更改正式試算表。',
       summaryHeading: '你嘅回覆摘要',
       summaryDietaryLabel: '飲食要求：',
-      summaryOvernightLabel: '場地留宿：',
+      summaryOvernightLabel: 'Cantley House 留宿：',
+      summaryRoomsSingular: '間房',
+      summaryRoomsPlural: '間房',
+      summaryRoomRequestsLabel: '房間要求：',
+      summaryNotStaying: '唔留宿',
       summaryYes: '是',
       summaryNo: '否',
       summaryAttendingBadge: '欣然出席',
@@ -303,7 +355,6 @@ export const UI_COPY = {
       addToCalendar: '加入日曆 (.ics)',
       editRsvp: '更改回覆',
       attendanceGroupAria: '出席意願：',
-      overnightGroupAria: '場地留宿選擇：',
     },
     footer: {
       backToTop: '返回頂部',

@@ -105,8 +105,23 @@ export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
       {
         key: 'staying_overnight',
         label: 'Staying Overnight',
-        description: 'Whether staying overnight at Cantley House (Yes, No, or N/A)',
+        description:
+          'Whether the party plans to stay overnight at Cantley House (Yes, No, or N/A)',
         example: 'Yes',
+      },
+      {
+        key: 'rooms_needed',
+        label: 'Rooms Needed',
+        description:
+          'Number of rooms requested by the party at the £120 wedding guest rate',
+        example: '1',
+      },
+      {
+        key: 'room_requests',
+        label: 'Room Requests',
+        description:
+          'Optional room preferences (e.g. quieter room away from music, extra beds)',
+        example: 'Away from the music (quieter room), 1 additional bed',
       },
       {
         key: 'update_emails',

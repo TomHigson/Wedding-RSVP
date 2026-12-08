@@ -46,7 +46,7 @@ test('buildDietaryString combines tags and custom text cleanly', () => {
   assert.equal(buildDietaryString([], '   '), 'None');
 });
 
-test('validateRsvpForm requires a valid guestId and attending status per guest', () => {
+test('validateRsvpForm requires a valid guestId, attending status per guest, and valid rooms count when staying', () => {
   const missingCode = validateRsvpForm({
     guestId: '',
     members: [
@@ -55,7 +55,6 @@ test('validateRsvpForm requires a valid guestId and attending status per guest',
         attending: '',
         dietaryTags: [],
         dietaryCustom: '',
-        staying_overnight: 'N/A',
       },
     ],
   });
@@ -70,34 +69,116 @@ test('validateRsvpForm requires a valid guestId and attending status per guest',
         attending: 'Yes',
         dietaryTags: ['Vegetarian'],
         dietaryCustom: '',
-        staying_overnight: 'Yes',
       },
     ],
+    accommodation: {
+      staying_overnight: 'Yes',
+      rooms_needed: 2,
+      room_requests: 'Away from the music',
+    },
   });
   assert.equal(validInvited.valid, true);
   assert.equal(validInvited.errors.length, 0);
+
+  const invalidRooms = validateRsvpForm({
+    guestId: 'FAM-01',
+    members: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+    ],
+    accommodation: {
+      staying_overnight: 'Yes',
+      rooms_needed: 0,
+      room_requests: '',
+    },
+  });
+  assert.equal(invalidRooms.valid, false);
+  assert.equal(invalidRooms.errors.length, 1);
+
+  const tooManyRooms = validateRsvpForm({
+    guestId: 'FAM-01',
+    members: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+    ],
+    accommodation: {
+      staying_overnight: 'Yes',
+      rooms_needed: 4,
+      room_requests: '',
+    },
+  });
+  assert.equal(tooManyRooms.valid, false);
+  assert.equal(tooManyRooms.errors.length, 1);
+
+  const unselectedOvernightAttending = validateRsvpForm({
+    guestId: 'FAM-01',
+    members: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+    ],
+    accommodation: {
+      staying_overnight: '',
+      rooms_needed: 1,
+      room_requests: '',
+    },
+  });
+  assert.equal(unselectedOvernightAttending.valid, false);
+  assert.equal(unselectedOvernightAttending.errors.length, 1);
+
+  const unselectedOvernightAllDeclined = validateRsvpForm({
+    guestId: 'FAM-01',
+    members: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'No',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+    ],
+    accommodation: {
+      staying_overnight: '',
+      rooms_needed: 1,
+      room_requests: '',
+    },
+  });
+  assert.equal(unselectedOvernightAllDeclined.valid, true);
 });
 
-test('buildRsvpPayload allows overnight stay for all attending guests and enforces N/A when not attending', () => {
+test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, and room_requests cleanly', () => {
   const payload = buildRsvpPayload({
     guestId: 'FAM-01',
     sharedNotes: 'Play Fleetwood Mac!',
     knownEmails: ['eleanor@example.com'],
     additionalEmails: ['oliver@example.com', 'ELEANOR@example.com'],
+    accommodation: {
+      staying_overnight: 'Yes',
+      rooms_needed: 2,
+      room_requests: '  Away from the music (quieter room), 1 extra bed  ',
+    },
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
         attending: 'Yes',
         dietaryTags: ['Vegetarian'],
         dietaryCustom: 'No pine nuts',
-        staying_overnight: 'Yes',
       },
       {
         guest_name: 'Oliver Hargreaves',
         attending: 'No',
         dietaryTags: ['Gluten-Free'],
         dietaryCustom: '',
-        staying_overnight: 'Yes',
       },
     ],
   });
@@ -109,6 +190,8 @@ test('buildRsvpPayload allows overnight stay for all attending guests and enforc
       attending: 'Yes',
       dietary_requirements: 'Vegetarian, No pine nuts',
       staying_overnight: 'Yes',
+      rooms_needed: '2',
+      room_requests: 'Away from the music (quieter room), 1 extra bed',
       update_emails: 'eleanor@example.com, oliver@example.com',
       notes: 'Play Fleetwood Mac!',
     },
@@ -117,27 +200,35 @@ test('buildRsvpPayload allows overnight stay for all attending guests and enforc
       attending: 'No',
       dietary_requirements: 'N/A',
       staying_overnight: 'N/A',
+      rooms_needed: '',
+      room_requests: '',
       update_emails: 'eleanor@example.com, oliver@example.com',
       notes: 'Play Fleetwood Mac!',
     },
   ]);
 
-  const eveningOvernightPayload = buildRsvpPayload({
+  const notStayingPayload = buildRsvpPayload({
     guestId: 'EV-02',
     sharedNotes: '',
+    accommodation: {
+      staying_overnight: 'No',
+      rooms_needed: 3,
+      room_requests: 'Ignored when not staying',
+    },
     members: [
       {
         guest_name: 'Hannah Davies',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
-        staying_overnight: 'No',
       },
     ],
   });
-  assert.equal(eveningOvernightPayload.responses[0].staying_overnight, 'No');
-  assert.equal(eveningOvernightPayload.responses[0].dietary_requirements, 'None');
-  assert.equal(eveningOvernightPayload.responses[0].update_emails, '');
+  assert.equal(notStayingPayload.responses[0].staying_overnight, 'No');
+  assert.equal(notStayingPayload.responses[0].rooms_needed, '');
+  assert.equal(notStayingPayload.responses[0].room_requests, '');
+  assert.equal(notStayingPayload.responses[0].dietary_requirements, 'None');
+  assert.equal(notStayingPayload.responses[0].update_emails, '');
 });
 
 test('generateWeddingIcs creates valid calendar content for all-day and evening guests', () => {
@@ -170,13 +261,17 @@ test('submitRsvpResponses sends text/plain;charset=utf-8 POST body and surfaces 
   const payload = buildRsvpPayload({
     guestId: 'TEST-1',
     sharedNotes: 'Excited!',
+    accommodation: {
+      staying_overnight: 'No',
+      rooms_needed: 1,
+      room_requests: '',
+    },
     members: [
       {
         guest_name: 'Sam',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
-        staying_overnight: 'No',
       },
     ],
   });

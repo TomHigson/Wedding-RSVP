@@ -61,7 +61,7 @@ test('computeSheetSchemaDiff identifies missing tabs, missing columns, and legac
 
   const responsesPlan = plan.tabs.find((t) => t.schemaId === 'responses')!;
   assert.equal(responsesPlan.tabExists, false);
-  assert.equal(responsesPlan.missingColumns.length, 8);
+  assert.equal(responsesPlan.missingColumns.length, 10);
   assert.equal(responsesPlan.needsUpdate, true);
 });
 
@@ -91,7 +91,7 @@ test('applySheetSchemaSync creates missing tabs and appends missing headers non-
 
   await applySheetSchemaSync(plan, 'fake-token', mockFetch);
 
-  // 1 batchUpdate to create Responses tab + 2 PUTs for Guests (E1:F1) & Responses (A1:H1)
+  // 1 batchUpdate to create Responses tab + 2 PUTs for Guests (E1:F1) & Responses (A1:J1)
   assert.equal(calls.length, 3);
   assert.match(calls[0].url, /:batchUpdate$/);
   assert.equal(calls[0].method, 'POST');
@@ -99,7 +99,7 @@ test('applySheetSchemaSync creates missing tabs and appends missing headers non-
   assert.deepEqual((calls[1].body as { values: string[][] }).values, [
     ['language', 'email'],
   ]);
-  assert.match(decodeURIComponent(calls[2].url), /'Responses'!A1:H1/);
+  assert.match(decodeURIComponent(calls[2].url), /'Responses'!A1:J1/);
 });
 
 test('generateHeaderDrivenAppsScript embeds configured tab names cleanly', () => {

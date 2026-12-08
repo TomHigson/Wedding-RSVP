@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { CalendarPlus, Check, Edit3, Mail, Plus, X } from 'lucide-react';
+import {
+  BedDouble,
+  CalendarPlus,
+  Check,
+  Edit3,
+  Mail,
+  Minus,
+  Plus,
+  X,
+} from 'lucide-react';
 import { getCopy } from '../data/translations';
 import {
   APPS_SCRIPT_URL,
@@ -18,7 +27,9 @@ import {
   parseGuestMembers,
   submitRsvpResponses,
   validateRsvpForm,
+  type AccommodationFormState,
   type MemberFormState,
+  type OvernightSelection,
   type RsvpSubmissionPayload,
 } from '../utils/rsvpLogic';
 import { BotanicalDivider } from './BotanicalParallax';
@@ -66,6 +77,10 @@ export function RsvpSection({
   const [members, setMembers] = useState<MemberFormState[]>(() =>
     createInitialMemberStates(parseGuestMembers(guest.members))
   );
+  const [stayingOvernight, setStayingOvernight] =
+    useState<OvernightSelection>('');
+  const [roomsNeeded, setRoomsNeeded] = useState<number>(1);
+  const [roomRequests, setRoomRequests] = useState<string>('');
   const [additionalEmails, setAdditionalEmails] = useState<string[]>([]);
   const [emailInput, setEmailInput] = useState('');
   const [emailInputError, setEmailInputError] = useState<string | null>(null);
@@ -80,9 +95,15 @@ export function RsvpSection({
   const [wasSimulated, setWasSimulated] = useState(false);
   const [hasUpdatedOnce, setHasUpdatedOnce] = useState(false);
 
+  const allGuestsDeclined =
+    members.length > 0 && members.every((m) => m.attending === 'No');
+
   // Re-synchronise form whenever guest record changes
   useEffect(() => {
     setMembers(createInitialMemberStates(parseGuestMembers(guest.members)));
+    setStayingOvernight('');
+    setRoomsNeeded(1);
+    setRoomRequests('');
     setAdditionalEmails([]);
     setEmailInput('');
     setEmailInputError(null);
@@ -197,9 +218,16 @@ export function RsvpSection({
       setEmailInputError(null);
     }
 
+    const accommodation: AccommodationFormState = {
+      staying_overnight: stayingOvernight,
+      rooms_needed: roomsNeeded,
+      room_requests: roomRequests,
+    };
+
     const check = validateRsvpForm({
       guestId: guest.guest_id,
       members,
+      accommodation,
       language,
     });
 
@@ -211,6 +239,7 @@ export function RsvpSection({
     const payload = buildRsvpPayload({
       guestId: guest.guest_id,
       members,
+      accommodation,
       sharedNotes,
       knownEmails,
       additionalEmails: effectiveAdditionalEmails,
@@ -313,47 +342,69 @@ export function RsvpSection({
               {copy.rsvp.summaryHeading}
             </h4>
             <ul className="mt-4 divide-y divide-[#DFD0B5]">
-              {submittedPayload.responses.map((row) => {
-                const overnightDisplay =
-                  row.staying_overnight === 'Yes'
-                    ? copy.rsvp.summaryYes
-                    : copy.rsvp.summaryNo;
-
-                return (
-                  <li
-                    key={row.guest_name}
-                    className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+              {submittedPayload.responses.map((row) => (
+                <li
+                  key={row.guest_name}
+                  className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+                >
+                  <div>
+                    <p className="font-serif text-xl text-[#2B211B]">
+                      {row.guest_name}
+                    </p>
+                    <p className="mt-0.5 text-xs sm:text-sm text-[#6F5D4D]">
+                      {copy.rsvp.summaryDietaryLabel}{' '}
+                      {formatDietarySummary(row.dietary_requirements, language)}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-sm font-medium whitespace-nowrap ${
+                      row.attending === 'Yes'
+                        ? 'text-[#7E2326]'
+                        : 'text-[#6F5D4D]'
+                    }`}
                   >
-                    <div>
-                      <p className="font-serif text-xl text-[#2B211B]">
-                        {row.guest_name}
-                      </p>
-                      <p className="mt-0.5 text-xs sm:text-sm text-[#6F5D4D]">
-                        {copy.rsvp.summaryDietaryLabel}{' '}
-                        {formatDietarySummary(
-                          row.dietary_requirements,
-                          language
-                        )}
-                        {row.staying_overnight !== 'N/A'
-                          ? ` · ${copy.rsvp.summaryOvernightLabel} ${overnightDisplay}`
-                          : ''}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-sm font-medium whitespace-nowrap ${
-                        row.attending === 'Yes'
-                          ? 'text-[#7E2326]'
-                          : 'text-[#6F5D4D]'
-                      }`}
-                    >
-                      {row.attending === 'Yes'
-                        ? copy.rsvp.summaryAttendingBadge
-                        : copy.rsvp.summaryDeclineBadge}
-                    </span>
-                  </li>
-                );
-              })}
+                    {row.attending === 'Yes'
+                      ? copy.rsvp.summaryAttendingBadge
+                      : copy.rsvp.summaryDeclineBadge}
+                  </span>
+                </li>
+              ))}
             </ul>
+
+            {(() => {
+              const attendingRow = submittedPayload.responses.find(
+                (r) => r.attending === 'Yes'
+              );
+              if (!attendingRow) return null;
+
+              const isStaying = attendingRow.staying_overnight === 'Yes';
+              const parsedRooms = Number(attendingRow.rooms_needed);
+              const roomUnit =
+                parsedRooms === 1
+                  ? copy.rsvp.summaryRoomsSingular
+                  : copy.rsvp.summaryRoomsPlural;
+
+              return (
+                <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-sm text-[#4F4035] space-y-1.5">
+                  <div>
+                    <span className="font-medium text-[#2B211B]">
+                      {copy.rsvp.summaryOvernightLabel}{' '}
+                    </span>
+                    {isStaying
+                      ? `${copy.rsvp.summaryYes} · ${attendingRow.rooms_needed} ${roomUnit}`
+                      : copy.rsvp.summaryNotStaying}
+                  </div>
+                  {isStaying && attendingRow.room_requests && (
+                    <div>
+                      <span className="font-medium text-[#2B211B]">
+                        {copy.rsvp.summaryRoomRequestsLabel}{' '}
+                      </span>
+                      {attendingRow.room_requests}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {submittedPayload.responses[0]?.update_emails ? (
               <div className="mt-4 pt-4 border-t border-[#DFD0B5] text-sm text-[#4F4035]">
@@ -539,58 +590,6 @@ export function RsvpSection({
                                 />
                               </div>
                             </div>
-
-                            {/* Overnight Accommodation (available to all guests) */}
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                              <div>
-                                <p className="text-sm font-medium text-[#2B211B]">
-                                  {copy.rsvp.overnightQuestion}
-                                </p>
-                                <p className="text-xs text-[#6F5D4D]">
-                                  {copy.rsvp.overnightSub}
-                                </p>
-                              </div>
-                              <div
-                                role="group"
-                                aria-label={`${copy.rsvp.overnightGroupAria} ${displayLabel}`}
-                                className="flex items-center gap-2 shrink-0"
-                              >
-                                <button
-                                  type="button"
-                                  aria-pressed={member.staying_overnight === 'Yes'}
-                                  onClick={() =>
-                                    updateMember(index, (prev) => ({
-                                      ...prev,
-                                      staying_overnight: 'Yes',
-                                    }))
-                                  }
-                                  className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                                    member.staying_overnight === 'Yes'
-                                      ? 'bg-[#7E2326] text-[#FAF6EC] border-[#7E2326]'
-                                      : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#B58E43]'
-                                  }`}
-                                >
-                                  {copy.rsvp.overnightYes}
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-pressed={member.staying_overnight === 'No'}
-                                  onClick={() =>
-                                    updateMember(index, (prev) => ({
-                                      ...prev,
-                                      staying_overnight: 'No',
-                                    }))
-                                  }
-                                  className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                                    member.staying_overnight === 'No'
-                                      ? 'bg-[#2B211B] text-[#FAF6EC] border-[#2B211B]'
-                                      : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#2B211B]'
-                                  }`}
-                                >
-                                  {copy.rsvp.overnightNo}
-                                </button>
-                              </div>
-                            </div>
                           </div>
                         </div>
                       </motion.div>
@@ -600,6 +599,194 @@ export function RsvpSection({
               );
             })}
           </div>
+
+          {/* Single Party-Level Overnight Accommodation Section */}
+          <AnimatePresence initial={false}>
+            {!allGuestsDeclined && (
+              <motion.div
+                key="party-accommodation-panel"
+                data-testid="rsvp-accommodation-section"
+                initial={
+                  prefersReduced
+                    ? { opacity: 1 }
+                    : { height: 0, opacity: 0 }
+                }
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={
+                  prefersReduced
+                    ? { opacity: 0 }
+                    : { height: 0, opacity: 0 }
+                }
+                transition={{
+                  height: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
+                  opacity: { duration: 0.22, ease: 'easeOut' },
+                }}
+                className="overflow-hidden"
+              >
+                <div className="pt-6 border-t border-[#DFD0B5] space-y-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#A47C30] flex items-center justify-center shrink-0">
+                      <BedDouble className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <h3 className="font-serif text-xl sm:text-2xl text-[#2B211B]">
+                      {copy.rsvp.overnightHeading}
+                    </h3>
+                  </div>
+
+                  <div className="p-4 sm:p-5 rounded-xl bg-[#F4EDE0]/75 border border-[#DECBA8] text-xs sm:text-sm leading-relaxed text-[#4F4035] space-y-2">
+                    <p className="text-[#2B211B]">
+                      {copy.rsvp.overnightRateHighlight}
+                    </p>
+                    <p>{copy.rsvp.overnightBedsNote}</p>
+                    <p className="font-medium text-[#7E2326]">
+                      {copy.rsvp.overnightPaymentNote}
+                    </p>
+                  </div>
+
+                  {/* Single Yes / No toggle for the party (styled to match Attending controls) */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p className="text-sm font-medium text-[#2B211B]">
+                      {copy.rsvp.overnightQuestion}
+                    </p>
+                    <div
+                      role="group"
+                      aria-label={copy.rsvp.overnightGroupAria}
+                      className="flex items-center gap-2.5 shrink-0"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={stayingOvernight === 'Yes'}
+                        onClick={() => {
+                          setStayingOvernight('Yes');
+                          if (roomsNeeded < 1) setRoomsNeeded(1);
+                          if (validationErrors.length > 0) setValidationErrors([]);
+                        }}
+                        className={`px-5 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                          stayingOvernight === 'Yes'
+                            ? 'bg-[#7E2326] text-[#FAF6EC] border-[#7E2326]'
+                            : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#B58E43]'
+                        }`}
+                      >
+                        {copy.rsvp.overnightYes}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={stayingOvernight === 'No'}
+                        onClick={() => {
+                          setStayingOvernight('No');
+                          if (validationErrors.length > 0) setValidationErrors([]);
+                        }}
+                        className={`px-5 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                          stayingOvernight === 'No'
+                            ? 'bg-[#2B211B] text-[#FAF6EC] border-[#2B211B]'
+                            : 'bg-[#FAF6EE] text-[#2B211B] border-[#CEB689] hover:border-[#2B211B]'
+                        }`}
+                      >
+                        {copy.rsvp.overnightNo}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Rooms needed & free-text room requests when staying */}
+                  <AnimatePresence initial={false}>
+                    {stayingOvernight === 'Yes' && (
+                      <motion.div
+                        key="accommodation-room-details"
+                        data-testid="rsvp-room-details"
+                        initial={
+                          prefersReduced
+                            ? { opacity: 1 }
+                            : { height: 0, opacity: 0 }
+                        }
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={
+                          prefersReduced
+                            ? { opacity: 0 }
+                            : { height: 0, opacity: 0 }
+                        }
+                        transition={{
+                          height: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
+                          opacity: { duration: 0.2, ease: 'easeOut' },
+                        }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-4 border-t border-[#E6DAC2] space-y-5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <label
+                              htmlFor="rsvp-rooms-needed"
+                              className="text-sm font-medium text-[#2B211B]"
+                            >
+                              {copy.rsvp.roomsNeededLabel}
+                            </label>
+                            <div className="inline-flex items-center gap-2 self-start sm:self-auto">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRoomsNeeded((prev) => Math.max(1, prev - 1))
+                                }
+                                disabled={roomsNeeded <= 1}
+                                aria-label={copy.rsvp.roomsDecreaseAria}
+                                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#B58E43] disabled:opacity-40 transition-colors cursor-pointer"
+                              >
+                                <Minus className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                              <input
+                                id="rsvp-rooms-needed"
+                                type="number"
+                                min={1}
+                                max={3}
+                                value={roomsNeeded}
+                                onChange={(e) => {
+                                  const next = parseInt(e.target.value, 10);
+                                  if (!Number.isNaN(next)) {
+                                    setRoomsNeeded(
+                                      Math.min(3, Math.max(1, next))
+                                    );
+                                  }
+                                }}
+                                className="w-16 px-2.5 py-2 text-center text-sm font-medium tabular-nums bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] focus:border-[#B58E43] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRoomsNeeded((prev) => Math.min(3, prev + 1))
+                                }
+                                disabled={roomsNeeded >= 3}
+                                aria-label={copy.rsvp.roomsIncreaseAria}
+                                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#B58E43] disabled:opacity-40 transition-colors cursor-pointer"
+                              >
+                                <Plus className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="rsvp-room-requests"
+                              className="block text-sm font-medium text-[#2B211B]"
+                            >
+                              {copy.rsvp.roomRequestsLabel}
+                            </label>
+                            <p className="mt-1 text-xs text-[#6F5D4D]">
+                              {copy.rsvp.roomRequestsHelp}
+                            </p>
+                            <textarea
+                              id="rsvp-room-requests"
+                              rows={3}
+                              value={roomRequests}
+                              onChange={(e) => setRoomRequests(e.target.value)}
+                              placeholder={copy.rsvp.roomRequestsPlaceholder}
+                              className="mt-2 w-full px-3.5 py-2.5 text-sm bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#8E7B68] focus:border-[#B58E43] focus:outline-none resize-y"
+                            />
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Wedding Updates by Email Section */}
           <div

@@ -91,3 +91,34 @@
   -webkit-mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 84%, transparent 100%);
   mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 84%, transparent 100%);
 }
+
+/* Tactile antique-gold timeline scrubber */
+.timeline-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #E5D7BC;
+  height: 4px;
+  border-radius: 9999px;
+}
+
+.timeline-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #7E2326;
+  border: 2px solid #FAF6EE;
+  box-shadow: 0 0 0 1px #B58E43;
+  cursor: pointer;
+}
+
+.timeline-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #7E2326;
+  border: 2px solid #FAF6EE;
+  box-shadow: 0 0 0 1px #B58E43;
+  cursor: pointer;
+}

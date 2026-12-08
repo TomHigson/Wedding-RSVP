@@ -1,9 +1,9 @@
 import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
-import creamSplashImg from '../assets/images/swatch_cream_clean_1796731304669.jpg';
-import goldSplashImg from '../assets/images/swatch_watercolour_gold_1796727383430.jpg';
-import redSplashImg from '../assets/images/swatch_red_simple_1796731280823.jpg';
+import creamSplashImg from '../assets/swatches/cream.webp';
+import goldSplashImg from '../assets/swatches/gold.webp';
+import redSplashImg from '../assets/swatches/red.webp';
 
 interface DressCodeSectionProps {
   language: LanguageCode;
@@ -87,6 +87,8 @@ export function DressCodeSection({ language }: DressCodeSectionProps) {
                     src={asset.src}
                     alt=""
                     aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
                     className={`w-20 h-20 sm:w-24 sm:h-24 object-contain select-none ${asset.blendClass} ${asset.scaleClass}`}
                   />
                   <span className="text-xs sm:text-sm font-medium text-[#2B211B] tracking-wide">

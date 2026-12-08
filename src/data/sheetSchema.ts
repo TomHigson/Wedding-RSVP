@@ -1,0 +1,126 @@
+/**
+ * Single source of truth for the Google Spreadsheet structure.
+ * Whenever fields are added, renamed, or removed in AI Studio, update this file
+ * and click "Sync Sheet Structure" in the in-app Sheet Manager to apply changes
+ * non-destructively to your Google Sheet.
+ */
+
+export interface SheetColumnDef {
+  key: string;
+  label: string;
+  description: string;
+  example: string;
+}
+
+export interface SheetTabSchema {
+  id: 'guests' | 'responses';
+  defaultTabName: string;
+  purpose: string;
+  columns: SheetColumnDef[];
+}
+
+export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
+  guests: {
+    id: 'guests',
+    defaultTabName: 'Guests',
+    purpose:
+      'Master invitation list — each row holds one household/party and their unique personal code.',
+    columns: [
+      {
+        key: 'guest_id',
+        label: 'Guest ID / Code',
+        description: 'Unique personal invitation password or URL code',
+        example: 'HARGREAVES-01',
+      },
+      {
+        key: 'household_name',
+        label: 'Household Name',
+        description: 'Greeting displayed on the invitation and RSVP header',
+        example: 'The Hargreaves Household',
+      },
+      {
+        key: 'members',
+        label: 'Members',
+        description: 'Comma-separated list of individual guests in this party',
+        example: 'Eleanor Hargreaves, Oliver Hargreaves',
+      },
+      {
+        key: 'invite_type',
+        label: 'Invite Type',
+        description: 'Controls which schedule is shown (all_day or evening)',
+        example: 'all_day',
+      },
+      {
+        key: 'language',
+        label: 'Language',
+        description:
+          'Auto-selected display language (en for English, yue / cantonese for Cantonese)',
+        example: 'en',
+      },
+      {
+        key: 'email',
+        label: 'Email Address',
+        description:
+          'Optional pre-filled email address(es) for wedding updates — leave blank if unknown',
+        example: 'eleanor@example.com',
+      },
+    ],
+  },
+  responses: {
+    id: 'responses',
+    defaultTabName: 'Responses',
+    purpose:
+      'Incoming RSVP submissions — kept separate from your master Guests tab so replies never overwrite your guest list.',
+    columns: [
+      {
+        key: 'timestamp',
+        label: 'Timestamp',
+        description: 'ISO date/time when the RSVP was submitted',
+        example: '2027-02-14T18:30:00Z',
+      },
+      {
+        key: 'guest_id',
+        label: 'Guest ID',
+        description: 'Links each response back to the Guests tab',
+        example: 'HARGREAVES-01',
+      },
+      {
+        key: 'guest_name',
+        label: 'Guest Name',
+        description: 'Individual guest name from the party',
+        example: 'Eleanor Hargreaves',
+      },
+      {
+        key: 'attending',
+        label: 'Attending',
+        description: 'Standardized attendance answer (Yes or No)',
+        example: 'Yes',
+      },
+      {
+        key: 'dietary_requirements',
+        label: 'Dietary Requirements',
+        description: 'Standardized dietary tags and custom allergies',
+        example: 'Vegetarian, No pine nuts',
+      },
+      {
+        key: 'staying_overnight',
+        label: 'Staying Overnight',
+        description: 'Whether staying overnight at Cantley House (Yes, No, or N/A)',
+        example: 'Yes',
+      },
+      {
+        key: 'update_emails',
+        label: 'Update Emails',
+        description:
+          'Email address(es) to receive wedding updates (existing + any newly added)',
+        example: 'eleanor@example.com, oliver@example.com',
+      },
+      {
+        key: 'notes',
+        label: 'Additional Notes',
+        description: 'Any additional notes or messages from the guest party',
+        example: 'Arriving by train from London',
+      },
+    ],
+  },
+};

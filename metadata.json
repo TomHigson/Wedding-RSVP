@@ -1,0 +1,6 @@
+{
+  "name": "Thomas & Tiffany — Wedding RSVP",
+  "description": "Wedding celebration details, schedule, travel information, and RSVP for Thomas & Tiffany on Saturday 14th August 2027 at Cantley House.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

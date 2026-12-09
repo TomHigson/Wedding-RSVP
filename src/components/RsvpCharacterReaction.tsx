@@ -107,38 +107,43 @@ export function RsvpCharacterReaction({
         {REACTION_STATES.map((variant) => {
           const isCurrent = state === variant;
           const frames = RSVP_REACTION_SCENE.states[variant];
+          const sizeClass = RSVP_REACTION_SCENE.variantSizeClass[variant];
           return (
             <div
               key={variant}
               aria-hidden="true"
-              className={`absolute inset-0 transition-opacity ${
+              className={`absolute inset-0 flex items-center justify-center transition-opacity ${
                 prefersReducedMotion ? 'duration-150' : 'duration-400'
               } ease-in-out ${isCurrent ? 'opacity-100' : 'opacity-0'}`}
             >
-              <img
-                src={frames.frame1}
-                alt=""
-                width={RSVP_REACTION_SCENE.width}
-                height={RSVP_REACTION_SCENE.height}
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className={`absolute inset-0 w-full h-full object-contain ${
-                  frame === 1 ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-              <img
-                src={frames.frame2}
-                alt=""
-                width={RSVP_REACTION_SCENE.width}
-                height={RSVP_REACTION_SCENE.height}
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className={`absolute inset-0 w-full h-full object-contain ${
-                  frame === 2 ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+              <div
+                className={`relative ${sizeClass} ${RSVP_REACTION_SCENE.aspectClass}`}
+              >
+                <img
+                  src={frames.frame1}
+                  alt=""
+                  width={RSVP_REACTION_SCENE.width}
+                  height={RSVP_REACTION_SCENE.height}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  className={`absolute inset-0 w-full h-full object-contain ${
+                    frame === 1 ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+                <img
+                  src={frames.frame2}
+                  alt=""
+                  width={RSVP_REACTION_SCENE.width}
+                  height={RSVP_REACTION_SCENE.height}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  className={`absolute inset-0 w-full h-full object-contain ${
+                    frame === 2 ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </div>
             </div>
           );
         })}

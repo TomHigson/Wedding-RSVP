@@ -97,13 +97,15 @@ export function RsvpSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedPayload, setSubmittedPayload] =
     useState<RsvpSubmissionPayload | null>(null);
+  const [lastSubmittedPayload, setLastSubmittedPayload] =
+    useState<RsvpSubmissionPayload | null>(null);
   const [wasSimulated, setWasSimulated] = useState(false);
   const [hasUpdatedOnce, setHasUpdatedOnce] = useState(false);
 
   const allGuestsDeclined =
     members.length > 0 && members.every((m) => m.attending === 'No');
   const reactionState = resolveRsvpReactionState(
-    submittedPayload ? submittedPayload.responses : members
+    lastSubmittedPayload?.responses
   );
 
   // Re-synchronise form whenever guest record changes
@@ -119,6 +121,8 @@ export function RsvpSection({
     setValidationErrors([]);
     setSubmitError(null);
     setSubmittedPayload(null);
+    setLastSubmittedPayload(null);
+    setHasUpdatedOnce(false);
   }, [guest.guest_id, guest.members, guest.household_name, guest.email]);
 
   // Clear stale validation messages when user switches language
@@ -269,6 +273,7 @@ export function RsvpSection({
     }
 
     setSubmittedPayload(payload);
+    setLastSubmittedPayload(payload);
     setWasSimulated(Boolean(result.simulated));
     setHasUpdatedOnce(true);
   };
@@ -964,7 +969,7 @@ export function RsvpSection({
               value={sharedNotes}
               onChange={(e) => setSharedNotes(e.target.value)}
               placeholder={copy.rsvp.notesPlaceholder}
-              className="mt-2.5 w-full px-4 py-3 text-base sm:text-[15px] bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none resize-y"
+              className="mt-2.5 w-full min-h-[100px] max-h-[260px] px-4 py-3 text-base sm:text-[15px] leading-6 bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none resize-y"
             />
           </div>
 
@@ -1017,7 +1022,7 @@ export function RsvpSection({
         <RsvpCharacterReaction
           state={reactionState}
           language={language}
-          className="mt-10 sm:mt-12"
+          className="mt-6 sm:mt-8"
         />
       )}
     </section>

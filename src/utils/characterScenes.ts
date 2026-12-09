@@ -268,22 +268,31 @@ export interface RsvpReactionSceneConfig {
   height: number;
   widthClass: string;
   aspectClass: string;
+  variantSizeClass: Record<RsvpReactionState, string>;
   states: Record<RsvpReactionState, CharacterSceneFrames>;
   alt: Record<RsvpReactionState, LocalizedText>;
 }
 
 /**
- * Closing RSVP character scene (prefix 10) with three reactive states:
- * - `attending` when any guest in the party selects Yes
- * - `not_attending` when every guest in the party selects No
- * - `waiting` otherwise
+ * Closing RSVP character scene (prefix 10) with three states triggered on submission:
+ * - `attending` when any guest in the submitted RSVP is attending
+ * - `not_attending` when every guest in the submitted RSVP is not attending
+ * - `waiting` before the RSVP is submitted
+ *
+ * The outer frame reserves the full dimensions of the larger `attending` illustration
+ * so transitioning states never causes page layout shifts.
  */
 export const RSVP_REACTION_SCENE: RsvpReactionSceneConfig = {
   id: 10,
   width: 300,
   height: 171,
-  widthClass: 'w-[320px] sm:w-[355px] lg:w-[390px]',
+  widthClass: 'w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[540px]',
   aspectClass: 'aspect-[300/171]',
+  variantSizeClass: {
+    waiting: 'w-[72%]',
+    attending: 'w-full',
+    not_attending: 'w-[72%]',
+  },
   states: {
     waiting: {
       frame1: '/characters/10_waiting_watercolour1.webp',
@@ -315,12 +324,15 @@ export const RSVP_REACTION_SCENE: RsvpReactionSceneConfig = {
 };
 
 export function resolveRsvpReactionState(
-  members: ReadonlyArray<{ attending: string }>
+  submittedResponses: ReadonlyArray<{ attending: string }> | null | undefined
 ): RsvpReactionState {
-  if (members.some((m) => m.attending === 'Yes')) {
+  if (!submittedResponses || submittedResponses.length === 0) {
+    return 'waiting';
+  }
+  if (submittedResponses.some((m) => m.attending === 'Yes')) {
     return 'attending';
   }
-  if (members.length > 0 && members.every((m) => m.attending === 'No')) {
+  if (submittedResponses.every((m) => m.attending === 'No')) {
     return 'not_attending';
   }
   return 'waiting';

@@ -183,7 +183,9 @@ test('getCharacterSceneAlt returns localized alt copy for both phases', () => {
 });
 
 test('resolveRsvpReactionState selects attending, not_attending, or waiting accurately', () => {
-  // Waiting when empty or not all answered and nobody said Yes
+  // Waiting before submission (null / undefined / empty) or incomplete without Yes
+  assert.equal(resolveRsvpReactionState(null), 'waiting');
+  assert.equal(resolveRsvpReactionState(undefined), 'waiting');
   assert.equal(resolveRsvpReactionState([]), 'waiting');
   assert.equal(
     resolveRsvpReactionState([{ attending: '' }, { attending: '' }]),
@@ -194,7 +196,7 @@ test('resolveRsvpReactionState selects attending, not_attending, or waiting accu
     'waiting'
   );
 
-  // Attending if any guest selects Yes (even if others are No or unselected)
+  // Attending if any submitted guest is attending
   assert.equal(
     resolveRsvpReactionState([{ attending: 'Yes' }, { attending: '' }]),
     'attending'
@@ -208,7 +210,7 @@ test('resolveRsvpReactionState selects attending, not_attending, or waiting accu
     'attending'
   );
 
-  // Not attending only when all guests select No
+  // Not attending only when all submitted guests decline
   assert.equal(
     resolveRsvpReactionState([{ attending: 'No' }]),
     'not_attending'
@@ -216,5 +218,16 @@ test('resolveRsvpReactionState selects attending, not_attending, or waiting accu
   assert.equal(
     resolveRsvpReactionState([{ attending: 'No' }, { attending: 'No' }]),
     'not_attending'
+  );
+
+  // Attending fills the larger reserved container while waiting/not_attending stay proportioned inside it
+  assert.equal(RSVP_REACTION_SCENE.variantSizeClass.attending, 'w-full');
+  assert.notEqual(
+    RSVP_REACTION_SCENE.variantSizeClass.waiting,
+    RSVP_REACTION_SCENE.variantSizeClass.attending
+  );
+  assert.equal(
+    RSVP_REACTION_SCENE.variantSizeClass.waiting,
+    RSVP_REACTION_SCENE.variantSizeClass.not_attending
   );
 });

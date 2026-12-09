@@ -529,3 +529,36 @@ export function generateWeddingIcs(options: {
 
   return `${lines.join('\r\n')}\r\n`;
 }
+
+export interface PostRsvpScrollInput {
+  confirmationTop: number;
+  reactionBottom: number;
+  viewportHeight: number;
+  maxScrollY: number;
+  topOffsetPx?: number;
+  bottomMarginPx?: number;
+}
+
+/**
+ * Computes the ideal scroll position right after an RSVP is submitted so the
+ * contracting form does not whisk the page away:
+ * - On tall viewports where both the confirmation card and closing character +
+ *   message fit together, aligns the confirmation card cleanly below the header.
+ * - On shorter viewports (phones / laptops), anchors the bottom of the closing
+ *   character + message near the bottom of the screen so both the character
+ *   reaction and as much of the confirmation summary & controls as fit stay visible.
+ */
+export function computePostRsvpScrollTarget({
+  confirmationTop,
+  reactionBottom,
+  viewportHeight,
+  maxScrollY,
+  topOffsetPx = 88,
+  bottomMarginPx = 24,
+}: PostRsvpScrollInput): number {
+  const showConfirmationTop = confirmationTop - topOffsetPx;
+  const showReactionBottom = reactionBottom + bottomMarginPx - viewportHeight;
+  const desired = Math.max(showConfirmationTop, showReactionBottom);
+  return Math.max(0, Math.min(maxScrollY, Math.round(desired)));
+}
+

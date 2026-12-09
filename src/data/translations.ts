@@ -129,7 +129,8 @@ export const UI_COPY = {
       attendingYes: 'Yes, Attending',
       attendingNo: 'No, Unable',
       dietaryHeading: 'Dietary Requirements for',
-      dietaryPlaceholder: 'Any other allergies or dietary notes (optional)',
+      dietaryCustomLabel: 'Other allergies or dietary notes (optional)',
+      dietaryPlaceholder: 'Type any other allergies or dietary notes...',
       dietaryCustomSrLabel: 'Other dietary requirements or allergies for',
       overnightHeading: 'Staying Overnight at Cantley House',
       overnightRateHighlight:
@@ -379,7 +380,8 @@ export const UI_COPY = {
       attendingYes: '準時出席',
       attendingNo: '未能出席',
       dietaryHeading: '飲食特別要求：',
-      dietaryPlaceholder: '其他食物敏感或特別飲食備註（選填）',
+      dietaryCustomLabel: '其他食物敏感或飲食備註（選填）',
+      dietaryPlaceholder: '請輸入其他食物敏感或特別飲食要求⋯⋯',
       dietaryCustomSrLabel: '其他食物敏感或飲食備註：',
       overnightHeading: '留宿 Cantley House',
       overnightRateHighlight:

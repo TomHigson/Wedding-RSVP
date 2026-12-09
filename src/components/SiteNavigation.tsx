@@ -259,8 +259,8 @@ interface ViewPagerNavProps {
 }
 
 /**
- * Quiet editorial previous/next chapter navigation at the base of each view
- * so guests can step naturally through every section of the invitation.
+ * Editorial chapter progression bar at the base of each view with previous/next
+ * navigation and a centred Kindly Reply (RSVP) CTA on every page except the RSVP page.
  */
 export function ViewPagerNav({
   activeView,
@@ -269,8 +269,9 @@ export function ViewPagerNav({
 }: ViewPagerNavProps) {
   const copy = getCopy(language);
   const { prev, next } = getAdjacentViews(activeView);
+  const showRsvpButton = activeView !== 'rsvp';
 
-  if (!prev && !next) return null;
+  if (!prev && !next && !showRsvpButton) return null;
 
   return (
     <nav
@@ -279,52 +280,87 @@ export function ViewPagerNav({
       className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-4 pb-14 sm:pb-16"
     >
       <div className="gold-foil-rule w-full mb-8" aria-hidden="true" />
-      <div className="flex items-center justify-between gap-4">
-        {prev ? (
-          <button
-            type="button"
-            onClick={() => onSelectView(prev)}
-            className="group inline-flex items-center gap-2.5 min-h-[48px] py-2 pr-3 text-left text-[#3E3128] hover:text-[#7E2326] transition-colors cursor-pointer"
-          >
-            <ArrowLeft
-              className="w-4 h-4 text-[#A27727] group-hover:text-[#7E2326] transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <span>
-              <span className="block text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
-                {copy.nav.previousView}
-              </span>
-              <span className="font-serif text-xl sm:text-2xl text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
-                {copy.nav.views[prev]}
-              </span>
-            </span>
-          </button>
-        ) : (
-          <span />
+      <div
+        className={
+          showRsvpButton
+            ? 'grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-x-4 gap-y-6'
+            : 'flex items-center justify-between gap-4'
+        }
+      >
+        {showRsvpButton && (
+          <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1 flex justify-center">
+            <button
+              type="button"
+              data-testid="view-pager-rsvp"
+              onClick={() => onSelectView('rsvp')}
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-7 py-3 text-[15.5px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md ring-1 ring-[#CFA95B]/60 shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {copy.welcomeCta.rsvpButton}
+            </button>
+          </div>
         )}
 
-        {next ? (
-          <button
-            type="button"
-            onClick={() => onSelectView(next)}
-            className="group inline-flex items-center gap-2.5 min-h-[48px] py-2 pl-3 text-right text-[#3E3128] hover:text-[#7E2326] transition-colors cursor-pointer"
-          >
-            <span>
-              <span className="block text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
-                {copy.nav.nextView}
+        <div
+          className={
+            showRsvpButton
+              ? 'col-start-1 row-start-2 md:col-start-1 md:row-start-1 justify-self-start'
+              : ''
+          }
+        >
+          {prev ? (
+            <button
+              type="button"
+              onClick={() => onSelectView(prev)}
+              className="group inline-flex items-center gap-2.5 min-h-[48px] py-2 pr-3 text-left text-[#3E3128] hover:text-[#7E2326] transition-colors cursor-pointer"
+            >
+              <ArrowLeft
+                className="w-4 h-4 text-[#A27727] group-hover:text-[#7E2326] transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                <span className="block text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
+                  {copy.nav.previousView}
+                </span>
+                <span className="font-serif text-xl sm:text-2xl text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
+                  {copy.nav.views[prev]}
+                </span>
               </span>
-              <span className="font-serif text-xl sm:text-2xl text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
-                {copy.nav.views[next]}
+            </button>
+          ) : (
+            <span />
+          )}
+        </div>
+
+        <div
+          className={
+            showRsvpButton
+              ? 'col-start-2 row-start-2 md:col-start-3 md:row-start-1 justify-self-end'
+              : ''
+          }
+        >
+          {next ? (
+            <button
+              type="button"
+              onClick={() => onSelectView(next)}
+              className="group inline-flex items-center gap-2.5 min-h-[48px] py-2 pl-3 text-right text-[#3E3128] hover:text-[#7E2326] transition-colors cursor-pointer"
+            >
+              <span>
+                <span className="block text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
+                  {copy.nav.nextView}
+                </span>
+                <span className="font-serif text-xl sm:text-2xl text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
+                  {copy.nav.views[next]}
+                </span>
               </span>
-            </span>
-            <ArrowRight
-              className="w-4 h-4 text-[#A27727] group-hover:text-[#7E2326] transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
-              aria-hidden="true"
-            />
-          </button>
-        ) : (
-          <span />
-        )}
+              <ArrowRight
+                className="w-4 h-4 text-[#A27727] group-hover:text-[#7E2326] transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
+                aria-hidden="true"
+              />
+            </button>
+          ) : (
+            <span />
+          )}
+        </div>
       </div>
     </nav>
   );

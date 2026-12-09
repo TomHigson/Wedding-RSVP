@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BedDouble,
@@ -7,6 +15,7 @@ import {
   Edit3,
   Mail,
   Minus,
+  Pencil,
   Plus,
   X,
 } from 'lucide-react';
@@ -20,6 +29,7 @@ import {
 } from '../data/weddingData';
 import {
   buildRsvpPayload,
+  computePostRsvpScrollTarget,
   createInitialMemberStates,
   generateWeddingIcs,
   isValidEmail,
@@ -101,12 +111,61 @@ export function RsvpSection({
     useState<RsvpSubmissionPayload | null>(null);
   const [wasSimulated, setWasSimulated] = useState(false);
   const [hasUpdatedOnce, setHasUpdatedOnce] = useState(false);
+  const confirmationRef = useRef<HTMLDivElement | null>(null);
+  const reactionRef = useRef<HTMLDivElement | null>(null);
+  const lastCompensatedPayloadRef = useRef<RsvpSubmissionPayload | null>(null);
 
   const allGuestsDeclined =
     members.length > 0 && members.every((m) => m.attending === 'No');
   const reactionState = resolveRsvpReactionState(
     lastSubmittedPayload?.responses
   );
+
+  // Compensate scroll position synchronously before paint when a new RSVP
+  // submission collapses the tall form into the shorter confirmation summary,
+  // keeping the closing character & message visible alongside as much of the
+  // summary controls as fit.
+  useLayoutEffect(() => {
+    if (!submittedPayload) {
+      lastCompensatedPayloadRef.current = null;
+      return;
+    }
+    if (!isActive || submittedPayload === lastCompensatedPayloadRef.current) {
+      return;
+    }
+    const confirmationEl = confirmationRef.current;
+    const reactionEl = reactionRef.current;
+    if (!confirmationEl || !reactionEl) return;
+
+    lastCompensatedPayloadRef.current = submittedPayload;
+
+    const headerEl = document.querySelector<HTMLElement>(
+      '[data-testid="site-navigation"]'
+    );
+    const headerHeight = headerEl
+      ? headerEl.getBoundingClientRect().height
+      : 72;
+    const confirmationTop =
+      confirmationEl.getBoundingClientRect().top + window.scrollY;
+    const reactionBottom =
+      reactionEl.getBoundingClientRect().bottom + window.scrollY;
+    const viewportHeight = window.innerHeight;
+    const maxScrollY = Math.max(
+      0,
+      document.documentElement.scrollHeight - viewportHeight
+    );
+
+    const targetY = computePostRsvpScrollTarget({
+      confirmationTop,
+      reactionBottom,
+      viewportHeight,
+      maxScrollY,
+      topOffsetPx: headerHeight + 16,
+      bottomMarginPx: 24,
+    });
+
+    window.scrollTo({ top: targetY, behavior: 'instant' });
+  }, [submittedPayload, isActive]);
 
   // Re-synchronise form whenever guest record changes
   useEffect(() => {
@@ -333,6 +392,7 @@ export function RsvpSection({
 
       {submittedPayload ? (
         <div
+          ref={confirmationRef}
           data-testid="rsvp-confirmation"
           className="mt-4 sm:mt-6 bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-10"
         >
@@ -578,37 +638,62 @@ export function RsvpSection({
                                       onClick={() =>
                                         toggleDietaryTag(index, option.value)
                                       }
-                                      className={`min-h-[40px] px-3.5 py-2 text-sm sm:text-[15px] rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                                      className={`inline-flex items-center gap-2 min-h-[40px] pl-3 pr-3.5 py-2 text-sm sm:text-[15px] font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
                                         selected
-                                          ? 'bg-[#7E2326]/10 border-[#7E2326] text-[#7E2326] font-medium'
-                                          : 'bg-[#FAF6EE] border-[#D6C29C] text-[#3E3128] hover:border-[#7A571A]'
+                                          ? 'bg-[#7E2326] border-[#7E2326] text-[#FAF6EC] shadow-xs'
+                                          : 'bg-[#F4EDE0]/90 border-[#D6C29C] text-[#3E3128] hover:border-[#7A571A] hover:bg-[#EFE5D2]'
                                       }`}
                                     >
-                                      {selected ? `✓ ${tagLabel}` : tagLabel}
+                                      <span
+                                        aria-hidden="true"
+                                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                                          selected
+                                            ? 'bg-[#FAF6EC]/20 border-[#FAF6EC]/75 text-[#FAF6EC]'
+                                            : 'border-[#BFA472] bg-[#FDFBF7]'
+                                        }`}
+                                      >
+                                        <Check
+                                          className={`w-2.5 h-2.5 transition-opacity ${
+                                            selected ? 'opacity-100' : 'opacity-0'
+                                          }`}
+                                          strokeWidth={3}
+                                        />
+                                      </span>
+                                      <span>{tagLabel}</span>
                                     </button>
                                   );
                                 })}
                               </div>
-                              <div className="mt-3">
+                              <div className="mt-4">
                                 <label
                                   htmlFor={`dietary-custom-${index}`}
-                                  className="sr-only"
+                                  className="block text-[13.5px] font-medium text-[#5A4A3D] mb-1.5"
                                 >
-                                  {copy.rsvp.dietaryCustomSrLabel} {displayLabel}
+                                  {copy.rsvp.dietaryCustomLabel}
+                                  <span className="sr-only">
+                                    {' '}
+                                    ({displayLabel})
+                                  </span>
                                 </label>
-                                <input
-                                  id={`dietary-custom-${index}`}
-                                  type="text"
-                                  value={member.dietaryCustom}
-                                  onChange={(e) =>
-                                    updateMember(index, (prev) => ({
-                                      ...prev,
-                                      dietaryCustom: e.target.value,
-                                    }))
-                                  }
-                                  placeholder={copy.rsvp.dietaryPlaceholder}
-                                  className="w-full px-3.5 py-2.5 text-base sm:text-[15px] bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
-                                />
+                                <div className="relative">
+                                  <Pencil
+                                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C7454]"
+                                    aria-hidden="true"
+                                  />
+                                  <input
+                                    id={`dietary-custom-${index}`}
+                                    type="text"
+                                    value={member.dietaryCustom}
+                                    onChange={(e) =>
+                                      updateMember(index, (prev) => ({
+                                        ...prev,
+                                        dietaryCustom: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={copy.rsvp.dietaryPlaceholder}
+                                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-[15px] bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow"
+                                  />
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -797,7 +882,7 @@ export function RsvpSection({
                               value={roomRequests}
                               onChange={(e) => setRoomRequests(e.target.value)}
                               placeholder={copy.rsvp.roomRequestsPlaceholder}
-                              className="mt-2 w-full px-3.5 py-2.5 text-base sm:text-[15px] bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none resize-y"
+                              className="mt-2 w-full min-h-[96px] max-h-[240px] px-3.5 py-2.5 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y"
                             />
                           </div>
                         </div>
@@ -901,7 +986,7 @@ export function RsvpSection({
                         }}
                         onKeyDown={handleEmailKeyDown}
                         placeholder={copy.rsvp.emailInputPlaceholder}
-                        className="flex-1 px-3.5 py-2.5 text-base sm:text-[15px] bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
+                        className="flex-1 min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow"
                       />
                       <button
                         type="button"
@@ -969,7 +1054,7 @@ export function RsvpSection({
               value={sharedNotes}
               onChange={(e) => setSharedNotes(e.target.value)}
               placeholder={copy.rsvp.notesPlaceholder}
-              className="mt-2.5 w-full min-h-[100px] max-h-[260px] px-4 py-3 text-base sm:text-[15px] leading-6 bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none resize-y"
+              className="mt-2.5 w-full min-h-[100px] max-h-[260px] px-4 py-3 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y"
             />
           </div>
 
@@ -1019,11 +1104,13 @@ export function RsvpSection({
       )}
 
       {isActive && (
-        <RsvpCharacterReaction
-          state={reactionState}
-          language={language}
-          className="mt-6 sm:mt-8"
-        />
+        <div ref={reactionRef}>
+          <RsvpCharacterReaction
+            state={reactionState}
+            language={language}
+            className="mt-6 sm:mt-8"
+          />
+        </div>
       )}
     </section>
   );

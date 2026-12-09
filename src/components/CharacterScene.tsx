@@ -9,6 +9,7 @@ import {
   type CharacterSceneConfig,
   type SquiggleFrame,
 } from '../utils/characterScenes';
+import { autoScrollLock } from '../utils/autoScrollLock';
 
 const SQUIGGLE_INTERVAL_MS = 185; // ~5.4 fps classic hand-drawn squigglevision line boil
 
@@ -35,6 +36,9 @@ export function CharacterScene({
   const phaseRef = useRef<CharacterPhase>('before');
 
   const [phase, setPhase] = useState<CharacterPhase>('before');
+  const [isScrollLocked, setIsScrollLocked] = useState<boolean>(() =>
+    autoScrollLock.isLocked()
+  );
   const [frame, setFrame] = useState<SquiggleFrame>(1);
   const [isNearViewport, setIsNearViewport] = useState(sceneId === 1);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
@@ -84,12 +88,15 @@ export function CharacterScene({
     return () => window.clearInterval(timer);
   }, [isNearViewport, prefersReducedMotion]);
 
-  // Scroll-driven before (bottom half) -> after (top half) reveal
+  // Scroll-driven before (bottom half) -> after (top half) reveal.
+  // Locked into `before` while the page is auto-scrolling to the top so
+  // transitions only trigger on human scrolling.
   useEffect(() => {
     let rafId: number | null = null;
 
     const evaluate = () => {
       rafId = null;
+      if (autoScrollLock.isLocked()) return;
       const node = containerRef.current;
       if (!node) return;
 
@@ -117,15 +124,33 @@ export function CharacterScene({
     };
 
     const scheduleEvaluate = () => {
+      if (autoScrollLock.isLocked()) return;
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(evaluate);
     };
 
-    evaluate();
+    const unsubscribeLock = autoScrollLock.subscribe((locked) => {
+      setIsScrollLocked(locked);
+      if (locked) {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (phaseRef.current !== 'before') {
+          phaseRef.current = 'before';
+          setPhase('before');
+        }
+      }
+    });
+
+    if (!autoScrollLock.isLocked()) {
+      evaluate();
+    }
     window.addEventListener('scroll', scheduleEvaluate, { passive: true });
     window.addEventListener('resize', scheduleEvaluate, { passive: true });
 
     return () => {
+      unsubscribeLock();
       window.removeEventListener('scroll', scheduleEvaluate);
       window.removeEventListener('resize', scheduleEvaluate);
       if (rafId !== null) {
@@ -155,9 +180,13 @@ export function CharacterScene({
         {/* BEFORE state (bottom half of viewport) */}
         <div
           aria-hidden="true"
-          className={`absolute inset-0 transition-opacity ${
-            prefersReducedMotion ? 'duration-150' : 'duration-500'
-          } ease-in-out ${isAfter ? 'opacity-0' : 'opacity-100'}`}
+          className={`absolute inset-0 ${
+            isScrollLocked
+              ? 'transition-none'
+              : `transition-opacity ${
+                  prefersReducedMotion ? 'duration-150' : 'duration-500'
+                } ease-in-out`
+          } ${isAfter ? 'opacity-0' : 'opacity-100'}`}
         >
           <img
             src={scene.before.frame1}
@@ -188,9 +217,13 @@ export function CharacterScene({
         {/* AFTER state (top half of viewport — humorous reveal) */}
         <div
           aria-hidden="true"
-          className={`absolute inset-0 transition-opacity ${
-            prefersReducedMotion ? 'duration-150' : 'duration-500'
-          } ease-in-out ${isAfter ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 ${
+            isScrollLocked
+              ? 'transition-none'
+              : `transition-opacity ${
+                  prefersReducedMotion ? 'duration-150' : 'duration-500'
+                } ease-in-out`
+          } ${isAfter ? 'opacity-100' : 'opacity-0'}`}
         >
           <img
             src={scene.after.frame1}

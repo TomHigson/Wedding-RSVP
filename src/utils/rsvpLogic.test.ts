@@ -13,6 +13,7 @@ import {
   isValidEmail,
   parseEmailList,
   mergeUpdateEmails,
+  computePostRsvpScrollTarget,
 } from './rsvpLogic';
 
 test('extractGuestIdFromSearch supports ?guest_id= and ?g=', () => {
@@ -360,5 +361,53 @@ test('email helpers validate, parse, and deduplicate guest update addresses', ()
       ['bob@example.com', 'Alice@example.com']
     ),
     'alice@example.com, bob@example.com'
+  );
+});
+
+test('computePostRsvpScrollTarget keeps the reaction visible and maximizes confirmation summary visibility', () => {
+  // Tall desktop monitor: both confirmation card and reaction fit together -> align confirmation top
+  assert.equal(
+    computePostRsvpScrollTarget({
+      confirmationTop: 600,
+      reactionBottom: 1550,
+      viewportHeight: 1200,
+      maxScrollY: 900,
+      topOffsetPx: 88,
+      bottomMarginPx: 24,
+    }),
+    512
+  );
+
+  // Standard laptop / phone: anchor reaction bottom near bottom edge so controls & summary fill above it
+  assert.equal(
+    computePostRsvpScrollTarget({
+      confirmationTop: 600,
+      reactionBottom: 1550,
+      viewportHeight: 800,
+      maxScrollY: 1000,
+      topOffsetPx: 88,
+      bottomMarginPx: 24,
+    }),
+    774
+  );
+
+  // Clamps safely to [0, maxScrollY]
+  assert.equal(
+    computePostRsvpScrollTarget({
+      confirmationTop: 40,
+      reactionBottom: 500,
+      viewportHeight: 900,
+      maxScrollY: 200,
+    }),
+    0
+  );
+  assert.equal(
+    computePostRsvpScrollTarget({
+      confirmationTop: 600,
+      reactionBottom: 1800,
+      viewportHeight: 700,
+      maxScrollY: 950,
+    }),
+    950
   );
 });

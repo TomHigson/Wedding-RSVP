@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { getCopy } from './data/translations';
 import {
   APPS_SCRIPT_URL,
@@ -18,6 +18,10 @@ import {
   parseViewFromHash,
   type ViewId,
 } from './utils/navigation';
+import {
+  engageAutoScrollLock,
+  scrollToTopLocked,
+} from './utils/autoScrollLock';
 import { BotanicalParallaxBackdrop } from './components/BotanicalParallax';
 import {
   GuestGateScreen,
@@ -77,6 +81,7 @@ export default function App() {
   const [activeView, setActiveView] = useState<ViewId>(() =>
     parseViewFromHash(window.location.hash)
   );
+  const [navScrollNonce, setNavScrollNonce] = useState(0);
   const [liveGuest, setLiveGuest] = useState<GuestRecord | null>(null);
   const [loadingGuest, setLoadingGuest] = useState<boolean>(
     Boolean(urlGuestId)
@@ -113,8 +118,9 @@ export default function App() {
   // Sync activeView when user navigates via browser Back/Forward or hash changes
   useEffect(() => {
     const syncFromLocation = () => {
+      engageAutoScrollLock();
       setActiveView(parseViewFromHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      setNavScrollNonce((n) => n + 1);
     };
 
     window.addEventListener('hashchange', syncFromLocation);
@@ -127,14 +133,22 @@ export default function App() {
 
   // Switch between views while preserving all query parameters (?guest_id=, ?lang=, etc.)
   const handleSelectView = useCallback((view: ViewId) => {
+    engageAutoScrollLock();
     setActiveView(view);
+    setNavScrollNonce((n) => n + 1);
     const nextHash = getViewHash(view);
     if (window.location.hash !== nextHash) {
       const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
       window.history.pushState(null, '', nextUrl);
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  // Trigger the locked scroll-to-top right after React commits the newly active
+  // view to the DOM so scroll clamping never interferes with the smooth reset.
+  useLayoutEffect(() => {
+    if (navScrollNonce === 0) return;
+    scrollToTopLocked('auto');
+  }, [activeView, navScrollNonce]);
 
   // Fetch guest record if ?guest_id= or ?g= is encoded in the URL
   useEffect(() => {
@@ -244,39 +258,6 @@ export default function App() {
                   className="-mt-1 mb-2 sm:-mt-2 sm:mb-4"
                 />
                 <CountdownSection language={language} />
-
-                {/* Editorial quick-action strip inviting guests to reply or explore */}
-                <section className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 pt-6 pb-8 text-center">
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('rsvp')}
-                      className="w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-7 py-3 text-[15.5px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md ring-1 ring-[#CFA95B]/60 shadow-xs transition-colors cursor-pointer"
-                    >
-                      {copy.welcomeCta.rsvpButton}
-                    </button>
-
-                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[15px] text-[#5A4A3D]">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectView('schedule')}
-                        className="py-2 font-medium text-[#3E3128] hover:text-[#7E2326] underline underline-offset-4 decoration-[#CFA95B] hover:decoration-[#7E2326] transition-colors cursor-pointer"
-                      >
-                        {copy.welcomeCta.scheduleLink}
-                      </button>
-                      <span aria-hidden="true" className="text-[#C49A3E]">
-                        ·
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectView('faq')}
-                        className="py-2 font-medium text-[#3E3128] hover:text-[#7E2326] underline underline-offset-4 decoration-[#CFA95B] hover:decoration-[#7E2326] transition-colors cursor-pointer"
-                      >
-                        {copy.welcomeCta.faqLink}
-                      </button>
-                    </div>
-                  </div>
-                </section>
               </div>
             )}
 
@@ -363,9 +344,7 @@ export default function App() {
               <div className="flex items-center gap-6 text-[13.5px] sm:text-sm text-[#5A4A3D]">
                 <button
                   type="button"
-                  onClick={() =>
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }
+                  onClick={() => scrollToTopLocked('smooth')}
                   className="py-1 font-medium hover:text-[#7E2326] underline-offset-4 hover:underline transition-colors cursor-pointer"
                 >
                   {copy.footer.backToTop}

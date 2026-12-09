@@ -187,15 +187,15 @@ export const WEDDING_CONFIG = {
   timetables: {
     all_day: [
       {
-        time: '12:30',
+        time: '12:00',
         illustration: 'arrival',
         title: {
           en: 'Guest Arrival & Welcome Drinks',
           yue: '賓客蒞臨及迎賓飲品',
         },
         location: {
-          en: 'The Victorian Barn & Courtyard',
-          yue: '維多利亞穀倉及庭園',
+          en: 'Main Reception',
+          yue: '酒店主前台',
         },
         note: {
           en: 'Guests are encouraged to leave any baggage at reception upon arrival.',
@@ -203,27 +203,27 @@ export const WEDDING_CONFIG = {
         },
       },
       {
-        time: '13:30',
+        time: '13:00',
         illustration: 'ceremony',
         title: {
           en: 'The Marriage Ceremony',
           yue: '證婚儀式',
         },
         location: {
-          en: 'The Oak Barn',
-          yue: '橡木禮堂（The Oak Barn）',
+          en: 'The Rear Lawn',
+          yue: '後花園草坪',
         },
       },
       {
-        time: '14:15',
+        time: '14:00',
         illustration: 'canapes',
         title: {
           en: 'Champagne & Canapés on the Lawn',
           yue: '草地香檳及茶點酒會',
         },
         location: {
-          en: 'South Gardens',
-          yue: '南面花園',
+          en: 'The Rear Lawn',
+          yue: '後花園草坪',
         },
       },
       {
@@ -234,8 +234,8 @@ export const WEDDING_CONFIG = {
           yue: '酒店客房開放入住',
         },
         location: {
-          en: 'Main Manor Reception',
-          yue: '莊園主樓前台',
+          en: 'Main Reception',
+          yue: '酒店主前台',
         },
         note: {
           en: 'An opportunity for guests staying overnight to check in and move their bags before the wedding breakfast.',
@@ -250,28 +250,28 @@ export const WEDDING_CONFIG = {
           yue: '婚禮午宴及致辭',
         },
         location: {
-          en: 'The Briar Suite',
-          yue: 'The Briar Suite 宴會廳',
+          en: 'The Briar Barn',
+          yue: 'The Briar Barn 穀倉宴會廳',
         },
       },
       {
         time: '19:00',
-        illustration: 'twilight',
-        title: {
-          en: 'Twilight Drinks & Terrace Bar',
-          yue: '傍晚酒會及露台酒吧',
-        },
-        location: {
-          en: 'The Barn Terrace & Bar',
-          yue: '穀倉露台及酒吧',
-        },
-      },
-      {
-        time: '19:45',
         illustration: 'cake_dance',
         title: {
           en: 'Cake Cutting & First Dance',
           yue: '切蛋糕及新人第一舞',
+        },
+        location: {
+          en: 'The Briar Barn',
+          yue: 'The Briar Barn 穀倉宴會廳',
+        },
+      },
+      {
+        time: '19:15',
+        illustration: 'music',
+        title: {
+          en: 'Music and Dancing',
+          yue: '音樂及舞會',
         },
         location: {
           en: 'The Oak Barn',
@@ -282,8 +282,8 @@ export const WEDDING_CONFIG = {
         time: '21:00',
         illustration: 'grazing',
         title: {
-          en: 'Wood-Fired Grazing',
-          yue: '柴火輕食及宵夜',
+          en: 'Pizza Oven Lighting',
+          yue: '薄餅烤爐點火',
         },
         location: {
           en: 'Courtyard Terrace',
@@ -294,8 +294,8 @@ export const WEDDING_CONFIG = {
         time: '00:00',
         illustration: 'carriages',
         title: {
-          en: 'Carriages',
-          yue: '圓滿散席',
+          en: 'End of Celebrations and Carriages',
+          yue: '慶典圓滿結束及散席',
         },
         location: {
           en: 'Main Driveway',
@@ -325,15 +325,15 @@ export const WEDDING_CONFIG = {
     ] as TimetableEvent[],
     evening: [
       {
-        time: '19:00',
+        time: '18:30',
         illustration: 'arrival',
         title: {
           en: 'Guest Arrival & Welcome Drinks',
           yue: '賓客蒞臨及迎賓飲品',
         },
         location: {
-          en: 'The Barn Terrace & Bar',
-          yue: '穀倉露台及酒吧',
+          en: 'Main Reception',
+          yue: '酒店主前台',
         },
         note: {
           en: 'Guests are encouraged to leave any baggage at reception upon arrival.',
@@ -341,23 +341,23 @@ export const WEDDING_CONFIG = {
         },
       },
       {
-        time: '19:45',
+        time: '19:00',
         illustration: 'cake_dance',
         title: {
           en: 'Cake Cutting & First Dance',
           yue: '切蛋糕及新人第一舞',
         },
         location: {
-          en: 'The Oak Barn',
-          yue: '橡木禮堂（The Oak Barn）',
+          en: 'The Briar Barn',
+          yue: 'The Briar Barn 穀倉宴會廳',
         },
       },
       {
-        time: '20:15',
+        time: '19:15',
         illustration: 'music',
         title: {
-          en: 'Live Music & Dancing',
-          yue: '現場樂隊及舞會',
+          en: 'Music and Dancing',
+          yue: '音樂及舞會',
         },
         location: {
           en: 'The Oak Barn',
@@ -368,8 +368,8 @@ export const WEDDING_CONFIG = {
         time: '21:00',
         illustration: 'grazing',
         title: {
-          en: 'Wood-Fired Grazing',
-          yue: '柴火輕食及宵夜',
+          en: 'Pizza Oven Lighting',
+          yue: '薄餅烤爐點火',
         },
         location: {
           en: 'Courtyard Terrace',
@@ -380,8 +380,8 @@ export const WEDDING_CONFIG = {
         time: '00:00',
         illustration: 'carriages',
         title: {
-          en: 'Carriages',
-          yue: '圓滿散席',
+          en: 'End of Celebrations and Carriages',
+          yue: '慶典圓滿結束及散席',
         },
         location: {
           en: 'Main Driveway',

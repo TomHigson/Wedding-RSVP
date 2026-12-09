@@ -237,13 +237,13 @@ test('generateWeddingIcs creates valid calendar content for all-day and evening 
     householdName: 'The Hargreaves Household',
   });
   assert.match(allDayIcs, /BEGIN:VCALENDAR/);
-  assert.match(allDayIcs, /DTSTART:20270814T113000Z/);
+  assert.match(allDayIcs, /DTSTART:20270814T110000Z/);
   assert.match(allDayIcs, /SUMMARY:Thomas & Tiffany — Wedding Celebration/);
   assert.match(allDayIcs, /RG40 1JY/);
 
   const eveningIcs = generateWeddingIcs({ inviteType: 'evening' });
-  assert.match(eveningIcs, /DTSTART:20270814T180000Z/);
-  assert.match(eveningIcs, /Arrivals from 19:00/);
+  assert.match(eveningIcs, /DTSTART:20270814T173000Z/);
+  assert.match(eveningIcs, /Arrivals from 18:30/);
   assert.doesNotMatch(eveningIcs, /Evening Reception/);
   assert.doesNotMatch(allDayIcs, /All-Day/);
 });

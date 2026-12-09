@@ -15,7 +15,7 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
   const [imageError, setImageError] = useState(false);
 
   const copy = getCopy(language);
-  const arrivalTime = guest.invite_type === 'evening' ? '19:00' : '12:30';
+  const arrivalTime = guest.invite_type === 'evening' ? '18:30' : '12:00';
   const arrivalDisplay =
     language === 'en'
       ? `${copy.hero.arrivalPrefix} ${arrivalTime}`

@@ -484,15 +484,15 @@ export function generateWeddingIcs(options: {
   const location =
     options.location ?? 'Cantley House Hotel, Milton Road, Wokingham, RG40 1JY';
   // August 14, 2027 is British Summer Time (UTC+1).
-  // All-day arrives 12:30 BST = 11:30 UTC; Evening arrives 19:00 BST = 18:00 UTC; Carriages 00:00 BST = 23:00 UTC.
+  // All-day arrives 12:00 BST = 11:00 UTC; Evening arrives 18:30 BST = 17:30 UTC; Carriages 00:00 BST = 23:00 UTC.
   const dtStart =
-    options.inviteType === 'evening' ? '20270814T180000Z' : '20270814T113000Z';
+    options.inviteType === 'evening' ? '20270814T173000Z' : '20270814T110000Z';
   const dtEnd = '20270814T230000Z';
   const dtStamp = '20261205T120000Z';
   const invitationLabel =
     options.inviteType === 'evening'
-      ? 'Arrivals from 19:00'
-      : 'Arrivals from 12:30, ceremony at 13:30';
+      ? 'Arrivals from 18:30'
+      : 'Arrivals from 12:00, ceremony at 13:00';
 
   const descriptionParts = [
     `Wedding celebration of ${couple} at Cantley House, Wokingham (RG40 1JY).`,

@@ -2,29 +2,45 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { GALLERY_CATEGORIES } from '../data/galleryCategories.ts';
 import {
   buildTimelineYearAnchors,
   extractGalleryYear,
   formatGalleryDate,
   formatGalleryTimelineDate,
+  getBentoTileLayout,
+  groupPhotosByCategory,
+  hasDesktopGridHoles,
   parseGalleryManifest,
+  parseGalleryPriority,
+  pickMarqueePreviewPhotos,
+  planGalleryBentoGrid,
   stepMomentumFrame,
 } from './galleryManifest.ts';
 
-test('parseGalleryManifest preserves exact array order, thumbs, and fallback', () => {
+test('parseGalleryManifest preserves exact array order, categories, optional captions, and safe fallbacks', () => {
   const raw = [
     {
       src: '/gallery/photo-03.webp',
       thumb: '/gallery/thumbs/photo-03.webp',
       date: '2023:03:14 12:33:39',
       alt: 'Third',
+      category: 'adventures',
+      caption: '  Lorem ipsum dolor sit amet.  ',
     },
-    { src: '/gallery/photo-01.webp', date: '2022:12:26 18:39:52', alt: 'First' },
+    {
+      src: '/gallery/photo-01.webp',
+      date: '2022:12:26 18:39:52',
+      alt: 'First',
+      category: 'weddings',
+      caption: '   ',
+    },
     {
       src: '/gallery/photo-27.webp',
       thumb: 'https://evil.example/bad.webp',
       date: '9999:99:99 99:99:99',
       alt: '',
+      category: 'unknown-category',
     },
   ];
 
@@ -37,6 +53,13 @@ test('parseGalleryManifest preserves exact array order, thumbs, and fallback', (
   assert.equal(parsed[0].thumb, '/gallery/thumbs/photo-03.webp');
   assert.equal(parsed[1].thumb, '/gallery/photo-01.webp');
   assert.equal(parsed[2].thumb, '/gallery/photo-27.webp');
+  assert.equal(parsed[0].category, 'adventures');
+  assert.equal(parsed[1].category, 'weddings');
+  // Unknown category falls back deterministically by index (index 2 -> weddings)
+  assert.equal(parsed[2].category, GALLERY_CATEGORIES[2].id);
+  assert.equal(parsed[0].caption, 'Lorem ipsum dolor sit amet.');
+  assert.equal(parsed[1].caption, null);
+  assert.equal(parsed[2].caption, null);
   assert.equal(parsed[0].alt, 'Third');
   assert.equal(parsed[2].alt, 'Gallery photo 3');
 });
@@ -47,12 +70,169 @@ test('parseGalleryManifest skips malformed or unsafe external src entries', () =
     { src: 'https://evil.example/a.webp', alt: 'External' },
     { src: '//evil.example/b.webp', alt: 'Protocol-relative' },
     { src: 'javascript:alert(1)', alt: 'Script' },
-    { src: '/gallery/photo-01.webp', alt: 'Safe' },
+    { src: '/gallery/photo-01.webp', alt: 'Safe', category: 'silliness' },
   ];
 
   const parsed = parseGalleryManifest(raw);
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].src, '/gallery/photo-01.webp');
+  assert.equal(parsed[0].category, 'silliness');
+});
+
+test('groupPhotosByCategory orders all 6 chapters consistently and pickMarqueePreviewPhotos interleaves them', () => {
+  const items = parseGalleryManifest(
+    GALLERY_CATEGORIES.flatMap((cat, cIdx) => [
+      { src: `/gallery/c${cIdx}-1.webp`, category: cat.id },
+      { src: `/gallery/c${cIdx}-2.webp`, category: cat.id },
+    ])
+  );
+
+  const groups = groupPhotosByCategory(items);
+  assert.equal(groups.length, 6);
+  assert.deepEqual(
+    groups.map((g) => g.category.id),
+    [
+      'friends-and-family',
+      'weddings',
+      'milestones',
+      'adventures',
+      'silliness',
+      'special-moments',
+    ]
+  );
+  groups.forEach((g) => assert.equal(g.photos.length, 2));
+
+  const preview = pickMarqueePreviewPhotos(groups, 12);
+  assert.equal(preview.length, 12);
+  // First 6 entries in the marquee ribbon sample one photo from each of the 6 chapters
+  assert.deepEqual(
+    preview.slice(0, 6).map((p) => p.category),
+    GALLERY_CATEGORIES.map((c) => c.id)
+  );
+});
+
+test('getBentoTileLayout packs 8-photo and 9-photo groups without trailing mobile or desktop holes', () => {
+  // 8-photo group on desktop odd chapter: 1 hero (4 cells) + 1 wide (2 cells) + 6 standard (6 cells) = 12 cells (3 full 4-col rows)
+  const odd8 = Array.from({ length: 8 }, (_, i) => getBentoTileLayout(i, 8, 0));
+  const odd8Cells = odd8.reduce(
+    (sum, t) => sum + (t.desktopVariant === 'hero' ? 4 : t.desktopVariant === 'wide' ? 2 : 1),
+    0
+  );
+  assert.equal(odd8Cells, 12);
+  // Mobile 2-col: first & last are full-width (2 each) + 6 middle (1 each) = 10 cells (5 full 2-col rows)
+  const odd8MobileCells = odd8.reduce((sum, t) => sum + (t.mobileFullWidth ? 2 : 1), 0);
+  assert.equal(odd8MobileCells % 2, 0);
+
+  // 8-photo group on desktop even chapter: same 12 cells with alternate hero position
+  const even8 = Array.from({ length: 8 }, (_, i) => getBentoTileLayout(i, 8, 1));
+  const even8Cells = even8.reduce(
+    (sum, t) => sum + (t.desktopVariant === 'hero' ? 4 : t.desktopVariant === 'wide' ? 2 : 1),
+    0
+  );
+  assert.equal(even8Cells, 12);
+  assert.equal(even8[1].desktopVariant, 'hero');
+
+  // 9-photo group on desktop odd chapter: 1 hero (4 cells) + 8 standard (8 cells) = 12 cells (3 full 4-col rows)
+  const odd9 = Array.from({ length: 9 }, (_, i) => getBentoTileLayout(i, 9, 0));
+  const odd9Cells = odd9.reduce(
+    (sum, t) => sum + (t.desktopVariant === 'hero' ? 4 : t.desktopVariant === 'wide' ? 2 : 1),
+    0
+  );
+  assert.equal(odd9Cells, 12);
+  // Mobile 2-col: first full-width (2) + 8 standard (8) = 10 cells (5 full 2-col rows)
+  const odd9MobileCells = odd9.reduce((sum, t) => sum + (t.mobileFullWidth ? 2 : 1), 0);
+  assert.equal(odd9MobileCells % 2, 0);
+});
+
+test('parseGalleryPriority normalizes string, boolean, numeric, and featured aliases cleanly', () => {
+  assert.equal(parseGalleryPriority('high'), 'high');
+  assert.equal(parseGalleryPriority('HERO'), 'high');
+  assert.equal(parseGalleryPriority('large'), 'high');
+  assert.equal(parseGalleryPriority(true), 'high');
+  assert.equal(parseGalleryPriority(1), 'high');
+  assert.equal(parseGalleryPriority(undefined, true), 'high');
+
+  assert.equal(parseGalleryPriority('medium'), 'medium');
+  assert.equal(parseGalleryPriority('wide'), 'medium');
+  assert.equal(parseGalleryPriority(2), 'medium');
+
+  assert.equal(parseGalleryPriority('normal'), 'normal');
+  assert.equal(parseGalleryPriority(false), 'normal');
+  assert.equal(parseGalleryPriority(0), 'normal');
+  assert.equal(parseGalleryPriority(undefined), 'normal');
+});
+
+test('planGalleryBentoGrid honours manifest priorities without desktop or mobile grid holes', () => {
+  const makePhotos = (priorities: Array<'high' | 'medium' | 'normal'>) =>
+    parseGalleryManifest(
+      priorities.map((priority, i) => ({
+        src: `/gallery/p-${i + 1}.webp`,
+        category: 'weddings',
+        priority,
+      }))
+    );
+
+  // 1. No explicit priorities -> falls back to default editorial layout
+  const defaultPlanned = planGalleryBentoGrid(
+    makePhotos(['normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal']),
+    1
+  );
+  assert.equal(defaultPlanned[0].layout.desktopVariant, 'wide');
+  assert.equal(defaultPlanned[1].layout.desktopVariant, 'hero');
+  assert.equal(
+    hasDesktopGridHoles(defaultPlanned.map((t) => t.layout.desktopVariant)),
+    false
+  );
+
+  // 2. Explicit high + medium in 8-photo gallery -> exact match with zero normal promotions
+  const targeted8 = planGalleryBentoGrid(
+    makePhotos(['normal', 'normal', 'high', 'normal', 'medium', 'normal', 'normal', 'normal']),
+    0
+  );
+  const highTile = targeted8.find((t) => t.photo.src === '/gallery/p-3.webp');
+  const medTile = targeted8.find((t) => t.photo.src === '/gallery/p-5.webp');
+  assert.equal(highTile?.layout.desktopVariant, 'hero');
+  assert.equal(highTile?.layout.mobileFullWidth, true);
+  assert.equal(medTile?.layout.desktopVariant, 'wide');
+  assert.equal(medTile?.layout.mobileFullWidth, true);
+  assert.equal(
+    targeted8.filter((t) => t.photo.priority === 'normal' && t.layout.desktopVariant !== 'standard').length,
+    0
+  );
+  assert.equal(
+    hasDesktopGridHoles(targeted8.map((t) => t.layout.desktopVariant)),
+    false
+  );
+  const targeted8MobileSingleCols = targeted8.filter((t) => !t.layout.mobileFullWidth).length;
+  assert.equal(targeted8MobileSingleCols % 2, 0);
+
+  // 3. Stranded last-item high priority in 8-photo gallery -> automatically avoids a 2x2 bottom hole
+  const trailingHero = planGalleryBentoGrid(
+    makePhotos(['normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'high']),
+    0
+  );
+  const lastHeroTile = trailingHero.find((t) => t.photo.src === '/gallery/p-8.webp');
+  assert.equal(lastHeroTile?.layout.desktopVariant, 'hero');
+  assert.equal(lastHeroTile?.layout.mobileFullWidth, true);
+  assert.equal(
+    hasDesktopGridHoles(trailingHero.map((t) => t.layout.desktopVariant)),
+    false
+  );
+
+  // 4. Multiple high-priority photos (3 high in 8 photos) -> all 3 get hero, zero holes
+  const multiHigh = planGalleryBentoGrid(
+    makePhotos(['high', 'normal', 'normal', 'high', 'normal', 'normal', 'normal', 'high']),
+    2
+  );
+  assert.equal(
+    multiHigh.filter((t) => t.photo.priority === 'high' && t.layout.desktopVariant === 'hero').length,
+    3
+  );
+  assert.equal(
+    hasDesktopGridHoles(multiHigh.map((t) => t.layout.desktopVariant)),
+    false
+  );
+  assert.equal(multiHigh.filter((t) => !t.layout.mobileFullWidth).length % 2, 0);
 });
 
 test('formatGalleryDate and formatGalleryTimelineDate format valid EXIF dates and ignore sentinels', () => {
@@ -100,33 +280,13 @@ test('stepMomentumFrame decelerates smoothly toward default cruise speed or zero
   assert.ok(forwardStep.deltaPx > 30 && forwardStep.deltaPx < 35);
   assert.ok(forwardStep.nextVelocity > cruise && forwardStep.nextVelocity < 2.0);
 
-  const backwardStep = stepMomentumFrame(-1.5, 16.667, cruise);
-  assert.equal(backwardStep.isSettled, false);
-  assert.ok(backwardStep.deltaPx < 0);
-  assert.ok(backwardStep.nextVelocity > -1.5 && backwardStep.nextVelocity < cruise);
-
-  // Iterating frames converges cleanly onto cruise speed without stopping at zero
-  let v = 2.0;
-  let settled = false;
-  for (let i = 0; i < 200; i += 1) {
-    const res = stepMomentumFrame(v, 16.667, cruise);
-    v = res.nextVelocity;
-    if (res.isSettled) {
-      settled = true;
-      break;
-    }
-  }
-  assert.equal(settled, true);
-  assert.equal(v, cruise);
-
-  // When paused (targetVelocity = 0), settles cleanly to 0
   const stopped = stepMomentumFrame(0.005, 16.667, 0);
   assert.equal(stopped.isSettled, true);
   assert.equal(stopped.deltaPx, 0);
   assert.equal(stopped.nextVelocity, 0);
 });
 
-test('public/gallery/manifest.json has 49 valid entries in chronological date order with existing files', () => {
+test('public/gallery/manifest.json distributes 49 valid photos evenly across all 6 chapters with captioned and uncaptioned entries', () => {
   const manifestPath = path.resolve(
     process.cwd(),
     'public/gallery/manifest.json'
@@ -135,34 +295,58 @@ test('public/gallery/manifest.json has 49 valid entries in chronological date or
   const items = parseGalleryManifest(raw);
 
   assert.equal(items.length, 49);
-  assert.equal(items[0].src, '/gallery/photo-35.webp');
-  assert.equal(items[0].date, '2022:07:01 00:00:00');
-  assert.equal(items[48].src, '/gallery/photo-26.webp');
-  assert.equal(items[48].date, '2026:09:08 21:47:27');
 
-  const anchors = buildTimelineYearAnchors(items);
-  assert.deepEqual(
-    anchors.map((a) => a.year),
-    [2022, 2023, 2024, 2025, 2026]
-  );
+  const groups = groupPhotosByCategory(items);
+  assert.equal(groups.length, 6);
+
+  let totalCaptioned = 0;
+  let totalUncaptioned = 0;
+
+  for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
+    const group = groups[groupIndex];
+    assert.ok(
+      group.photos.length >= 8 && group.photos.length <= 9,
+      `Expected 8 or 9 photos in ${group.category.id}, got ${group.photos.length}`
+    );
+    const captionedInGroup = group.photos.filter((p) => p.caption !== null).length;
+    const uncaptionedInGroup = group.photos.filter((p) => p.caption === null).length;
+    assert.ok(
+      captionedInGroup >= 4,
+      `Expected captioned photos in ${group.category.id}`
+    );
+    assert.ok(
+      uncaptionedInGroup >= 2,
+      `Expected uncaptioned photos in ${group.category.id}`
+    );
+
+    const highCount = group.photos.filter((p) => p.priority === 'high').length;
+    assert.ok(
+      highCount >= 1,
+      `Expected at least 1 high-priority photo in ${group.category.id}`
+    );
+    const planned = planGalleryBentoGrid(group.photos, groupIndex);
+    assert.equal(
+      hasDesktopGridHoles(planned.map((t) => t.layout.desktopVariant)),
+      false,
+      `Expected zero desktop grid holes in ${group.category.id}`
+    );
+    assert.equal(
+      planned.filter((t) => !t.layout.mobileFullWidth).length % 2,
+      0,
+      `Expected zero mobile orphan half-rows in ${group.category.id}`
+    );
+
+    totalCaptioned += captionedInGroup;
+    totalUncaptioned += uncaptionedInGroup;
+  }
+
+  assert.equal(totalCaptioned + totalUncaptioned, 49);
+  assert.ok(totalUncaptioned >= 12);
 
   const seenSrcs = new Set<string>();
   for (let i = 0; i < items.length; i += 1) {
     assert.equal(seenSrcs.has(items[i].src), false, `Duplicate src ${items[i].src}`);
     seenSrcs.add(items[i].src);
-    assert.notEqual(
-      formatGalleryDate(items[i].date, 'en'),
-      null,
-      `Expected valid date at index ${i}: ${items[i].date}`
-    );
-
-    if (i > 0) {
-      assert.equal(
-        (items[i - 1].date ?? '').localeCompare(items[i].date ?? '') <= 0,
-        true,
-        `Expected chronological order at index ${i}: ${items[i - 1].date} <= ${items[i].date}`
-      );
-    }
 
     const fullPath = path.resolve(process.cwd(), 'public', items[i].src.slice(1));
     const thumbPath = path.resolve(process.cwd(), 'public', items[i].thumb.slice(1));

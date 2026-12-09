@@ -28,25 +28,28 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
     >
       {/* Centred fine-stationery header */}
       <div className="text-center max-w-2xl mx-auto">
-        <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+        <p className="text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
           {WEDDING_CONFIG.hero.kicker[language]}
         </p>
 
-        <h1 className="mt-3 sm:mt-4 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
+        <h1 className="mt-3.5 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
           Thomas{' '}
           <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
           Tiffany
         </h1>
 
-        <p className="mt-3.5 text-[17px] sm:text-lg leading-relaxed text-[#3E3128]">
-          {WEDDING_CONFIG.hero.subtitle[language]}
+        <p className="mt-4 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
+          {copy.gate.invitationLine}
         </p>
 
-        <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-x-2.5 gap-y-0.5 text-[15px] text-[#5A4A3D]">
-          <span className="font-medium text-[#2B211B] whitespace-nowrap">
+        <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-x-3 gap-y-0.5 font-serif text-[1.25rem] sm:text-[1.45rem] font-normal leading-snug text-[#2B211B]">
+          <span className="whitespace-nowrap">
             {WEDDING_CONFIG.date.displayLong[language]}
           </span>
-          <span aria-hidden="true" className="hidden sm:inline text-[#A27727]">
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline text-[0.75rem] text-[#A27727]"
+          >
             ◆
           </span>
           <span className="whitespace-nowrap">

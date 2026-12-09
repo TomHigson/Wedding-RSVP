@@ -286,7 +286,10 @@ export default function App() {
             {/* 4. Our Story View: Chronological Photo Gallery */}
             {activeView === 'story' && (
               <div data-testid="story-view">
-                <StoryAndGallery language={language} />
+                <StoryAndGallery
+                  language={language}
+                  compactViewport={viewportFrame === 'mobile'}
+                />
                 <CharacterScene
                   sceneId={5}
                   language={language}
@@ -375,7 +378,7 @@ export default function App() {
 
       {viewportFrame === 'mobile' ? (
         <div className="min-h-screen bg-[#EFE7D8] py-8 px-4 flex justify-center">
-          <div className="w-[390px] max-w-full rounded-[28px] overflow-hidden border border-[#D4BF96] shadow-2xl bg-[#FAF6F0]">
+          <div className="w-[390px] max-w-full rounded-[28px] overflow-clip border border-[#D4BF96] shadow-2xl bg-[#FAF6F0]">
             {pageContent}
           </div>
         </div>

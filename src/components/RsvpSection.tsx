@@ -371,13 +371,13 @@ export function RsvpSection({
             ? `${copy.rsvp.deadlinePrefix} ${WEDDING_CONFIG.date.rsvpDeadline[language]}`
             : `${copy.rsvp.deadlinePrefix}${WEDDING_CONFIG.date.rsvpDeadline[language]}`}
         </p>
-        <h2 className="mt-2 font-serif text-4xl sm:text-5xl text-[#2B211B]">
-          <span className="block font-serif italic text-2xl sm:text-3xl text-[#7E2326] mb-1">
+        <h2 className="mt-5 sm:mt-6 font-serif text-4xl sm:text-5xl leading-[1.12] text-[#2B211B]">
+          <span className="block font-sans not-italic text-[15px] sm:text-base font-normal leading-snug tracking-normal text-[#3E3128] mb-1.5">
             {copy.rsvp.welcomeHeading}
           </span>
           {guest.household_name}
         </h2>
-        <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#3E3128]">
+        <p className="mt-4 text-[15px] sm:text-base leading-relaxed text-[#3E3128]">
           {copy.rsvp.instructions}
         </p>
       </div>

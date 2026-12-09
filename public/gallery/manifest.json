@@ -3,294 +3,385 @@
     "src": "/gallery/photo-35.webp",
     "thumb": "/gallery/thumbs/photo-35.webp",
     "date": "2022:07:01 00:00:00",
-    "alt": "Gallery photo 1"
+    "alt": "Gallery photo 1",
+    "category": "milestones",
+    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    "priority": "medium"
   },
   {
     "src": "/gallery/photo-36.webp",
     "thumb": "/gallery/thumbs/photo-36.webp",
     "date": "2022:10:02 00:00:00",
-    "alt": "Gallery photo 2"
+    "alt": "Gallery photo 2",
+    "category": "weddings",
+    "caption": "Sed do eiusmod tempor incididunt ut labore et dolore.",
+    "priority": "high"
   },
   {
     "src": "/gallery/photo-01.webp",
     "thumb": "/gallery/thumbs/photo-01.webp",
     "date": "2022:12:26 18:39:52",
-    "alt": "Gallery photo 3"
+    "alt": "Gallery photo 3",
+    "category": "friends-and-family",
+    "caption": "Ut enim ad minim veniam, quis nostrud exercitation.",
+    "priority": "high"
   },
   {
     "src": "/gallery/photo-37.webp",
     "thumb": "/gallery/thumbs/photo-37.webp",
     "date": "2022:12:31 00:00:00",
-    "alt": "Gallery photo 4"
+    "alt": "Gallery photo 4",
+    "category": "adventures",
+    "caption": "Duis aute irure dolor in reprehenderit in voluptate.",
+    "priority": "medium"
   },
   {
     "src": "/gallery/photo-02.webp",
     "thumb": "/gallery/thumbs/photo-02.webp",
     "date": "2023:03:12 15:24:39",
-    "alt": "Gallery photo 5"
+    "alt": "Gallery photo 5",
+    "category": "special-moments",
+    "caption": "Excepteur sint occaecat cupidatat non proident.",
+    "priority": "high"
   },
   {
     "src": "/gallery/photo-28.webp",
     "thumb": "/gallery/thumbs/photo-28.webp",
     "date": "2023:03:13 00:00:00",
-    "alt": "Gallery photo 6"
+    "alt": "Gallery photo 6",
+    "category": "milestones",
+    "caption": "Sunt in culpa qui officia deserunt mollit anim id est.",
+    "priority": "high"
   },
   {
     "src": "/gallery/photo-03.webp",
     "thumb": "/gallery/thumbs/photo-03.webp",
     "date": "2023:03:14 12:33:39",
-    "alt": "Gallery photo 7"
+    "alt": "Gallery photo 7",
+    "category": "adventures",
+    "caption": "Curabitur pretium tincidunt lacus nulla gravida orci.",
+    "priority": "high"
   },
   {
     "src": "/gallery/photo-38.webp",
     "thumb": "/gallery/thumbs/photo-38.webp",
     "date": "2023:04:11 00:00:00",
-    "alt": "Gallery photo 8"
+    "alt": "Gallery photo 8",
+    "category": "adventures"
   },
   {
     "src": "/gallery/photo-30.webp",
     "thumb": "/gallery/thumbs/photo-30.webp",
     "date": "2023:05:08 00:00:00",
-    "alt": "Gallery photo 9"
+    "alt": "Gallery photo 9",
+    "category": "weddings",
+    "caption": "Maecenas malesuada elit lectus felis malesuada ultricies."
   },
   {
     "src": "/gallery/photo-04.webp",
     "thumb": "/gallery/thumbs/photo-04.webp",
     "date": "2023:06:25 13:51:33",
-    "alt": "Gallery photo 10"
+    "alt": "Gallery photo 10",
+    "category": "weddings"
   },
   {
     "src": "/gallery/photo-31.webp",
     "thumb": "/gallery/thumbs/photo-31.webp",
     "date": "2023:07:18 00:00:00",
-    "alt": "Gallery photo 11"
+    "alt": "Gallery photo 11",
+    "category": "weddings",
+    "caption": "Pellentesque habitant morbi tristique senectus et netus."
   },
   {
     "src": "/gallery/photo-29.webp",
     "thumb": "/gallery/thumbs/photo-29.webp",
     "date": "2023:07:19 00:00:00",
-    "alt": "Gallery photo 12"
+    "alt": "Gallery photo 12",
+    "category": "silliness",
+    "caption": "Vivamus elementum semper nisi aenean vulputate eleifend.",
+    "priority": "high"
   },
   {
     "src": "/gallery/photo-05.webp",
     "thumb": "/gallery/thumbs/photo-05.webp",
     "date": "2023:07:19 14:39:28",
-    "alt": "Gallery photo 13"
+    "alt": "Gallery photo 13",
+    "category": "milestones"
   },
   {
     "src": "/gallery/photo-39.webp",
     "thumb": "/gallery/thumbs/photo-39.webp",
     "date": "2023:07:22 00:00:00",
-    "alt": "Gallery photo 14"
+    "alt": "Gallery photo 14",
+    "category": "special-moments",
+    "caption": "Etiam rhoncus maecenas tempus tellus eget condimentum."
   },
   {
     "src": "/gallery/photo-06.webp",
     "thumb": "/gallery/thumbs/photo-06.webp",
     "date": "2023:08:26 16:00:44",
-    "alt": "Gallery photo 15"
+    "alt": "Gallery photo 15",
+    "category": "adventures",
+    "caption": "Donec vitae sapien ut libero venenatis faucibus."
   },
   {
     "src": "/gallery/photo-27.webp",
     "thumb": "/gallery/thumbs/photo-27.webp",
     "date": "2023:09:24 00:00:00",
-    "alt": "Gallery photo 16"
+    "alt": "Gallery photo 16",
+    "category": "special-moments"
   },
   {
     "src": "/gallery/photo-07.webp",
     "thumb": "/gallery/thumbs/photo-07.webp",
     "date": "2023:10:14 13:24:45",
-    "alt": "Gallery photo 17"
+    "alt": "Gallery photo 17",
+    "category": "friends-and-family",
+    "caption": "Nullam quis ante etiam sit amet orci eget eros."
   },
   {
     "src": "/gallery/photo-08.webp",
     "thumb": "/gallery/thumbs/photo-08.webp",
     "date": "2023:12:16 15:20:31",
-    "alt": "Gallery photo 18"
+    "alt": "Gallery photo 18",
+    "category": "silliness",
+    "caption": "Integer tincidunt cras dapibus vivamus elementum."
   },
   {
     "src": "/gallery/photo-33.webp",
     "thumb": "/gallery/thumbs/photo-33.webp",
     "date": "2024:01:01 00:00:00",
-    "alt": "Gallery photo 19"
+    "alt": "Gallery photo 19",
+    "category": "weddings",
+    "caption": "Aenean leo ligula porttitor eu consequat vitae.",
+    "priority": "medium"
   },
   {
     "src": "/gallery/photo-40.webp",
     "thumb": "/gallery/thumbs/photo-40.webp",
     "date": "2024:02:10 00:00:00",
-    "alt": "Gallery photo 20"
+    "alt": "Gallery photo 20",
+    "category": "milestones",
+    "caption": "Phasellus viverra nulla ut metus varius laoreet."
   },
   {
     "src": "/gallery/photo-09.webp",
     "thumb": "/gallery/thumbs/photo-09.webp",
     "date": "2024:06:01 21:01:57",
-    "alt": "Gallery photo 21"
+    "alt": "Gallery photo 21",
+    "category": "weddings"
   },
   {
     "src": "/gallery/photo-10.webp",
     "thumb": "/gallery/thumbs/photo-10.webp",
     "date": "2024:06:18 20:41:28",
-    "alt": "Gallery photo 22"
+    "alt": "Gallery photo 22",
+    "category": "adventures",
+    "caption": "Quisque rutrum aenean imperdiet etiam ultricies nisi."
   },
   {
     "src": "/gallery/photo-11.webp",
     "thumb": "/gallery/thumbs/photo-11.webp",
     "date": "2024:08:02 21:13:17",
-    "alt": "Gallery photo 23"
+    "alt": "Gallery photo 23",
+    "category": "adventures"
   },
   {
     "src": "/gallery/photo-12.webp",
     "thumb": "/gallery/thumbs/photo-12.webp",
     "date": "2024:11:11 14:52:18",
-    "alt": "Gallery photo 24"
+    "alt": "Gallery photo 24",
+    "category": "friends-and-family"
   },
   {
     "src": "/gallery/photo-32.webp",
     "thumb": "/gallery/thumbs/photo-32.webp",
     "date": "2025:01:01 00:00:00",
-    "alt": "Gallery photo 25"
+    "alt": "Gallery photo 25",
+    "category": "special-moments",
+    "caption": "Nam eget dui etiam rhoncus maecenas tempus.",
+    "priority": "medium"
   },
   {
     "src": "/gallery/photo-13.webp",
     "thumb": "/gallery/thumbs/photo-13.webp",
     "date": "2025:02:28 21:45:44",
-    "alt": "Gallery photo 26"
+    "alt": "Gallery photo 26",
+    "category": "friends-and-family",
+    "caption": "Fusce vulputate eleifend sapien vestibulum purus quam."
   },
   {
     "src": "/gallery/photo-14.webp",
     "thumb": "/gallery/thumbs/photo-14.webp",
     "date": "2025:03:21 17:34:11",
-    "alt": "Gallery photo 27"
+    "alt": "Gallery photo 27",
+    "category": "silliness"
   },
   {
     "src": "/gallery/photo-41.webp",
     "thumb": "/gallery/thumbs/photo-41.webp",
     "date": "2025:03:24 00:00:00",
-    "alt": "Gallery photo 28"
+    "alt": "Gallery photo 28",
+    "category": "special-moments",
+    "caption": "Praesent adipiscing phasellus ullamcorper ipsum rutrum nunc."
   },
   {
     "src": "/gallery/photo-34.webp",
     "thumb": "/gallery/thumbs/photo-34.webp",
     "date": "2025:04:12 00:00:00",
-    "alt": "Gallery photo 29"
+    "alt": "Gallery photo 29",
+    "category": "friends-and-family",
+    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
   },
   {
     "src": "/gallery/photo-42.webp",
     "thumb": "/gallery/thumbs/photo-42.webp",
     "date": "2025:06:30 00:00:00",
-    "alt": "Gallery photo 30"
+    "alt": "Gallery photo 30",
+    "category": "friends-and-family"
   },
   {
     "src": "/gallery/photo-43.webp",
     "thumb": "/gallery/thumbs/photo-43.webp",
     "date": "2025:06:30 00:00:00",
-    "alt": "Gallery photo 31"
+    "alt": "Gallery photo 31",
+    "category": "silliness",
+    "caption": "Sed do eiusmod tempor incididunt ut labore et dolore.",
+    "priority": "medium"
   },
   {
     "src": "/gallery/photo-44.webp",
     "thumb": "/gallery/thumbs/photo-44.webp",
     "date": "2025:07:05 00:00:00",
-    "alt": "Gallery photo 32"
+    "alt": "Gallery photo 32",
+    "category": "special-moments"
   },
   {
     "src": "/gallery/photo-15.webp",
     "thumb": "/gallery/thumbs/photo-15.webp",
     "date": "2025:08:30 18:00:25",
-    "alt": "Gallery photo 33"
+    "alt": "Gallery photo 33",
+    "category": "special-moments",
+    "caption": "Ut enim ad minim veniam, quis nostrud exercitation."
   },
   {
     "src": "/gallery/photo-16.webp",
     "thumb": "/gallery/thumbs/photo-16.webp",
     "date": "2025:09:11 11:27:41",
-    "alt": "Gallery photo 34"
+    "alt": "Gallery photo 34",
+    "category": "friends-and-family",
+    "caption": "Duis aute irure dolor in reprehenderit in voluptate."
   },
   {
     "src": "/gallery/photo-17.webp",
     "thumb": "/gallery/thumbs/photo-17.webp",
     "date": "2025:09:11 20:57:32",
-    "alt": "Gallery photo 35"
+    "alt": "Gallery photo 35",
+    "category": "weddings",
+    "caption": "Excepteur sint occaecat cupidatat non proident."
   },
   {
     "src": "/gallery/photo-18.webp",
     "thumb": "/gallery/thumbs/photo-18.webp",
     "date": "2025:11:15 20:25:52",
-    "alt": "Gallery photo 36"
+    "alt": "Gallery photo 36",
+    "category": "weddings"
   },
   {
     "src": "/gallery/photo-45.webp",
     "thumb": "/gallery/thumbs/photo-45.webp",
     "date": "2025:12:18 00:00:00",
-    "alt": "Gallery photo 37"
+    "alt": "Gallery photo 37",
+    "category": "milestones",
+    "caption": "Sunt in culpa qui officia deserunt mollit anim id est."
   },
   {
     "src": "/gallery/photo-19.webp",
     "thumb": "/gallery/thumbs/photo-19.webp",
     "date": "2025:12:24 16:46:57",
-    "alt": "Gallery photo 38"
+    "alt": "Gallery photo 38",
+    "category": "milestones"
   },
   {
     "src": "/gallery/photo-20.webp",
     "thumb": "/gallery/thumbs/photo-20.webp",
     "date": "2026:03:26 14:20:25",
-    "alt": "Gallery photo 39"
+    "alt": "Gallery photo 39",
+    "category": "milestones",
+    "caption": "Curabitur pretium tincidunt lacus nulla gravida orci."
   },
   {
     "src": "/gallery/photo-46.webp",
     "thumb": "/gallery/thumbs/photo-46.webp",
     "date": "2026:04:06 00:00:00",
-    "alt": "Gallery photo 40"
+    "alt": "Gallery photo 40",
+    "category": "friends-and-family"
   },
   {
     "src": "/gallery/photo-21.webp",
     "thumb": "/gallery/thumbs/photo-21.webp",
     "date": "2026:05:02 20:57:54",
-    "alt": "Gallery photo 41"
+    "alt": "Gallery photo 41",
+    "category": "silliness",
+    "caption": "Maecenas malesuada elit lectus felis malesuada ultricies."
   },
   {
     "src": "/gallery/photo-49.webp",
     "thumb": "/gallery/thumbs/photo-49.webp",
     "date": "2026:05:31 00:00:00",
-    "alt": "Gallery photo 42"
+    "alt": "Gallery photo 42",
+    "category": "adventures",
+    "caption": "Pellentesque habitant morbi tristique senectus et netus."
   },
   {
     "src": "/gallery/photo-22.webp",
     "thumb": "/gallery/thumbs/photo-22.webp",
     "date": "2026:06:04 20:36:04",
-    "alt": "Gallery photo 43"
+    "alt": "Gallery photo 43",
+    "category": "adventures"
   },
   {
     "src": "/gallery/photo-47.webp",
     "thumb": "/gallery/thumbs/photo-47.webp",
     "date": "2026:06:09 00:00:00",
-    "alt": "Gallery photo 44"
+    "alt": "Gallery photo 44",
+    "category": "milestones"
   },
   {
     "src": "/gallery/photo-48.webp",
     "thumb": "/gallery/thumbs/photo-48.webp",
     "date": "2026:09:07 00:00:00",
-    "alt": "Gallery photo 45"
+    "alt": "Gallery photo 45",
+    "category": "silliness"
   },
   {
     "src": "/gallery/photo-23.webp",
     "thumb": "/gallery/thumbs/photo-23.webp",
     "date": "2026:09:08 17:03:04",
-    "alt": "Gallery photo 46"
+    "alt": "Gallery photo 46",
+    "category": "silliness",
+    "caption": "Vivamus elementum semper nisi aenean vulputate eleifend."
   },
   {
     "src": "/gallery/photo-24.webp",
     "thumb": "/gallery/thumbs/photo-24.webp",
     "date": "2026:09:08 18:47:18",
-    "alt": "Gallery photo 47"
+    "alt": "Gallery photo 47",
+    "category": "special-moments"
   },
   {
     "src": "/gallery/photo-25.webp",
     "thumb": "/gallery/thumbs/photo-25.webp",
     "date": "2026:09:08 19:11:42",
-    "alt": "Gallery photo 48"
+    "alt": "Gallery photo 48",
+    "category": "friends-and-family",
+    "caption": "Etiam rhoncus maecenas tempus tellus eget condimentum."
   },
   {
     "src": "/gallery/photo-26.webp",
     "thumb": "/gallery/thumbs/photo-26.webp",
     "date": "2026:09:08 21:47:27",
-    "alt": "Gallery photo 49"
+    "alt": "Gallery photo 49",
+    "category": "silliness"
   }
 ]

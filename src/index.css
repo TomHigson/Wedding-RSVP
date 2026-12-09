@@ -139,34 +139,3 @@
     inset 0 0 0 5px rgba(207, 169, 91, 0.34),
     0 6px 22px -6px rgba(140, 103, 35, 0.1);
 }
-
-/* Tactile antique-gold timeline scrubber */
-.timeline-scrubber {
-  -webkit-appearance: none;
-  appearance: none;
-  background: #DFCEAE;
-  height: 5px;
-  border-radius: 9999px;
-}
-
-.timeline-scrubber::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 17px;
-  height: 17px;
-  border-radius: 9999px;
-  background: #7E2326;
-  border: 2px solid #FAF6F0;
-  box-shadow: 0 0 0 1.25px #9E7428;
-  cursor: pointer;
-}
-
-.timeline-scrubber::-moz-range-thumb {
-  width: 17px;
-  height: 17px;
-  border-radius: 9999px;
-  background: #7E2326;
-  border: 2px solid #FAF6F0;
-  box-shadow: 0 0 0 1.25px #9E7428;
-  cursor: pointer;
-}

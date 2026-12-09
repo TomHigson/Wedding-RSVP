@@ -28,7 +28,7 @@ export const UI_COPY = {
       faqLink: 'Dress Code, Hotels & FAQ',
     },
     gate: {
-      title: 'Private Wedding Invitation',
+      invitationLine: 'request the pleasure of your company',
       description:
         'Please enter your personal invitation code to view your schedule, venue details, and RSVP.',
       loadingUrl: 'Retrieving your personal invitation…',
@@ -69,19 +69,19 @@ export const UI_COPY = {
       ariaLabel: 'Countdown to midday on Saturday 14th August 2027',
     },
     gallery: {
+      divider: 'Our Story in Photographs',
       heading: 'Our Journey so far',
-      momentsLabel: 'moments',
-      scrollPrevAria: 'Scroll timeline left',
-      scrollNextAria: 'Scroll timeline right',
-      pauseAutoScrollAria: 'Pause timeline auto-scroll',
-      playAutoScrollAria: 'Resume timeline auto-scroll',
-      jumpToYearAria: 'Jump to year',
-      scrubberAria: 'Timeline position',
-      dragHint: 'Flick or drag to browse · Tap any photo to enlarge',
+      photoSingular: 'photo',
+      photoPlural: 'photos',
+      galleryNavAria: 'Jump to a photo gallery',
+      jumpToGalleryLabel: 'Jump to gallery',
+      closeGalleryNavAria: 'Close gallery list',
+      tapHint: 'Tap any photograph to open full screen',
       viewPhotoAria: 'View photo',
       closeLightboxAria: 'Close photo lightbox',
       prevPhotoAria: 'Previous photo',
       nextPhotoAria: 'Next photo',
+      emptyGallery: 'Photographs for this gallery are coming soon.',
     },
     dressCode: {
       divider: 'Dress Code',
@@ -123,7 +123,7 @@ export const UI_COPY = {
     rsvp: {
       divider: 'Kindly Reply',
       deadlinePrefix: 'RSVP by',
-      welcomeHeading: 'Welcome,',
+      welcomeHeading: 'Dear',
       instructions:
         'Please respond for each guest in your party below. You can revisit your personal invitation link at any time to update your details.',
       attendingYes: 'Yes, Attending',
@@ -281,7 +281,7 @@ export const UI_COPY = {
       faqLink: '服裝、住宿及常見問題',
     },
     gate: {
-      title: '私人婚禮邀請',
+      invitationLine: '敬請撥冗光臨，同證良緣',
       description:
         '請輸入你嘅專屬邀請碼，查閱你嘅當日行程、場地交通資料及回覆出席。',
       loadingUrl: '正在讀取你嘅專屬邀請函…',
@@ -321,19 +321,19 @@ export const UI_COPY = {
       ariaLabel: '距離 2027年8月14日正午十二時婚禮倒數',
     },
     gallery: {
+      divider: '光影故事',
       heading: '我哋嘅旅程',
-      momentsLabel: '個珍貴時刻',
-      scrollPrevAria: '向左捲動時間軸',
-      scrollNextAria: '向右捲動時間軸',
-      pauseAutoScrollAria: '暫停時間軸自動捲動',
-      playAutoScrollAria: '恢復時間軸自動捲動',
-      jumpToYearAria: '跳至年份',
-      scrubberAria: '時間軸進度',
-      dragHint: '可輕撥或拖動瀏覽 · 點擊相片放大',
+      photoSingular: '張相片',
+      photoPlural: '張相片',
+      galleryNavAria: '跳至相簿分類',
+      jumpToGalleryLabel: '跳至相簿',
+      closeGalleryNavAria: '關閉相簿選單',
+      tapHint: '點擊任何相片即可全螢幕放大瀏覽',
       viewPhotoAria: '放大相片',
       closeLightboxAria: '關閉相片檢視',
       prevPhotoAria: '上一張相片',
       nextPhotoAria: '下一張相片',
+      emptyGallery: '此相簿嘅相片即將上載。',
     },
     dressCode: {
       divider: '服裝建議',
@@ -374,7 +374,7 @@ export const UI_COPY = {
     rsvp: {
       divider: '敬請賜覆',
       deadlinePrefix: '敬請於以下日期前回覆：',
-      welcomeHeading: '歡迎，',
+      welcomeHeading: '親愛嘅',
       instructions:
         '請為你名單中每一位賓客填寫出席資料。你亦可以隨時重開專屬連結更新回覆。',
       attendingYes: '準時出席',

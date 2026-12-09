@@ -89,17 +89,21 @@ export function GuestGateScreen({
   return (
     <main className="relative z-10 min-h-screen flex items-center justify-center px-5 sm:px-8 py-20">
       <div className="w-full max-w-lg text-center">
-        <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+        <p className="text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
           {WEDDING_CONFIG.hero.kicker[language]}
         </p>
 
-        <h1 className="mt-4 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">
+        <h1 className="mt-3.5 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">
           Thomas{' '}
           <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
           Tiffany
         </h1>
 
-        <p className="mt-4 font-serif italic text-xl sm:text-[1.35rem] text-[#3E3128]">
+        <p className="mt-4 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
+          {copy.gate.invitationLine}
+        </p>
+
+        <p className="mt-4 font-serif text-[1.25rem] sm:text-[1.45rem] font-normal leading-snug text-[#2B211B]">
           {WEDDING_CONFIG.date.displayLong[language]}
         </p>
 
@@ -108,18 +112,13 @@ export function GuestGateScreen({
         </div>
 
         <div className="bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-9 text-left">
-          <div className="flex items-start gap-3.5">
+          <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center shrink-0">
               <KeyRound className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div>
-              <h2 className="font-serif text-2xl sm:text-[1.78rem] leading-tight text-[#2B211B]">
-                {copy.gate.title}
-              </h2>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-[#3E3128]">
-                {copy.gate.description}
-              </p>
-            </div>
+            <p className="text-[15px] leading-relaxed text-[#3E3128]">
+              {copy.gate.description}
+            </p>
           </div>
 
           {loadingFromUrl ? (

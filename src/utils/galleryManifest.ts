@@ -1,10 +1,22 @@
+import {
+  GALLERY_CATEGORIES,
+  isGalleryCategoryId,
+  type GalleryCategoryDefinition,
+  type GalleryCategoryId,
+} from '../data/galleryCategories';
 import type { LanguageCode } from '../data/weddingData';
+
+export type GalleryPhotoPriority = 'high' | 'medium' | 'normal';
 
 export interface RawGalleryManifestEntry {
   src?: unknown;
   thumb?: unknown;
   date?: unknown;
   alt?: unknown;
+  category?: unknown;
+  caption?: unknown;
+  priority?: unknown;
+  featured?: unknown;
 }
 
 export interface GalleryManifestItem {
@@ -13,6 +25,24 @@ export interface GalleryManifestItem {
   thumb: string;
   date: string | null;
   alt: string;
+  category: GalleryCategoryId;
+  caption: string | null;
+  priority: GalleryPhotoPriority;
+}
+
+export interface GalleryCategoryGroup {
+  category: GalleryCategoryDefinition;
+  photos: GalleryManifestItem[];
+}
+
+export interface BentoTileLayout {
+  desktopVariant: 'hero' | 'wide' | 'standard';
+  mobileFullWidth: boolean;
+}
+
+export interface PlannedBentoTile {
+  photo: GalleryManifestItem;
+  layout: BentoTileLayout;
 }
 
 export interface TimelineYearAnchor {
@@ -32,9 +62,63 @@ function isSafeRootRelativePath(value: unknown): value is string {
   return trimmed.startsWith('/') && !trimmed.startsWith('//');
 }
 
+function parseOptionalCaption(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/**
+ * Normalizes optional manifest sizing priority hints so authors can mark
+ * photos to be prioritised larger in the gallery view using:
+ * - `"priority": "high"` (largest 2x2 hero on desktop, full-width on mobile)
+ * - `"priority": "medium"` (larger 2x1 wide on desktop, full-width on mobile)
+ * - `"priority": "normal"` or omitted (standard tile)
+ * Also accepts friendly aliases (`true`, `1`, `"large"`, `"hero"`, `"featured"` -> `'high'`;
+ * `2`, `"wide"` -> `'medium'`, or `"featured": true`).
+ */
+export function parseGalleryPriority(
+  rawPriority: unknown,
+  rawFeatured?: unknown
+): GalleryPhotoPriority {
+  if (typeof rawPriority === 'string') {
+    const normalized = rawPriority.trim().toLowerCase();
+    if (
+      normalized === 'high' ||
+      normalized === 'hero' ||
+      normalized === 'large' ||
+      normalized === 'featured'
+    ) {
+      return 'high';
+    }
+    if (normalized === 'medium' || normalized === 'wide') {
+      return 'medium';
+    }
+    if (normalized === 'normal' || normalized === 'standard' || normalized === 'low') {
+      return 'normal';
+    }
+  } else if (typeof rawPriority === 'boolean') {
+    return rawPriority ? 'high' : 'normal';
+  } else if (typeof rawPriority === 'number' && Number.isFinite(rawPriority)) {
+    if (rawPriority === 1) return 'high';
+    if (rawPriority === 2) return 'medium';
+    if (rawPriority > 2) return 'medium';
+    return 'normal';
+  }
+
+  if (rawFeatured === true) {
+    return 'high';
+  }
+
+  return 'normal';
+}
+
 /**
  * Parses and validates raw JSON from /gallery/manifest.json while strictly
  * preserving the exact array order from the manifest file.
+ * Supports optional `category` (with deterministic round-robin fallback across
+ * the 6 chapters), optional `caption` (null when omitted or blank), and
+ * optional `priority` (`"high" | "medium" | "normal"`).
  */
 export function parseGalleryManifest(raw: unknown): GalleryManifestItem[] {
   if (!Array.isArray(raw)) {
@@ -63,16 +147,397 @@ export function parseGalleryManifest(raw: unknown): GalleryManifestItem[] {
         ? entry.date.trim()
         : null;
 
+    const category: GalleryCategoryId = isGalleryCategoryId(entry.category)
+      ? entry.category
+      : GALLERY_CATEGORIES[items.length % GALLERY_CATEGORIES.length].id;
+
+    const caption = parseOptionalCaption(entry.caption);
+    const priority = parseGalleryPriority(entry.priority, entry.featured);
+
     items.push({
       id: `${trimmedSrc}#${i}`,
       src: trimmedSrc,
       thumb: trimmedThumb,
       date: rawDate,
       alt,
+      category,
+      caption,
+      priority,
     });
   }
 
   return items;
+}
+
+/**
+ * Groups parsed gallery items into the 6 ordered album chapters while
+ * preserving the manifest order of photos within each chapter.
+ */
+export function groupPhotosByCategory(
+  items: readonly GalleryManifestItem[]
+): GalleryCategoryGroup[] {
+  const buckets = new Map<GalleryCategoryId, GalleryManifestItem[]>();
+  for (const category of GALLERY_CATEGORIES) {
+    buckets.set(category.id, []);
+  }
+
+  for (const item of items) {
+    const bucket = buckets.get(item.category);
+    if (bucket) {
+      bucket.push(item);
+    }
+  }
+
+  return GALLERY_CATEGORIES.map((category) => ({
+    category,
+    photos: buckets.get(category.id) ?? [],
+  }));
+}
+
+/**
+ * Computes default responsive Bento magazine-spread tile spans for a photo
+ * inside a chapter that has no explicit manifest priorities set.
+ */
+export function getBentoTileLayout(
+  indexInGroup: number,
+  totalInGroup: number,
+  groupIndex: number
+): BentoTileLayout {
+  const isEvenGroup = groupIndex % 2 === 1;
+
+  // Desktop 4-col editorial bento geometry:
+  // - Odd chapters (0, 2, 4): photo 0 is a 2x2 hero on the left; if 8/12 photos,
+  //   photo 3 spans 2x1 wide to complete the upper 8-cell block cleanly.
+  // - Even chapters (1, 3, 5): photo 0 is a 2x1 wide lead on the left and photo 1
+  //   is a 2x2 hero on the right (when >= 4 photos), giving visual spread variety.
+  let desktopVariant: BentoTileLayout['desktopVariant'] = 'standard';
+
+  if (totalInGroup >= 4) {
+    if (isEvenGroup && totalInGroup % 4 === 0) {
+      if (indexInGroup === 0) {
+        desktopVariant = 'wide';
+      } else if (indexInGroup === 1) {
+        desktopVariant = 'hero';
+      }
+    } else if (isEvenGroup) {
+      if (indexInGroup === 2) {
+        desktopVariant = 'hero';
+      }
+    } else {
+      if (indexInGroup === 0) {
+        desktopVariant = 'hero';
+      } else if (totalInGroup % 4 === 0 && indexInGroup === 3) {
+        desktopVariant = 'wide';
+      }
+    }
+  } else if (totalInGroup === 3 && indexInGroup === 0) {
+    desktopVariant = 'wide';
+  }
+
+  // Mobile 2-col compact mosaic:
+  // - Lead photo always spans full width for a magazine opener.
+  // - If total is even (>= 4), the final photo also spans full width so the
+  //   middle photos pair up cleanly in 2-col rows with zero orphan gap.
+  const mobileFullWidth =
+    indexInGroup === 0 ||
+    (totalInGroup >= 4 &&
+      totalInGroup % 2 === 0 &&
+      indexInGroup === totalInGroup - 1);
+
+  return { desktopVariant, mobileFullWidth };
+}
+
+function getDesktopVariantCells(
+  variant: BentoTileLayout['desktopVariant']
+): number {
+  if (variant === 'hero') return 4;
+  if (variant === 'wide') return 2;
+  return 1;
+}
+
+/**
+ * Simulates CSS Grid `grid-cols-4 grid-flow-dense` auto-placement and reports
+ * whether any row contains an unfilled gap.
+ */
+export function hasDesktopGridHoles(
+  variants: readonly BentoTileLayout['desktopVariant'][]
+): boolean {
+  if (variants.length === 0) return false;
+  const grid: boolean[][] = [];
+
+  const ensureRows = (count: number) => {
+    while (grid.length < count) {
+      grid.push([false, false, false, false]);
+    }
+  };
+
+  for (const variant of variants) {
+    const w = variant === 'standard' ? 1 : 2;
+    const h = variant === 'hero' ? 2 : 1;
+
+    let placed = false;
+    for (let r = 0; !placed; r += 1) {
+      ensureRows(r + h);
+      for (let c = 0; c <= 4 - w; c += 1) {
+        let fits = true;
+        for (let dr = 0; dr < h && fits; dr += 1) {
+          for (let dc = 0; dc < w && fits; dc += 1) {
+            if (grid[r + dr][c + dc]) fits = false;
+          }
+        }
+        if (fits) {
+          for (let dr = 0; dr < h; dr += 1) {
+            for (let dc = 0; dc < w; dc += 1) {
+              grid[r + dr][c + dc] = true;
+            }
+          }
+          placed = true;
+          break;
+        }
+      }
+    }
+  }
+
+  return grid.some((row) => row.some((cell) => !cell));
+}
+
+const VARIANT_SORT_RANK: Record<BentoTileLayout['desktopVariant'], number> = {
+  hero: 0,
+  wide: 1,
+  standard: 2,
+};
+
+/**
+ * Plans the ordered tiles and responsive spans for a single gallery chapter.
+ * - If no photo in the chapter sets an explicit `priority`, falls back to the
+ *   default alternating editorial bento pattern (`getBentoTileLayout`).
+ * - If any photo sets `priority: "high"` or `"medium"`, prioritises those exact
+ *   photos for the larger tiles (2x2 hero / 2x1 wide on desktop and full-width
+ *   16:10 on mobile), balances the grid to avoid trailing holes on both desktop
+ *   and mobile, and preserves manifest order except for minimal shifts needed
+ *   when a late 2x2 hero tile would otherwise leave an empty half-row beside it.
+ */
+export function planGalleryBentoGrid(
+  photos: readonly GalleryManifestItem[],
+  groupIndex: number
+): PlannedBentoTile[] {
+  const count = photos.length;
+  if (count === 0) return [];
+
+  const hasExplicitPriority = photos.some((p) => p.priority !== 'normal');
+  if (!hasExplicitPriority) {
+    return photos.map((photo, index) => ({
+      photo,
+      layout: getBentoTileLayout(index, count, groupIndex),
+    }));
+  }
+
+  if (count === 1) {
+    return [
+      {
+        photo: photos[0],
+        layout: {
+          desktopVariant: photos[0].priority === 'high' ? 'hero' : 'wide',
+          mobileFullWidth: true,
+        },
+      },
+    ];
+  }
+
+  if (count === 2) {
+    return photos.map((photo) => ({
+      photo,
+      layout: {
+        desktopVariant: 'wide',
+        mobileFullWidth: true,
+      },
+    }));
+  }
+
+  // Initial desktop variant assignment directly from manifest priority
+  const entries: Array<{
+    photo: GalleryManifestItem;
+    desktopVariant: BentoTileLayout['desktopVariant'];
+    originalIndex: number;
+  }> = photos.map((photo, originalIndex) => ({
+    photo,
+    desktopVariant:
+      photo.priority === 'high'
+        ? 'hero'
+        : photo.priority === 'medium'
+        ? 'wide'
+        : 'standard',
+    originalIndex,
+  }));
+
+  // Balance total desktop cells to an exact multiple of 4 while keeping
+  // prioritised photos strictly largest (never promoting a normal photo to hero).
+  const currentCells = () =>
+    entries.reduce(
+      (sum, entry) => sum + getDesktopVariantCells(entry.desktopVariant),
+      0
+    );
+
+  let remainder = (4 - (currentCells() % 4)) % 4;
+  let guard = 0;
+
+  while (remainder > 0 && guard < 16) {
+    guard += 1;
+
+    // 1. If we need >= 2 cells and have a medium-priority wide tile, upgrade it to hero
+    if (remainder >= 2) {
+      const mediumWide = entries.find(
+        (entry) =>
+          entry.photo.priority === 'medium' && entry.desktopVariant === 'wide'
+      );
+      if (mediumWide) {
+        mediumWide.desktopVariant = 'hero';
+        remainder = (4 - (currentCells() % 4)) % 4;
+        continue;
+      }
+    }
+
+    // 2. Otherwise promote a normal standard tile (preferring later tiles for visual balance) to wide (+1)
+    let normalStandard: (typeof entries)[number] | undefined;
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      if (
+        entries[i].photo.priority === 'normal' &&
+        entries[i].desktopVariant === 'standard'
+      ) {
+        normalStandard = entries[i];
+        break;
+      }
+    }
+    if (normalStandard) {
+      normalStandard.desktopVariant = 'wide';
+      remainder = (4 - (currentCells() % 4)) % 4;
+      continue;
+    }
+
+    // 3. Fallback when no standard tiles remain (all tiles are wide/hero so remainder is 2)
+    if (remainder >= 2) {
+      const anyWide = entries.find((entry) => entry.desktopVariant === 'wide');
+      if (anyWide) {
+        anyWide.desktopVariant = 'hero';
+        remainder = (4 - (currentCells() % 4)) % 4;
+        continue;
+      }
+    }
+
+    break;
+  }
+
+  // Ensure the 4-col dense grid packs with zero holes. If a 2x2 hero sits too
+  // close to the end of the chapter, minimally shift late heroes earlier until
+  // the simulated dense layout is completely hole-free.
+  let ordered = [...entries];
+
+  if (hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
+    const heroIds = ordered
+      .filter((e) => e.desktopVariant === 'hero')
+      .map((e) => e.originalIndex)
+      .reverse();
+
+    for (const heroOrigIdx of heroIds) {
+      if (!hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) break;
+
+      const currentIdx = ordered.findIndex((e) => e.originalIndex === heroOrigIdx);
+      if (currentIdx <= 0) continue;
+
+      const heroItem = ordered[currentIdx];
+      const withoutHero = [
+        ...ordered.slice(0, currentIdx),
+        ...ordered.slice(currentIdx + 1),
+      ];
+
+      let resolved = false;
+      for (let insertPos = currentIdx - 1; insertPos >= 0; insertPos -= 1) {
+        const candidate = [
+          ...withoutHero.slice(0, insertPos),
+          heroItem,
+          ...withoutHero.slice(insertPos),
+        ];
+        if (!hasDesktopGridHoles(candidate.map((e) => e.desktopVariant))) {
+          ordered = candidate;
+          resolved = true;
+          break;
+        }
+      }
+
+      if (!resolved) {
+        // Move this hero just ahead of the remaining trailing non-hero tiles to help multi-hero packing
+        const earlierNonHeroIdx = Math.max(0, currentIdx - 2);
+        ordered = [
+          ...withoutHero.slice(0, earlierNonHeroIdx),
+          heroItem,
+          ...withoutHero.slice(earlierNonHeroIdx),
+        ];
+      }
+    }
+
+    // Guaranteed hole-free fallback: stable size-descending order (hero -> wide -> standard)
+    if (hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
+      ordered = [...entries].sort(
+        (a, b) =>
+          VARIANT_SORT_RANK[a.desktopVariant] -
+            VARIANT_SORT_RANK[b.desktopVariant] ||
+          a.originalIndex - b.originalIndex
+      );
+    }
+  }
+
+  // Mobile 2-col dense grid:
+  // Every explicitly prioritised photo (high or medium) renders full-width (col-span-2).
+  // Ensure the remaining 1-col count is even so mobile never leaves an orphan half-row.
+  const mobileFullWidthFlags = ordered.map(
+    (entry) => entry.photo.priority !== 'normal'
+  );
+  const singleColIndices = mobileFullWidthFlags
+    .map((isFull, idx) => (isFull ? -1 : idx))
+    .filter((idx) => idx >= 0);
+
+  if (singleColIndices.length % 2 === 1) {
+    // Prefer making the first photo full-width if it isn't already; otherwise anchor the last single-col photo
+    const pickIdx =
+      singleColIndices[0] === 0
+        ? 0
+        : singleColIndices[singleColIndices.length - 1];
+    mobileFullWidthFlags[pickIdx] = true;
+  }
+
+  return ordered.map((entry, idx) => ({
+    photo: entry.photo,
+    layout: {
+      desktopVariant: entry.desktopVariant,
+      mobileFullWidth: mobileFullWidthFlags[idx],
+    },
+  }));
+}
+
+/**
+ * Interleaves photos evenly across all 6 chapters for the kinetic preview
+ * ribbon so a quick glance samples moments from every chapter right away.
+ */
+export function pickMarqueePreviewPhotos(
+  groups: readonly GalleryCategoryGroup[],
+  maxCount = 18
+): GalleryManifestItem[] {
+  const result: GalleryManifestItem[] = [];
+  if (groups.length === 0 || maxCount <= 0) return result;
+
+  const maxDepth = Math.max(...groups.map((g) => g.photos.length), 0);
+
+  for (let depth = 0; depth < maxDepth && result.length < maxCount; depth += 1) {
+    for (const group of groups) {
+      const photo = group.photos[depth];
+      if (photo) {
+        result.push(photo);
+        if (result.length >= maxCount) break;
+      }
+    }
+  }
+
+  return result;
 }
 
 const ENGLISH_MONTHS = [
@@ -138,8 +603,8 @@ function parseExifDateParts(
 }
 
 /**
- * Formats EXIF-style timestamp strings ("YYYY:MM:DD HH:mm:ss") into a month/year
- * label for the fullscreen lightbox. Returns null for missing or sentinel values.
+ * Formats EXIF-style timestamp strings ("YYYY:MM:DD HH:mm:ss") into a readable
+ * full date for the lightbox. Returns null for missing or sentinel values.
  */
 export function formatGalleryDate(
   exifDate: string | null | undefined,
@@ -156,8 +621,7 @@ export function formatGalleryDate(
 }
 
 /**
- * Formats EXIF-style timestamps into compact timeline node labels ("1 Jul 2022"
- * / "2022年7月1日").
+ * Formats EXIF-style timestamps into compact date labels ("1 Jul 2022" / "2022年7月1日").
  */
 export function formatGalleryTimelineDate(
   exifDate: string | null | undefined,
@@ -181,7 +645,7 @@ export function extractGalleryYear(
 
 /**
  * Computes ordered unique year anchors pointing to the first photo index for
- * each year in the gallery timeline.
+ * each year in the gallery.
  */
 export function buildTimelineYearAnchors(
   items: readonly GalleryManifestItem[]
@@ -205,7 +669,7 @@ const MOMENTUM_STOP_THRESHOLD = 0.008; // px/ms
 
 /**
  * Advances a single animation frame of exponential-friction momentum flicking,
- * smoothly decelerating toward `targetVelocity` (default 0, or auto-scroll speed).
+ * smoothly decelerating toward `targetVelocity`.
  */
 export function stepMomentumFrame(
   velocityPxPerMs: number,

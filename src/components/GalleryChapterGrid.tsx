@@ -9,6 +9,9 @@ import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import {
   formatGalleryTimelineDate,
+  getGalleryPhotoCaption,
+  getGalleryPhotoObjectPosition,
+  isPortraitPhoto,
   planGalleryBentoGrid,
   type GalleryCategoryGroup,
   type GalleryManifestItem,
@@ -89,20 +92,28 @@ export function GalleryChapterGrid({
           {copy.gallery.emptyGallery}
         </p>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-3 sm:gap-4 lg:gap-4.5 lg:auto-rows-[192px] xl:auto-rows-[208px]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-3 sm:gap-4 lg:gap-4.5 lg:auto-rows-[216px] xl:auto-rows-[236px]">
           {tiles.map(({ photo, layout }, indexInGroup) => {
             const dateLabel = formatGalleryTimelineDate(photo.date, language);
+            const displayCaption = getGalleryPhotoCaption(photo, language);
+            const portrait = isPortraitPhoto(photo);
+            const objectPosition = getGalleryPhotoObjectPosition(photo);
             const isHero = layout.desktopVariant === 'hero';
             const isWide = layout.desktopVariant === 'wide';
+            const isTall = layout.desktopVariant === 'tall';
 
             const spanClasses = [
               layout.mobileFullWidth
-                ? 'col-span-2 aspect-[16/10]'
-                : 'col-span-1 aspect-[4/3]',
+                ? portrait
+                  ? 'col-span-2 aspect-[4/4.2]'
+                  : 'col-span-2 aspect-[16/10]'
+                : 'col-span-1 aspect-square',
               isHero
                 ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto'
                 : isWide
                 ? 'lg:col-span-2 lg:row-span-1 lg:aspect-auto'
+                : isTall
+                ? 'lg:col-span-1 lg:row-span-2 lg:aspect-auto'
                 : 'lg:col-span-1 lg:row-span-1 lg:aspect-auto',
             ].join(' ');
 
@@ -110,7 +121,7 @@ export function GalleryChapterGrid({
               `${copy.gallery.viewPhotoAria} ${indexInGroup + 1}`,
               group.category.title[language],
               dateLabel,
-              photo.caption,
+              displayCaption,
             ]
               .filter(Boolean)
               .join(' — ');
@@ -134,7 +145,7 @@ export function GalleryChapterGrid({
               >
                 <GalleryPhotoFrame
                   variant={layout.desktopVariant}
-                  hasCaption={Boolean(photo.caption)}
+                  hasCaption={Boolean(displayCaption)}
                   priority={photo.priority}
                   accessibleLabel={accessibleLabel}
                   onClick={() => onSelectPhoto(photo)}
@@ -151,36 +162,41 @@ export function GalleryChapterGrid({
                   ) : isHero ? (
                     <motion.img
                       src={photo.thumb}
-                      alt={photo.caption ?? photo.alt}
+                      alt={displayCaption ?? photo.alt}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
                       draggable={false}
                       onError={() => onMarkFailed(photo.id)}
-                      style={{ y: heroParallaxY }}
-                      className="w-full h-full object-cover object-[50%_22%] scale-[1.06] group-hover:scale-[1.1] transition-transform duration-500 ease-out will-change-transform"
+                      style={{ y: heroParallaxY, objectPosition }}
+                      className="w-full h-full object-cover scale-[1.06] group-hover:scale-[1.1] transition-transform duration-500 ease-out will-change-transform"
                     />
                   ) : (
                     <img
                       src={photo.thumb}
-                      alt={photo.caption ?? photo.alt}
+                      alt={displayCaption ?? photo.alt}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
                       draggable={false}
                       onError={() => onMarkFailed(photo.id)}
-                      className="w-full h-full object-cover object-[50%_22%] group-hover:scale-[1.045] transition-transform duration-500 ease-out will-change-transform"
+                      style={{ objectPosition }}
+                      className="w-full h-full object-cover group-hover:scale-[1.045] transition-transform duration-500 ease-out will-change-transform"
                     />
                   )}
 
                   {/* Measured dark editorial scrim rendered strictly on captioned photos */}
-                  {photo.caption && (
+                  {displayCaption && (
                     <div
                       data-testid="gallery-tile-caption"
                       className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B120D]/86 via-[#1B120D]/46 to-transparent pt-8 pb-3 px-4 sm:pt-10 sm:pb-3.5 sm:px-5 transition-opacity duration-200"
                     >
-                      <p className="font-serif italic text-[13.5px] sm:text-[15px] leading-snug text-[#FAF6EC] line-clamp-2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
-                        {photo.caption}
+                      <p
+                        className={`font-serif ${
+                          language === 'yue' ? 'not-italic' : 'italic'
+                        } text-[13.5px] sm:text-[15px] leading-snug text-[#FAF6EC] line-clamp-2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]`}
+                      >
+                        {displayCaption}
                       </p>
                     </div>
                   )}

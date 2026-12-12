@@ -6,6 +6,7 @@ import { getCopy } from '../data/translations';
 import type { LanguageCode } from '../data/weddingData';
 import {
   formatGalleryDate,
+  getGalleryPhotoCaption,
   type GalleryManifestItem,
 } from '../utils/galleryManifest';
 
@@ -118,6 +119,9 @@ export function GalleryLightbox({
   const activeDate = activePhoto
     ? formatGalleryDate(activePhoto.date, language)
     : null;
+  const activeCaption = activePhoto
+    ? getGalleryPhotoCaption(activePhoto, language)
+    : null;
 
   return (
     <AnimatePresence>
@@ -197,7 +201,7 @@ export function GalleryLightbox({
                 <motion.img
                   key={activePhoto.id}
                   src={activePhoto.src}
-                  alt={activePhoto.caption ?? activePhoto.alt}
+                  alt={activeCaption ?? activePhoto.alt}
                   referrerPolicy="no-referrer"
                   decoding="async"
                   initial={
@@ -230,12 +234,14 @@ export function GalleryLightbox({
             </div>
 
             {/* Optional Full Caption (cleanly omitted on uncaptioned photographs) */}
-            {activePhoto.caption && (
+            {activeCaption && (
               <p
                 data-testid="lightbox-caption"
-                className="mt-4 max-w-2xl text-center font-serif italic text-[17px] sm:text-[19px] leading-relaxed text-[#FAF6EC]"
+                className={`mt-4 max-w-2xl text-center font-serif ${
+                  language === 'yue' ? 'not-italic' : 'italic'
+                } text-[17px] sm:text-[19px] leading-relaxed text-[#FAF6EC]`}
               >
-                {activePhoto.caption}
+                {activeCaption}
               </p>
             )}
           </div>

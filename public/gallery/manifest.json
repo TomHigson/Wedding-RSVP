@@ -5,8 +5,11 @@
     "date": "2023:01:04 00:00:00",
     "alt": "Gallery photo 6",
     "category": "friends-and-family",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Visiting Tiffany's family in Hong Kong.",
+    "captionYue": "返香港探 Tiffany 嘅家人。",
+    "priority": "high",
+    "width": 1536,
+    "height": 2048
   },
   {
     "src": "/gallery/photo-09.webp",
@@ -14,8 +17,11 @@
     "date": "2023:05:21 18:33:21",
     "alt": "Gallery photo 9",
     "category": "friends-and-family",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "We're delighted to introduce Lucia, Tiffany's maid of honour. She has always been a strong and reliable presence for Tiffany over the years, through thick and thin.",
+    "captionYue": "好高興向大家介紹 Tiffany 嘅伴娘 Lucia！呢啲年嚟無論順境定逆境，佢一直都係 Tiffany 最堅強、最可靠嘅後盾。",
+    "priority": "normal",
+    "width": 1412,
+    "height": 1536
   },
   {
     "src": "/gallery/photo-15.webp",
@@ -23,8 +29,11 @@
     "date": "2023:07:26 18:01:07",
     "alt": "Gallery photo 15",
     "category": "friends-and-family",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Cheers! Thomas attempting to share his love of European food with Tiffany's close family. We thank them for kindly welcoming Thomas into their beautiful family.",
+    "captionYue": "飲杯！Thomas 試緊同 Tiffany 嘅摯親分享佢對歐洲美食嘅熱愛。好多謝佢哋咁熱情歡迎 Thomas 加入呢個溫暖嘅大家庭。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-27.webp",
@@ -32,8 +41,11 @@
     "date": "2025:03:09 00:00:00",
     "alt": "Gallery photo 27",
     "category": "friends-and-family",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Exploring Leigh Woods with Thomas' mum, who already treats Tiffany like a daughter.",
+    "captionYue": "同 Thomas 媽媽一齊去 Leigh Woods 散步，佢早就將 Tiffany 當成親生女一樣疼錫。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-33-1.webp",
@@ -41,8 +53,11 @@
     "date": "",
     "alt": "Gallery photo 33-1",
     "category": "friends-and-family",
-    "caption": "",
-    "priority": "normal"
+    "caption": "Celebrating Tiffany's birthday with some close friends.",
+    "captionYue": "同幾位好朋友一齊為 Tiffany 慶祝生日。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-17.webp",
@@ -50,8 +65,11 @@
     "date": "2023:10:14 13:24:45",
     "alt": "Gallery photo 17",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "We had the privilege of attending Sonam and Colt's beautiful wedding. We found the colours, energy, and playful romance truly inspiring. We'd be delighted if we could bring some of that energy to our wedding!",
+    "captionYue": "好榮幸出席 Sonam 同 Colt 嘅婚禮。現場嘅繽紛色彩、熱鬧氣氛同俏皮浪漫真係令我哋深受啟發，如果我哋嘅婚禮都可以帶嚟幾分呢種活力就好喇！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-24.webp",
@@ -59,8 +77,11 @@
     "date": "2024:08:02 21:13:17",
     "alt": "Gallery photo 24",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "This is Sally's — Thomas' sister's — wedding. We found the wholesome energy overwhelming and are shamelessly using it as a template for our own wedding!",
+    "captionYue": "呢場係 Thomas 家姐 Sally 嘅婚禮。嗰份溫馨又窩心嘅氣氛真係令我哋深受感動，我哋仲毫不客氣咁拎嚟做自己婚禮嘅參考範本！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-28.webp",
@@ -68,8 +89,11 @@
     "date": "2025:06:30 00:00:00",
     "alt": "Gallery photo 28",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Nat and Olie had one of the most beautiful settings for a wedding we've ever seen, set against the sea on a beautiful Finnish island. The sun shone beautifully for the happy couple that day.",
+    "captionYue": "Nat 同 Olie 嘅婚禮場地係我哋見過最靚嘅之一，坐落喺芬蘭一個靚到好似畫咁嘅海島旁邊。嗰日陽光普照，好似專登為一對新人送上祝福咁。",
+    "priority": "normal",
+    "width": 1512,
+    "height": 2016
   },
   {
     "src": "/gallery/photo-29.webp",
@@ -77,8 +101,9 @@
     "date": "2025:07:01 00:00:00",
     "alt": "Gallery photo 29",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "high",
+    "width": 1600,
+    "height": 2133
   },
   {
     "src": "/gallery/photo-32.webp",
@@ -86,8 +111,11 @@
     "date": "2025:11:15 20:25:52",
     "alt": "Gallery photo 32",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "We'll count ourselves very lucky if we can generate nearly as much friendly, welcoming energy as Maddy and Elvira's wedding.",
+    "captionYue": "Maddy 同 Elvira 嘅婚禮氣氛親切又窩心，如果我哋嘅婚禮都可以營造到接近嘅溫暖感覺，我哋就已經覺得好幸運喇。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2196
   },
   {
     "src": "/gallery/photo-33.webp",
@@ -95,8 +123,9 @@
     "date": "2026:05:03 00:00:00",
     "alt": "Gallery photo 33",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "normal",
+    "width": 1500,
+    "height": 2000
   },
   {
     "src": "/gallery/photo-34.webp",
@@ -104,8 +133,11 @@
     "date": "2026:05:03 19:11:54",
     "alt": "Gallery photo 34",
     "category": "weddings",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Angel and Gelly's wedding was so full of playful energy.",
+    "captionYue": "Angel 同 Gelly 嘅婚禮充滿住活潑又開心嘅氣氛。",
+    "priority": "normal",
+    "width": 1368,
+    "height": 4080
   },
   {
     "src": "/gallery/photo-01.webp",
@@ -113,8 +145,11 @@
     "date": "2022:07:03 00:00:00",
     "alt": "Gallery photo 1",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "The first photo of us together, from a date at London Pride. The day was overwhelming, though we embraced it together, forming a deep bond.",
+    "captionYue": "我哋嘅第一張合照，影於去倫敦驕傲遊行拍拖嗰日。當日雖然有啲令人招架唔住，但我哋一齊投入其中，亦因此建立起深厚嘅默契。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-18.webp",
@@ -122,8 +157,11 @@
     "date": "2023:12:03 18:12:42",
     "alt": "Gallery photo 18",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Our first Christmas together!",
+    "captionYue": "我哋一齊過嘅第一個聖誕節！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2133
   },
   {
     "src": "/gallery/photo-20.webp",
@@ -131,8 +169,11 @@
     "date": "2024:03:09 15:55:47",
     "alt": "Gallery photo 20",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "This is the day we built our first home together. This home has been a wonderful, cosy haven for us over the last three years and has been a perfect environment for us to learn how to live with each other.",
+    "captionYue": "呢一日係我哋一齊築起第一個安樂窩嘅日子。過去三年，呢個家一直都係我哋最溫馨舒適嘅避風港，亦係我哋學習點樣一齊生活嘅完美起點。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2133
   },
   {
     "src": "/gallery/photo-21.webp",
@@ -140,8 +181,11 @@
     "date": "2024:03:15 00:00:00",
     "alt": "Gallery photo 21",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "It took us a long time to transform this house into our home, though we did it together, hand in hand, to build a place we both love.",
+    "captionYue": "要將呢間屋變成真正屬於我哋嘅家，雖然花咗唔少時間，但我哋手拖手一步步一齊打造成一個兩個人都好鍾意嘅地方。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-39.webp",
@@ -149,8 +193,11 @@
     "date": "2026:09:08 18:47:18",
     "alt": "Gallery photo 39",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "We got engaged in beautiful Antalya, Turkey.",
+    "captionYue": "我哋喺好靚嘅土耳其安塔利亞訂婚喇。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-40.webp",
@@ -158,8 +205,11 @@
     "date": "2026:09:08 19:11:42",
     "alt": "Gallery photo 40",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Our first dinner together as fiancés!",
+    "captionYue": "我哋成為未婚夫妻後嘅第一餐晚飯！",
+    "priority": "high",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-42.webp",
@@ -167,8 +217,11 @@
     "date": "2025:05:31 99:99:99",
     "alt": "Gallery photo 42",
     "category": "milestones",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "We hosted a barbecue for many of the Higson and Lau families to come together. Seeing the children play together as a single family was so magical!",
+    "captionYue": "我哋搞咗場燒烤聚會，邀請 Higson 同劉家嘅親友一齊相聚。見到小朋友打成一片、好似一家人咁玩得咁開心，真係好奇妙又感動！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-04.webp",
@@ -176,8 +229,11 @@
     "date": "2023:01:01 00:00:00",
     "alt": "Gallery photo 4",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Sailing in Hong Kong Bay.",
+    "captionYue": "喺香港海灣出海揚帆。",
+    "priority": "normal",
+    "width": 1536,
+    "height": 2048
   },
   {
     "src": "/gallery/photo-12.webp",
@@ -185,8 +241,11 @@
     "date": "2023:07:18 12:48:23",
     "alt": "Gallery photo 12",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Exploring Chicago.",
+    "captionYue": "探索芝加哥。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-23.webp",
@@ -194,8 +253,11 @@
     "date": "2024:06:18 00:00:00",
     "alt": "Gallery photo 23",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Adventures in Venice.",
+    "captionYue": "威尼斯歷險記。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-25.webp",
@@ -203,8 +265,11 @@
     "date": "2024:12:30 16:15:30",
     "alt": "Gallery photo 25",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Finishing a long hike in Hong Kong and being rewarded by a wonderful view.",
+    "captionYue": "喺香港行完一條長長嘅山路，眼前嘅無敵靚景就係最好嘅獎賞。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-26.webp",
@@ -212,8 +277,11 @@
     "date": "2025:01:06 12:29:14",
     "alt": "Gallery photo 26",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Meeting elephants in a sanctuary in Phuket, Thailand.",
+    "captionYue": "喺泰國布吉嘅大象保護區近距離探訪大象。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-30.webp",
@@ -221,8 +289,11 @@
     "date": "2025:09:11 11:27:41",
     "alt": "Gallery photo 30",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Hiking the King's Path in southern Spain. The track was scary at times, though we got through it together!",
+    "captionYue": "喺西班牙南部行國王小徑。有幾段路真係有啲驚險，但我哋一齊克服晒！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-31.webp",
@@ -230,8 +301,11 @@
     "date": "2025:09:12 13:57:37",
     "alt": "Gallery photo 31",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Málaga, Spain.",
+    "captionYue": "西班牙馬拉加。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-36.webp",
@@ -239,8 +313,11 @@
     "date": "2026:09:07 00:00:00",
     "alt": "Gallery photo 36",
     "category": "adventures",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Waterfall hunting in Antalya, where we got engaged.",
+    "captionYue": "喺我哋訂婚嘅地方——安塔利亞——去搵靚瀑布。",
+    "priority": "normal",
+    "width": 1200,
+    "height": 1600
   },
   {
     "src": "/gallery/photo-02.webp",
@@ -248,8 +325,11 @@
     "date": "2022:12:26 18:39:52",
     "alt": "Gallery photo 2",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Exploring Cheung Chau on a bicycle meant for two.",
+    "captionYue": "踩住雙人單車一齊遊長洲。",
+    "priority": "high",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-07.webp",
@@ -257,8 +337,11 @@
     "date": "2023:03:12 15:24:39",
     "alt": "Gallery photo 7",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Mimicking street art in Bristol.",
+    "captionYue": "喺布里斯托模仿街頭塗鴉擺甫士。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1584
   },
   {
     "src": "/gallery/photo-11.webp",
@@ -266,8 +349,11 @@
     "date": "2023:07:17 00:00:00",
     "alt": "Gallery photo 11",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Indulging Peng, who always helps us express ourselves with romantic photo shoots!",
+    "captionYue": "配合 Peng 嘅指導，佢成日都幫我哋影出最有浪漫氣氛嘅靚相！",
+    "priority": "normal",
+    "width": 768,
+    "height": 1024
   },
   {
     "src": "/gallery/photo-13.webp",
@@ -275,8 +361,11 @@
     "date": "2023:07:19 13:56:17",
     "alt": "Gallery photo 13",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Eating a Chicago-style pizza!",
+    "captionYue": "大啖品嚐芝加哥深盤薄餅！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-14.webp",
@@ -284,8 +373,11 @@
     "date": "2023:07:19 14:39:28",
     "alt": "Gallery photo 14",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Falling from a Chicago skyscraper!",
+    "captionYue": "喺芝加哥摩天大廈「跌落去」嗰一刻！",
+    "priority": "high",
+    "width": 1600,
+    "height": 1204
   },
   {
     "src": "/gallery/photo-16.webp",
@@ -293,8 +385,11 @@
     "date": "2023:09:23 19:18:32",
     "alt": "Gallery photo 16",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Bringing out our inner Hobbits to watch The Lord of the Rings.",
+    "captionYue": "釋放我哋內心嘅哈比人，準備睇《魔戒》！",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-38.webp",
@@ -302,8 +397,9 @@
     "date": "2026:09:08 17:02:57",
     "alt": "Gallery photo 38",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "normal",
+    "width": 1600,
+    "height": 2133
   },
   {
     "src": "/gallery/photo-41.webp",
@@ -311,8 +407,9 @@
     "date": "2026:10:17 00:00:00",
     "alt": "Gallery photo 41",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "normal",
+    "width": 1200,
+    "height": 1600
   },
   {
     "src": "/gallery/photo-43.webp",
@@ -320,8 +417,9 @@
     "date": "2025:12:13 99:99:99",
     "alt": "Gallery photo 43",
     "category": "silliness",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "normal",
+    "width": 453,
+    "height": 653
   },
   {
     "src": "/gallery/photo-03.webp",
@@ -329,8 +427,11 @@
     "date": "2022:12:29 00:00:00",
     "alt": "Gallery photo 3",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Sunset over the beach on our first trip to Hong Kong together.",
+    "captionYue": "我哋第一次一齊返香港嗰陣，喺沙灘睇住日落嘅畫面。",
+    "priority": "high",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-05.webp",
@@ -338,8 +439,11 @@
     "date": "2023:01:04 00:00:00",
     "alt": "Gallery photo 5",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Hong Kong Bay.",
+    "captionYue": "香港海灣。",
+    "priority": "high",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-08.webp",
@@ -347,8 +451,11 @@
     "date": "2023:03:14 12:33:39",
     "alt": "Gallery photo 8",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Our first trip to Bristol to meet Thomas' family.",
+    "captionYue": "我哋第一次去布里斯托探望 Thomas 嘅家人。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-10.webp",
@@ -356,8 +463,11 @@
     "date": "2023:06:25 13:51:33",
     "alt": "Gallery photo 10",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "One of many wonderful dinners we've shared over the years.",
+    "captionYue": "呢幾年我哋一齊享受過無數頓美妙晚餐嘅其中一餐。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-19.webp",
@@ -365,8 +475,9 @@
     "date": "2023:12:16 15:20:31",
     "alt": "Gallery photo 19",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "normal",
+    "width": 1600,
+    "height": 2125
   },
   {
     "src": "/gallery/photo-22.webp",
@@ -374,8 +485,11 @@
     "date": "2024:04:14 00:00:00",
     "alt": "Gallery photo 22",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "Planting an apple tree together, generously provided by Masie, Tiffany's mother. She's brought us many delicious apples over the years.",
+    "captionYue": "一齊種下由 Tiffany 媽媽 Masie 慷慨送贈嘅蘋果樹，呢幾年嚟佢為我哋帶嚟好多又甜又好食嘅蘋果。",
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200
   },
   {
     "src": "/gallery/photo-35.webp",
@@ -383,8 +497,10 @@
     "date": "2026:06:09 00:00:00",
     "alt": "Gallery photo 35",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "priority": "normal",
+    "width": 1600,
+    "height": 1200,
+    "focus": "50% 25%"
   },
   {
     "src": "/gallery/photo-37.webp",
@@ -392,7 +508,10 @@
     "date": "2026:09:08 15:55:20",
     "alt": "Gallery photo 37",
     "category": "special-moments",
-    "caption": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "priority": "normal"
+    "caption": "We got engaged by the beautiful waterfalls of Antalya.",
+    "captionYue": "我哋喺安塔利亞靚到令人屏息嘅瀑布旁邊訂婚喇。",
+    "priority": "high",
+    "width": 1600,
+    "height": 2133
   }
 ]

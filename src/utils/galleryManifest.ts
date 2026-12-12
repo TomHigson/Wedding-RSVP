@@ -15,8 +15,12 @@ export interface RawGalleryManifestEntry {
   alt?: unknown;
   category?: unknown;
   caption?: unknown;
+  captionYue?: unknown;
   priority?: unknown;
   featured?: unknown;
+  width?: unknown;
+  height?: unknown;
+  focus?: unknown;
 }
 
 export interface GalleryManifestItem {
@@ -27,7 +31,11 @@ export interface GalleryManifestItem {
   alt: string;
   category: GalleryCategoryId;
   caption: string | null;
+  captionYue: string | null;
   priority: GalleryPhotoPriority;
+  width: number | null;
+  height: number | null;
+  focus: string | null;
 }
 
 export interface GalleryCategoryGroup {
@@ -36,7 +44,7 @@ export interface GalleryCategoryGroup {
 }
 
 export interface BentoTileLayout {
-  desktopVariant: 'hero' | 'wide' | 'standard';
+  desktopVariant: 'hero' | 'wide' | 'tall' | 'standard';
   mobileFullWidth: boolean;
 }
 
@@ -66,6 +74,76 @@ function parseOptionalCaption(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function parseLocalizedCaptions(
+  rawCaption: unknown,
+  rawCaptionYue: unknown
+): { caption: string | null; captionYue: string | null } {
+  if (rawCaption && typeof rawCaption === 'object' && !Array.isArray(rawCaption)) {
+    const record = rawCaption as { en?: unknown; yue?: unknown };
+    return {
+      caption: parseOptionalCaption(record.en),
+      captionYue:
+        parseOptionalCaption(record.yue) ?? parseOptionalCaption(rawCaptionYue),
+    };
+  }
+
+  return {
+    caption: parseOptionalCaption(rawCaption),
+    captionYue: parseOptionalCaption(rawCaptionYue),
+  };
+}
+
+/**
+ * Resolves the display caption for a gallery photo in the active language,
+ * falling back cleanly if only one language is present.
+ */
+export function getGalleryPhotoCaption(
+  photo: Pick<GalleryManifestItem, 'caption' | 'captionYue'>,
+  language: LanguageCode
+): string | null {
+  if (language === 'yue') {
+    return photo.captionYue ?? photo.caption;
+  }
+  return photo.caption ?? photo.captionYue;
+}
+
+function parsePositiveDimension(raw: unknown): number | null {
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+    return null;
+  }
+  return Math.round(raw);
+}
+
+const SAFE_FOCUS_PATTERN =
+  /^(?:left|right|center|top|bottom|\d{1,3}(?:\.\d+)?%)(?:\s+(?:left|right|center|top|bottom|\d{1,3}(?:\.\d+)?%))?$/i;
+
+function parseOptionalFocus(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || !SAFE_FOCUS_PATTERN.test(trimmed)) return null;
+  return trimmed;
+}
+
+/**
+ * Returns true when a photo's known dimensions indicate a vertical/portrait frame.
+ */
+export function isPortraitPhoto(
+  photo: Pick<GalleryManifestItem, 'width' | 'height'>
+): boolean {
+  if (!photo.width || !photo.height) return false;
+  return photo.width / photo.height < 0.92;
+}
+
+/**
+ * Resolves a safe CSS object-position focal point for a gallery photo.
+ */
+export function getGalleryPhotoObjectPosition(
+  photo: Pick<GalleryManifestItem, 'width' | 'height' | 'focus'>
+): string {
+  if (photo.focus) return photo.focus;
+  return isPortraitPhoto(photo) ? '50% 38%' : '50% 48%';
 }
 
 /**
@@ -151,8 +229,14 @@ export function parseGalleryManifest(raw: unknown): GalleryManifestItem[] {
       ? entry.category
       : GALLERY_CATEGORIES[items.length % GALLERY_CATEGORIES.length].id;
 
-    const caption = parseOptionalCaption(entry.caption);
+    const { caption, captionYue } = parseLocalizedCaptions(
+      entry.caption,
+      entry.captionYue
+    );
     const priority = parseGalleryPriority(entry.priority, entry.featured);
+    const width = parsePositiveDimension(entry.width);
+    const height = parsePositiveDimension(entry.height);
+    const focus = parseOptionalFocus(entry.focus);
 
     items.push({
       id: `${trimmedSrc}#${i}`,
@@ -162,7 +246,11 @@ export function parseGalleryManifest(raw: unknown): GalleryManifestItem[] {
       alt,
       category,
       caption,
+      captionYue,
       priority,
+      width,
+      height,
+      focus,
     });
   }
 
@@ -280,7 +368,7 @@ function getDesktopVariantCells(
   variant: BentoTileLayout['desktopVariant']
 ): number {
   if (variant === 'hero') return 4;
-  if (variant === 'wide') return 2;
+  if (variant === 'wide' || variant === 'tall') return 2;
   return 1;
 }
 
@@ -301,8 +389,8 @@ export function hasDesktopGridHoles(
   };
 
   for (const variant of variants) {
-    const w = variant === 'standard' ? 1 : 2;
-    const h = variant === 'hero' ? 2 : 1;
+    const w = variant === 'hero' || variant === 'wide' ? 2 : 1;
+    const h = variant === 'hero' || variant === 'tall' ? 2 : 1;
 
     let placed = false;
     for (let r = 0; !placed; r += 1) {
@@ -332,19 +420,90 @@ export function hasDesktopGridHoles(
 
 const VARIANT_SORT_RANK: Record<BentoTileLayout['desktopVariant'], number> = {
   hero: 0,
-  wide: 1,
-  standard: 2,
+  tall: 1,
+  wide: 2,
+  standard: 3,
 };
+
+interface WorkingBentoEntry {
+  photo: GalleryManifestItem;
+  desktopVariant: BentoTileLayout['desktopVariant'];
+  originalIndex: number;
+}
+
+function resolveHoleFreeDesktopOrder(
+  entries: readonly WorkingBentoEntry[]
+): WorkingBentoEntry[] {
+  let ordered = [...entries];
+
+  if (!hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
+    return ordered;
+  }
+
+  // Minimally shift late 2-row tiles (hero or tall) earlier so rows fill cleanly
+  const twoRowIds = ordered
+    .filter((e) => e.desktopVariant === 'hero' || e.desktopVariant === 'tall')
+    .map((e) => e.originalIndex)
+    .reverse();
+
+  for (const origIdx of twoRowIds) {
+    if (!hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) break;
+
+    const currentIdx = ordered.findIndex((e) => e.originalIndex === origIdx);
+    if (currentIdx <= 0) continue;
+
+    const item = ordered[currentIdx];
+    const withoutItem = [
+      ...ordered.slice(0, currentIdx),
+      ...ordered.slice(currentIdx + 1),
+    ];
+
+    let resolved = false;
+    for (let insertPos = currentIdx - 1; insertPos >= 0; insertPos -= 1) {
+      const candidate = [
+        ...withoutItem.slice(0, insertPos),
+        item,
+        ...withoutItem.slice(insertPos),
+      ];
+      if (!hasDesktopGridHoles(candidate.map((e) => e.desktopVariant))) {
+        ordered = candidate;
+        resolved = true;
+        break;
+      }
+    }
+
+    if (!resolved) {
+      const earlierIdx = Math.max(0, currentIdx - 2);
+      ordered = [
+        ...withoutItem.slice(0, earlierIdx),
+        item,
+        ...withoutItem.slice(earlierIdx),
+      ];
+    }
+  }
+
+  if (hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
+    ordered = [...entries].sort(
+      (a, b) =>
+        VARIANT_SORT_RANK[a.desktopVariant] -
+          VARIANT_SORT_RANK[b.desktopVariant] ||
+        a.originalIndex - b.originalIndex
+    );
+  }
+
+  return ordered;
+}
 
 /**
  * Plans the ordered tiles and responsive spans for a single gallery chapter.
- * - If no photo in the chapter sets an explicit `priority`, falls back to the
- *   default alternating editorial bento pattern (`getBentoTileLayout`).
+ * - Matches vertical/portrait photos to `tall` (1x2) slots instead of ultra-wide
+ *   `wide` (2x1) strips so faces and vertical subjects are never badly cropped.
+ * - If no photo in the chapter sets an explicit `priority`, starts from the
+ *   default editorial bento pattern (`getBentoTileLayout`) and adapts any wide
+ *   slot holding a portrait photo into a tall slot cleanly.
  * - If any photo sets `priority: "high"` or `"medium"`, prioritises those exact
- *   photos for the larger tiles (2x2 hero / 2x1 wide on desktop and full-width
- *   16:10 on mobile), balances the grid to avoid trailing holes on both desktop
- *   and mobile, and preserves manifest order except for minimal shifts needed
- *   when a late 2x2 hero tile would otherwise leave an empty half-row beside it.
+ *   photos for the larger tiles, balances the grid to avoid trailing holes on
+ *   both desktop and mobile, and preserves manifest order with minimal shifts.
  */
 export function planGalleryBentoGrid(
   photos: readonly GalleryManifestItem[],
@@ -355,9 +514,40 @@ export function planGalleryBentoGrid(
 
   const hasExplicitPriority = photos.some((p) => p.priority !== 'normal');
   if (!hasExplicitPriority) {
-    return photos.map((photo, index) => ({
-      photo,
-      layout: getBentoTileLayout(index, count, groupIndex),
+    const defaultEntries: WorkingBentoEntry[] = photos.map((photo, index) => {
+      const base = getBentoTileLayout(index, count, groupIndex);
+      const desktopVariant =
+        base.desktopVariant === 'wide' && isPortraitPhoto(photo)
+          ? 'tall'
+          : base.desktopVariant;
+      return {
+        photo,
+        desktopVariant,
+        originalIndex: index,
+      };
+    });
+
+    const orderedDefault = resolveHoleFreeDesktopOrder(defaultEntries);
+
+    // If adapting wide -> tall created an unavoidable parity hole, revert only those
+    const finalDefault = hasDesktopGridHoles(
+      orderedDefault.map((e) => e.desktopVariant)
+    )
+      ? photos.map((photo, index) => ({
+          photo,
+          desktopVariant: getBentoTileLayout(index, count, groupIndex)
+            .desktopVariant,
+          originalIndex: index,
+        }))
+      : orderedDefault;
+
+    return finalDefault.map((entry, idx) => ({
+      photo: entry.photo,
+      layout: {
+        desktopVariant: entry.desktopVariant,
+        mobileFullWidth: getBentoTileLayout(idx, count, groupIndex)
+          .mobileFullWidth,
+      },
     }));
   }
 
@@ -366,7 +556,12 @@ export function planGalleryBentoGrid(
       {
         photo: photos[0],
         layout: {
-          desktopVariant: photos[0].priority === 'high' ? 'hero' : 'wide',
+          desktopVariant:
+            photos[0].priority === 'high'
+              ? 'hero'
+              : isPortraitPhoto(photos[0])
+              ? 'tall'
+              : 'wide',
           mobileFullWidth: true,
         },
       },
@@ -383,24 +578,22 @@ export function planGalleryBentoGrid(
     }));
   }
 
-  // Initial desktop variant assignment directly from manifest priority
-  const entries: Array<{
-    photo: GalleryManifestItem;
-    desktopVariant: BentoTileLayout['desktopVariant'];
-    originalIndex: number;
-  }> = photos.map((photo, originalIndex) => ({
+  // Initial desktop variant assignment directly from manifest priority & orientation
+  const entries: WorkingBentoEntry[] = photos.map((photo, originalIndex) => ({
     photo,
     desktopVariant:
       photo.priority === 'high'
         ? 'hero'
         : photo.priority === 'medium'
-        ? 'wide'
+        ? isPortraitPhoto(photo)
+          ? 'tall'
+          : 'wide'
         : 'standard',
     originalIndex,
   }));
 
   // Balance total desktop cells to an exact multiple of 4 while keeping
-  // prioritised photos strictly largest (never promoting a normal photo to hero).
+  // prioritised photos strictly largest and avoiding portrait-in-wide crops.
   const currentCells = () =>
     entries.reduce(
       (sum, entry) => sum + getDesktopVariantCells(entry.desktopVariant),
@@ -413,21 +606,41 @@ export function planGalleryBentoGrid(
   while (remainder > 0 && guard < 16) {
     guard += 1;
 
-    // 1. If we need >= 2 cells and have a medium-priority wide tile, upgrade it to hero
+    // 1. If we need >= 2 cells and have a medium-priority 2-cell tile, upgrade it to hero
     if (remainder >= 2) {
-      const mediumWide = entries.find(
+      const mediumTwoCell = entries.find(
         (entry) =>
-          entry.photo.priority === 'medium' && entry.desktopVariant === 'wide'
+          entry.photo.priority === 'medium' &&
+          (entry.desktopVariant === 'wide' || entry.desktopVariant === 'tall')
       );
-      if (mediumWide) {
-        mediumWide.desktopVariant = 'hero';
+      if (mediumTwoCell) {
+        mediumTwoCell.desktopVariant = 'hero';
         remainder = (4 - (currentCells() % 4)) % 4;
         continue;
       }
     }
 
-    // 2. Otherwise promote a normal standard tile (preferring later tiles for visual balance) to wide (+1)
-    let normalStandard: (typeof entries)[number] | undefined;
+    // 2. Promote a normal portrait standard tile to `tall` (1x2, +1 cell) first
+    //    so vertical photos showcase naturally without letterbox cropping.
+    let portraitStandard: WorkingBentoEntry | undefined;
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      if (
+        entries[i].photo.priority === 'normal' &&
+        entries[i].desktopVariant === 'standard' &&
+        isPortraitPhoto(entries[i].photo)
+      ) {
+        portraitStandard = entries[i];
+        break;
+      }
+    }
+    if (portraitStandard) {
+      portraitStandard.desktopVariant = 'tall';
+      remainder = (4 - (currentCells() % 4)) % 4;
+      continue;
+    }
+
+    // 3. Otherwise promote a normal landscape/unknown standard tile to `wide` (2x1, +1 cell)
+    let normalStandard: WorkingBentoEntry | undefined;
     for (let i = entries.length - 1; i >= 0; i -= 1) {
       if (
         entries[i].photo.priority === 'normal' &&
@@ -443,11 +656,14 @@ export function planGalleryBentoGrid(
       continue;
     }
 
-    // 3. Fallback when no standard tiles remain (all tiles are wide/hero so remainder is 2)
+    // 4. Fallback when no standard tiles remain (all tiles are 2-cell/hero so remainder is 2)
     if (remainder >= 2) {
-      const anyWide = entries.find((entry) => entry.desktopVariant === 'wide');
-      if (anyWide) {
-        anyWide.desktopVariant = 'hero';
+      const anyTwoCell = entries.find(
+        (entry) =>
+          entry.desktopVariant === 'wide' || entry.desktopVariant === 'tall'
+      );
+      if (anyTwoCell) {
+        anyTwoCell.desktopVariant = 'hero';
         remainder = (4 - (currentCells() % 4)) % 4;
         continue;
       }
@@ -456,62 +672,58 @@ export function planGalleryBentoGrid(
     break;
   }
 
-  // Ensure the 4-col dense grid packs with zero holes. If a 2x2 hero sits too
-  // close to the end of the chapter, minimally shift late heroes earlier until
-  // the simulated dense layout is completely hole-free.
-  let ordered = [...entries];
+  let ordered = resolveHoleFreeDesktopOrder(entries);
 
+  // If an odd number of 1x2 tall tiles causes a 1-row parity hole (e.g. 5-row grid),
+  // swap one auto-promoted portrait tall tile with a normal landscape wide tile so
+  // the grid packs 100% hole-free while still avoiding portrait-in-wide crops.
   if (hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
-    const heroIds = ordered
-      .filter((e) => e.desktopVariant === 'hero')
-      .map((e) => e.originalIndex)
-      .reverse();
+    const adjusted = entries.map((e) => ({ ...e }));
+    let swapped = false;
 
-    for (const heroOrigIdx of heroIds) {
-      if (!hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) break;
+    for (let i = adjusted.length - 1; i >= 0; i -= 1) {
+      const candidateTall = adjusted[i];
+      if (
+        candidateTall.photo.priority === 'normal' &&
+        candidateTall.desktopVariant === 'tall'
+      ) {
+        // Prefer transferring the 2-cell promotion to a normal landscape standard tile
+        let landscapeTarget: WorkingBentoEntry | undefined;
+        for (let j = adjusted.length - 1; j >= 0; j -= 1) {
+          if (
+            adjusted[j].photo.priority === 'normal' &&
+            adjusted[j].desktopVariant === 'standard' &&
+            !isPortraitPhoto(adjusted[j].photo)
+          ) {
+            landscapeTarget = adjusted[j];
+            break;
+          }
+        }
 
-      const currentIdx = ordered.findIndex((e) => e.originalIndex === heroOrigIdx);
-      if (currentIdx <= 0) continue;
+        if (landscapeTarget) {
+          candidateTall.desktopVariant = 'standard';
+          landscapeTarget.desktopVariant = 'wide';
+        } else {
+          candidateTall.desktopVariant = 'wide';
+        }
 
-      const heroItem = ordered[currentIdx];
-      const withoutHero = [
-        ...ordered.slice(0, currentIdx),
-        ...ordered.slice(currentIdx + 1),
-      ];
-
-      let resolved = false;
-      for (let insertPos = currentIdx - 1; insertPos >= 0; insertPos -= 1) {
-        const candidate = [
-          ...withoutHero.slice(0, insertPos),
-          heroItem,
-          ...withoutHero.slice(insertPos),
-        ];
-        if (!hasDesktopGridHoles(candidate.map((e) => e.desktopVariant))) {
-          ordered = candidate;
-          resolved = true;
+        const candidateOrdered = resolveHoleFreeDesktopOrder(adjusted);
+        if (!hasDesktopGridHoles(candidateOrdered.map((e) => e.desktopVariant))) {
+          ordered = candidateOrdered;
+          swapped = true;
           break;
         }
       }
-
-      if (!resolved) {
-        // Move this hero just ahead of the remaining trailing non-hero tiles to help multi-hero packing
-        const earlierNonHeroIdx = Math.max(0, currentIdx - 2);
-        ordered = [
-          ...withoutHero.slice(0, earlierNonHeroIdx),
-          heroItem,
-          ...withoutHero.slice(earlierNonHeroIdx),
-        ];
-      }
     }
 
-    // Guaranteed hole-free fallback: stable size-descending order (hero -> wide -> standard)
-    if (hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
-      ordered = [...entries].sort(
-        (a, b) =>
-          VARIANT_SORT_RANK[a.desktopVariant] -
-            VARIANT_SORT_RANK[b.desktopVariant] ||
-          a.originalIndex - b.originalIndex
-      );
+    if (!swapped && hasDesktopGridHoles(ordered.map((e) => e.desktopVariant))) {
+      // Last-resort fallback: convert remaining tall tiles to wide so dense 4-col packs hole-free
+      const flat = entries.map((e) => ({
+        ...e,
+        desktopVariant:
+          e.desktopVariant === 'tall' ? ('wide' as const) : e.desktopVariant,
+      }));
+      ordered = resolveHoleFreeDesktopOrder(flat);
     }
   }
 
@@ -526,7 +738,6 @@ export function planGalleryBentoGrid(
     .filter((idx) => idx >= 0);
 
   if (singleColIndices.length % 2 === 1) {
-    // Prefer making the first photo full-width if it isn't already; otherwise anchor the last single-col photo
     const pickIdx =
       singleColIndices[0] === 0
         ? 0

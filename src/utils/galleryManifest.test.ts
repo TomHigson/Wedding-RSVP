@@ -10,8 +10,11 @@ import {
   formatGalleryDate,
   formatGalleryTimelineDate,
   getBentoTileLayout,
+  getGalleryPhotoCaption,
+  getGalleryPhotoObjectPosition,
   groupPhotosByCategory,
   hasDesktopGridHoles,
+  isPortraitPhoto,
   parseGalleryManifest,
   parseGalleryPriority,
   pickMarqueePreviewPhotos,
@@ -28,6 +31,7 @@ test('parseGalleryManifest preserves exact array order, categories, optional cap
       alt: 'Third',
       category: 'adventures',
       caption: '  Lorem ipsum dolor sit amet.  ',
+      captionYue: '  香港測試標題。  ',
     },
     {
       src: '/gallery/photo-01.webp',
@@ -59,7 +63,11 @@ test('parseGalleryManifest preserves exact array order, categories, optional cap
   // Unknown category falls back deterministically by index (index 2 -> weddings)
   assert.equal(parsed[2].category, GALLERY_CATEGORIES[2].id);
   assert.equal(parsed[0].caption, 'Lorem ipsum dolor sit amet.');
+  assert.equal(parsed[0].captionYue, '香港測試標題。');
+  assert.equal(getGalleryPhotoCaption(parsed[0], 'en'), 'Lorem ipsum dolor sit amet.');
+  assert.equal(getGalleryPhotoCaption(parsed[0], 'yue'), '香港測試標題。');
   assert.equal(parsed[1].caption, null);
+  assert.equal(parsed[1].captionYue, null);
   assert.equal(parsed[2].caption, null);
   assert.equal(parsed[0].alt, 'Third');
   assert.equal(parsed[2].alt, 'Gallery photo 3');
@@ -164,11 +172,12 @@ test('parseGalleryPriority normalizes string, boolean, numeric, and featured ali
 });
 
 test('buildGoldFramePaths produces valid concave-notched double gold frame paths across tile sizes', () => {
-  const sizes: Array<[number, number, 'hero' | 'wide' | 'standard']> = [
-    [536, 426, 'hero'],
-    [536, 208, 'wide'],
-    [260, 208, 'standard'],
-    [168, 126, 'standard'],
+  const sizes: Array<[number, number, 'hero' | 'wide' | 'tall' | 'standard']> = [
+    [536, 490, 'hero'],
+    [536, 236, 'wide'],
+    [260, 490, 'tall'],
+    [260, 236, 'standard'],
+    [168, 168, 'standard'],
   ];
 
   for (const [w, h, variant] of sizes) {
@@ -179,6 +188,36 @@ test('buildGoldFramePaths produces valid concave-notched double gold frame paths
     assert.equal(geo.innerPath.includes('NaN'), false);
     assert.ok(geo.innerClipPath.startsWith("path('M "));
   }
+});
+
+test('planGalleryBentoGrid assigns portrait photos to tall 1x2 tiles instead of wide strips and resolves safe focus', () => {
+  const portraitChapter = parseGalleryManifest([
+    { src: '/gallery/a.webp', category: 'weddings', priority: 'high', width: 1500, height: 2000 },
+    { src: '/gallery/b.webp', category: 'weddings', priority: 'normal', width: 1500, height: 2000 },
+    { src: '/gallery/c.webp', category: 'weddings', priority: 'normal', width: 1500, height: 2000 },
+    { src: '/gallery/d.webp', category: 'weddings', priority: 'normal', width: 1600, height: 1200, focus: '50% 65%' },
+    { src: '/gallery/e.webp', category: 'weddings', priority: 'normal', width: 1600, height: 1200, focus: 'javascript:alert(1)' },
+    { src: '/gallery/f.webp', category: 'weddings', priority: 'normal', width: 1500, height: 2000 },
+    { src: '/gallery/g.webp', category: 'weddings', priority: 'normal', width: 1368, height: 4080 },
+  ]);
+
+  assert.equal(isPortraitPhoto(portraitChapter[0]), true);
+  assert.equal(isPortraitPhoto(portraitChapter[3]), false);
+  assert.equal(getGalleryPhotoObjectPosition(portraitChapter[3]), '50% 65%');
+  assert.equal(getGalleryPhotoObjectPosition(portraitChapter[4]), '50% 48%');
+
+  const planned = planGalleryBentoGrid(portraitChapter, 1);
+  assert.equal(
+    hasDesktopGridHoles(planned.map((t) => t.layout.desktopVariant)),
+    false
+  );
+  assert.equal(
+    planned.some((t) => isPortraitPhoto(t.photo) && t.layout.desktopVariant === 'wide'),
+    false
+  );
+  assert.ok(
+    planned.some((t) => isPortraitPhoto(t.photo) && t.layout.desktopVariant === 'tall')
+  );
 });
 
 test('planGalleryBentoGrid honours manifest priorities without desktop or mobile grid holes', () => {
@@ -341,6 +380,13 @@ test('public/gallery/manifest.json has valid entries, existing WebP assets, and 
       0,
       `Expected zero mobile orphan half-rows in ${group.category.id}`
     );
+    assert.equal(
+      planned.some(
+        (t) => isPortraitPhoto(t.photo) && t.layout.desktopVariant === 'wide'
+      ),
+      false,
+      `Expected zero portrait photos forced into wide slots in ${group.category.id}`
+    );
   }
 
   const seenSrcs = new Set<string>();
@@ -350,6 +396,12 @@ test('public/gallery/manifest.json has valid entries, existing WebP assets, and 
     seenSrcs.add(items[i].src);
     assert.equal(seenThumbs.has(items[i].thumb), false, `Duplicate thumb ${items[i].thumb}`);
     seenThumbs.add(items[i].thumb);
+    if (items[i].caption !== null) {
+      assert.ok(
+        items[i].captionYue !== null,
+        `Expected Cantonese captionYue for captioned photo ${items[i].src}`
+      );
+    }
 
     const fullPath = path.resolve(process.cwd(), 'public', items[i].src.slice(1));
     const thumbPath = path.resolve(process.cwd(), 'public', items[i].thumb.slice(1));

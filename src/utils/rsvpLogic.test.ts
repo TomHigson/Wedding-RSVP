@@ -14,6 +14,9 @@ import {
   parseEmailList,
   mergeUpdateEmails,
   computePostRsvpScrollTarget,
+  isDevPreviewAllowed,
+  parseSavedDietaryString,
+  hydrateRsvpFormFromResponses,
 } from './rsvpLogic';
 
 test('extractGuestIdFromSearch supports ?guest_id= and ?g=', () => {
@@ -410,4 +413,170 @@ test('computePostRsvpScrollTarget keeps the reaction visible and maximizes confi
     }),
     950
   );
+});
+
+test('isDevPreviewAllowed disables preview/admin bypasses in production and shared hosts', () => {
+  assert.equal(
+    isDevPreviewAllowed({ isDev: false, hostname: 'localhost' }),
+    false
+  );
+  assert.equal(
+    isDevPreviewAllowed({ isDev: false, hostname: 'wedding.example.com' }),
+    false
+  );
+  assert.equal(
+    isDevPreviewAllowed({
+      isDev: true,
+      hostname: 'ais-pre-abc123.europe-west2.run.app',
+    }),
+    false
+  );
+  assert.equal(
+    isDevPreviewAllowed({ isDev: true, hostname: 'localhost' }),
+    true
+  );
+  assert.equal(
+    isDevPreviewAllowed({ isDev: true, hostname: 'ais-dev-abc123.run.app' }),
+    true
+  );
+});
+
+test('parseSavedDietaryString separates known tags from custom dietary notes', () => {
+  const known = ['Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'Nut Allergy'];
+  assert.deepEqual(parseSavedDietaryString('None', known), {
+    dietaryTags: [],
+    dietaryCustom: '',
+  });
+  assert.deepEqual(parseSavedDietaryString('N/A', known), {
+    dietaryTags: [],
+    dietaryCustom: '',
+  });
+  assert.deepEqual(
+    parseSavedDietaryString('Vegetarian, nut allergy, No shellfish', known),
+    {
+      dietaryTags: ['Vegetarian', 'Nut Allergy'],
+      dietaryCustom: 'No shellfish',
+    }
+  );
+});
+
+test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra emails, and notes', () => {
+  const known = ['Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'Nut Allergy'];
+  const hydrated = hydrateRsvpFormFromResponses({
+    membersList: ['Eleanor Hargreaves', 'Oliver Hargreaves'],
+    knownEmails: ['eleanor@example.com'],
+    knownDietaryTags: known,
+    previousResponses: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietary_requirements: 'Vegetarian, No mushrooms',
+        staying_overnight: 'Yes',
+        rooms_needed: '2',
+        room_requests: 'Ground floor if possible',
+        update_emails: 'eleanor@example.com, oliver@example.com',
+        notes: 'Cannot wait to celebrate!',
+      },
+      {
+        guest_name: 'Oliver Hargreaves',
+        attending: 'No',
+        dietary_requirements: 'N/A',
+        staying_overnight: 'N/A',
+        rooms_needed: '',
+        room_requests: '',
+        update_emails: 'eleanor@example.com, oliver@example.com',
+        notes: 'Cannot wait to celebrate!',
+      },
+    ],
+  });
+
+  assert.equal(hydrated.hasSavedResponse, true);
+  assert.equal(hydrated.members[0].attending, 'Yes');
+  assert.deepEqual(hydrated.members[0].dietaryTags, ['Vegetarian']);
+  assert.equal(hydrated.members[0].dietaryCustom, 'No mushrooms');
+  assert.equal(hydrated.members[1].attending, 'No');
+  assert.equal(hydrated.stayingOvernight, 'Yes');
+  assert.equal(hydrated.roomsNeeded, 2);
+  assert.equal(hydrated.roomRequests, 'Ground floor if possible');
+  assert.deepEqual(hydrated.additionalEmails, ['oliver@example.com']);
+  assert.equal(hydrated.sharedNotes, 'Cannot wait to celebrate!');
+});
+
+test('fetchGuestById parses previous_responses and localizes errors in Cantonese', async () => {
+  const mockWithSaved = (async () =>
+    new Response(
+      JSON.stringify({
+        found: true,
+        guest: {
+          guest_id: 'FAM-01',
+          household_name: 'The Hargreaves',
+          members: 'Eleanor Hargreaves',
+          invite_type: 'all_day',
+          language: 'en',
+        },
+        previous_responses: [
+          {
+            guest_name: 'Eleanor Hargreaves',
+            attending: 'Yes',
+            dietary_requirements: 'Vegan',
+            staying_overnight: 'No',
+            rooms_needed: '',
+            room_requests: '',
+            update_emails: '',
+            notes: 'See you there!',
+          },
+        ],
+      }),
+      { status: 200 }
+    )) as typeof fetch;
+
+  const res = await fetchGuestById(
+    'https://example.test/exec',
+    'FAM-01',
+    mockWithSaved
+  );
+  assert.equal(res.status, 'found');
+  assert.equal(res.previousResponses?.length, 1);
+  assert.equal(res.previousResponses?.[0].dietary_requirements, 'Vegan');
+
+  const mockFail = (async () => new Response('fail', { status: 503 })) as typeof fetch;
+  const errYue = await fetchGuestById(
+    'https://example.test/exec',
+    'FAM-01',
+    mockFail,
+    'yue'
+  );
+  assert.equal(errYue.status, 'error');
+  assert.match(errYue.errorMessage ?? '', /暫時未能讀取邀請函/);
+});
+
+test('submitRsvpResponses and generateWeddingIcs localize properly in Cantonese', async () => {
+  const payload = buildRsvpPayload({
+    guestId: 'HK-01',
+    sharedNotes: '',
+    accommodation: { staying_overnight: 'No', rooms_needed: 1, room_requests: '' },
+    members: [
+      { guest_name: 'May', attending: 'Yes', dietaryTags: [], dietaryCustom: '' },
+    ],
+  });
+
+  const mockErrorFetch = (async () =>
+    new Response(JSON.stringify({ ok: false, error: 'Sheet error' }), {
+      status: 200,
+    })) as typeof fetch;
+  const res = await submitRsvpResponses('https://example.test/exec', payload, {
+    fetchImpl: mockErrorFetch,
+    language: 'yue',
+  });
+  assert.equal(res.ok, false);
+  assert.match(res.errorMessage ?? '', /暫時未能儲存你嘅回覆/);
+
+  const icsYue = generateWeddingIcs({
+    inviteType: 'all_day',
+    householdName: '陳氏一家',
+    language: 'yue',
+  });
+  assert.match(icsYue, /SUMMARY:Thomas & Tiffany — 婚禮慶典/);
+  assert.match(icsYue, /12:00 開始入場，13:00 證婚儀式/);
+  assert.match(icsYue, /受邀賓客：陳氏一家/);
 });

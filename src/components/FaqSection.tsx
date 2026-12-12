@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { BedDouble, ChevronDown, ExternalLink, MapPin } from 'lucide-react';
 import { getCopy } from '../data/translations';
-import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
+import {
+  WEDDING_CONFIG,
+  type InviteType,
+  type LanguageCode,
+} from '../data/weddingData';
 import type { ViewId } from '../utils/navigation';
 import { BotanicalDivider } from './BotanicalParallax';
 import { CharacterScene } from './CharacterScene';
@@ -9,6 +13,7 @@ import { DressCodeSection } from './DressCodeSection';
 import { GiftsSection } from './GiftsSection';
 
 interface FaqSectionProps {
+  inviteType: InviteType;
   language: LanguageCode;
   onNavigateView: (view: ViewId) => void;
 }
@@ -17,8 +22,13 @@ interface FaqSectionProps {
  * Dedicated FAQ view uniting Dress Code, Wedding Gifts, Staying at Cantley House,
  * Other Nearby Hotel Options, and an extensible More Questions section.
  */
-export function FaqSection({ language, onNavigateView }: FaqSectionProps) {
+export function FaqSection({
+  inviteType,
+  language,
+  onNavigateView,
+}: FaqSectionProps) {
   const copy = getCopy(language);
+  const isEvening = inviteType === 'evening';
   const [openFaqIds, setOpenFaqIds] = useState<Record<string, boolean>>(() => {
     const firstId = WEDDING_CONFIG.faq.items[0]?.id;
     return firstId ? { [firstId]: true } : {};
@@ -49,7 +59,7 @@ export function FaqSection({ language, onNavigateView }: FaqSectionProps) {
   return (
     <div data-testid="faq-view" className="relative">
       {/* FAQ View Header & Quiet Typographic Quick-Jump Index */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-4">
+      <section className="scroll-mt-20 max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-4">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
             {copy.faq.divider}
@@ -160,10 +170,14 @@ export function FaqSection({ language, onNavigateView }: FaqSectionProps) {
 
               <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4">
                 <dt className="sm:col-span-4 text-[13.5px] uppercase tracking-[0.14em] font-medium text-[#7A571A] pt-0.5">
-                  {copy.faq.stayCheckInLabel}
+                  {isEvening
+                    ? copy.faq.stayCheckInLabelEvening
+                    : copy.faq.stayCheckInLabel}
                 </dt>
                 <dd className="sm:col-span-8 text-[15px] leading-relaxed text-[#3E3128]">
-                  {copy.faq.stayCheckInDetail}
+                  {isEvening
+                    ? copy.faq.stayCheckInDetailEvening
+                    : copy.faq.stayCheckInDetail}
                 </dd>
               </div>
             </dl>
@@ -257,7 +271,11 @@ export function FaqSection({ language, onNavigateView }: FaqSectionProps) {
           ))}
         </div>
 
-        <p className="mt-6 text-[14.5px] font-serif italic text-[#7A571A]">
+        <p
+          className={`mt-6 text-[14.5px] font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[#7A571A]`}
+        >
           {copy.faq.otherHotelsDirectNote}
         </p>
       </section>
@@ -306,7 +324,9 @@ export function FaqSection({ language, onNavigateView }: FaqSectionProps) {
                     id={`faq-answer-${item.id}`}
                     className="pb-5 pr-6 text-[15.5px] leading-[1.72] text-[#3E3128]"
                   >
-                    {item.answer[language]}
+                    {isEvening && item.eveningAnswer
+                      ? item.eveningAnswer[language]
+                      : item.answer[language]}
                   </div>
                 )}
               </div>

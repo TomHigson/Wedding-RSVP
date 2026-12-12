@@ -37,7 +37,8 @@ test('all 38 character webp files referenced by CHARACTER_SCENES and RSVP_REACTI
         rel.startsWith('/characters/'),
         `Expected /characters/ path, got ${rel}`
       );
-      const diskPath = path.join(publicDir, rel.replace(/^\//, ''));
+      const cleanRel = rel.split('?')[0];
+      const diskPath = path.join(publicDir, cleanRel.replace(/^\//, ''));
       assert.ok(
         fs.existsSync(diskPath),
         `Missing character image on disk: ${diskPath}`
@@ -52,7 +53,8 @@ test('all 38 character webp files referenced by CHARACTER_SCENES and RSVP_REACTI
         rel.startsWith('/characters/'),
         `Expected /characters/ path, got ${rel}`
       );
-      const diskPath = path.join(publicDir, rel.replace(/^\//, ''));
+      const cleanRel = rel.split('?')[0];
+      const diskPath = path.join(publicDir, cleanRel.replace(/^\//, ''));
       assert.ok(
         fs.existsSync(diskPath),
         `Missing RSVP reaction image on disk: ${diskPath}`

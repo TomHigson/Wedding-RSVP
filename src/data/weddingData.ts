@@ -29,7 +29,6 @@ export type ItineraryIllustrationId =
   | 'canapes'
   | 'rooms'
   | 'breakfast'
-  | 'twilight'
   | 'cake_dance'
   | 'music'
   | 'grazing'
@@ -70,6 +69,7 @@ export interface FaqItem {
   id: string;
   question: LocalizedText;
   answer: LocalizedText;
+  eveningAnswer?: LocalizedText;
 }
 
 export const APPS_SCRIPT_URL =
@@ -179,8 +179,8 @@ export const WEDDING_CONFIG = {
         yue: '由火車站步行前往約需 20 分鐘（全程行人路）。Google 地圖會指示穿過一片草地，但你亦可以沿 Milton Road 前往 Cantley House。',
       },
       taxiTip: {
-        en: 'We recommend pre-booking your return carriage or taxi for midnight, as local cabs get busy on summer Saturdays. Local placeholder firms: Wokingham Cars (0118 978 0000) & Loddon Cars (0118 932 1000).',
-        yue: '夏日星期六午夜時分的士比較繁忙，建議提早預訂回程的士。當地示範車行：Wokingham Cars (0118 978 0000) 及 Loddon Cars (0118 932 1000)。',
+        en: 'We recommend pre-booking your return carriage or taxi for midnight, as local cabs get busy on summer Saturdays. Local 24/7 firms include Loddon Cars (0118 932 1321) and Wellington Cars (0118 977 1771).',
+        yue: '夏日星期六午夜時分的士比較繁忙，建議提早預訂回程的士。當地 24 小時車行包括 Loddon Cars (0118 932 1321) 及 Wellington Cars (0118 977 1771)。',
       },
     },
   },
@@ -274,8 +274,8 @@ export const WEDDING_CONFIG = {
           yue: '音樂及舞會',
         },
         location: {
-          en: 'The Oak Barn',
-          yue: '橡木禮堂（The Oak Barn）',
+          en: 'The Briar Barn',
+          yue: 'The Briar Barn 穀倉宴會廳',
         },
       },
       {
@@ -319,7 +319,7 @@ export const WEDDING_CONFIG = {
         },
         note: {
           en: 'For guests staying overnight at Cantley House, breakfast is included with your room.',
-          yue: '僅供留宿 Cantley House 嘅賓客享用——房價已包括翌日早餐。',
+          yue: '留宿 Cantley House 嘅賓客，房價已包括翌日早餐。',
         },
       },
     ] as TimetableEvent[],
@@ -334,10 +334,6 @@ export const WEDDING_CONFIG = {
         location: {
           en: 'Main Reception',
           yue: '酒店主前台',
-        },
-        note: {
-          en: 'Guests are encouraged to leave any baggage at reception upon arrival.',
-          yue: '建議賓客到達時先將行李寄存於酒店前台。',
         },
       },
       {
@@ -360,8 +356,8 @@ export const WEDDING_CONFIG = {
           yue: '音樂及舞會',
         },
         location: {
-          en: 'The Oak Barn',
-          yue: '橡木禮堂（The Oak Barn）',
+          en: 'The Briar Barn',
+          yue: 'The Briar Barn 穀倉宴會廳',
         },
       },
       {
@@ -405,7 +401,7 @@ export const WEDDING_CONFIG = {
         },
         note: {
           en: 'For guests staying overnight at Cantley House, breakfast is included with your room.',
-          yue: '僅供留宿 Cantley House 嘅賓客享用——房價已包括翌日早餐。',
+          yue: '留宿 Cantley House 嘅賓客，房價已包括翌日早餐。',
         },
       },
     ] as TimetableEvent[],
@@ -515,7 +511,11 @@ export const WEDDING_CONFIG = {
         },
         answer: {
           en: 'Guests are welcome to leave baggage at reception upon arrival. Hotel rooms at Cantley House will be ready from 15:00 so you can check in before the wedding breakfast.',
-          yue: '賓客到達時可以先將行李寄存於酒店前台；Cantley House 客房會於下午 15:00 開放入住，方便大家喺婚禮午宴前安頓行李。',
+          yue: '賓客到達時可以先將行李寄存於酒店前台；Cantley House 客房會於 15:00 開放入住，方便大家喺婚禮午宴前安頓行李。',
+        },
+        eveningAnswer: {
+          en: 'Hotel rooms at Cantley House are ready from 15:00, so if you are staying overnight you can check straight into your room upon arrival.',
+          yue: 'Cantley House 客房由 15:00 起開放入住，留宿賓客到達時可以直接辦理入住手續。',
         },
       },
       {

@@ -24,7 +24,7 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-9 sm:pt-12 pb-8 sm:pb-10"
+      className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-9 sm:pt-12 pb-8 sm:pb-10 scroll-mt-20"
     >
       {/* Centred fine-stationery header */}
       <div className="text-center max-w-2xl mx-auto">
@@ -81,7 +81,11 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
             />
           </div>
         )}
-        <figcaption className="mt-1.5 text-[15px] font-serif italic text-[#7A571A] text-center">
+        <figcaption
+          className={`mt-1.5 text-[15px] font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[#7A571A] text-center`}
+        >
           {copy.hero.estateCaption}
         </figcaption>
       </figure>
@@ -97,7 +101,11 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
       </div>
 
       {/* Personal note from the couple */}
-      <p className="mt-4 sm:mt-5 max-w-2xl mx-auto text-center font-serif italic text-[1.18rem] sm:text-[1.32rem] leading-relaxed text-[#3E3128]">
+      <p
+        className={`mt-4 sm:mt-5 max-w-2xl mx-auto text-center font-serif ${
+          language === 'yue' ? 'not-italic' : 'italic'
+        } text-[1.18rem] sm:text-[1.32rem] leading-relaxed text-[#3E3128]`}
+      >
         {copy.hero.personalNote}
       </p>
 

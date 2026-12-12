@@ -29,7 +29,7 @@ test('parseGalleryManifest preserves exact array order, categories, optional cap
       thumb: '/gallery/thumbs/photo-03.webp',
       date: '2023:03:14 12:33:39',
       alt: 'Third',
-      category: 'adventures',
+      category: 'adventures-and-laughter',
       caption: '  Lorem ipsum dolor sit amet.  ',
       captionYue: '  香港測試標題。  ',
     },
@@ -37,7 +37,7 @@ test('parseGalleryManifest preserves exact array order, categories, optional cap
       src: '/gallery/photo-01.webp',
       date: '2022:12:26 18:39:52',
       alt: 'First',
-      category: 'weddings',
+      category: 'celebrating-love',
       caption: '   ',
     },
     {
@@ -58,9 +58,9 @@ test('parseGalleryManifest preserves exact array order, categories, optional cap
   assert.equal(parsed[0].thumb, '/gallery/thumbs/photo-03.webp');
   assert.equal(parsed[1].thumb, '/gallery/photo-01.webp');
   assert.equal(parsed[2].thumb, '/gallery/photo-27.webp');
-  assert.equal(parsed[0].category, 'adventures');
-  assert.equal(parsed[1].category, 'weddings');
-  // Unknown category falls back deterministically by index (index 2 -> weddings)
+  assert.equal(parsed[0].category, 'adventures-and-laughter');
+  assert.equal(parsed[1].category, 'celebrating-love');
+  // Unknown category falls back deterministically by index
   assert.equal(parsed[2].category, GALLERY_CATEGORIES[2].id);
   assert.equal(parsed[0].caption, 'Lorem ipsum dolor sit amet.');
   assert.equal(parsed[0].captionYue, '香港測試標題。');
@@ -79,16 +79,16 @@ test('parseGalleryManifest skips malformed or unsafe external src entries', () =
     { src: 'https://evil.example/a.webp', alt: 'External' },
     { src: '//evil.example/b.webp', alt: 'Protocol-relative' },
     { src: 'javascript:alert(1)', alt: 'Script' },
-    { src: '/gallery/photo-01.webp', alt: 'Safe', category: 'silliness' },
+    { src: '/gallery/photo-01.webp', alt: 'Safe', category: 'our-story' },
   ];
 
   const parsed = parseGalleryManifest(raw);
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].src, '/gallery/photo-01.webp');
-  assert.equal(parsed[0].category, 'silliness');
+  assert.equal(parsed[0].category, 'our-story');
 });
 
-test('groupPhotosByCategory orders all 6 chapters consistently and pickMarqueePreviewPhotos interleaves them', () => {
+test('groupPhotosByCategory orders all 4 chapters consistently and pickMarqueePreviewPhotos interleaves them', () => {
   const items = parseGalleryManifest(
     GALLERY_CATEGORIES.flatMap((cat, cIdx) => [
       { src: `/gallery/c${cIdx}-1.webp`, category: cat.id },
@@ -97,25 +97,23 @@ test('groupPhotosByCategory orders all 6 chapters consistently and pickMarqueePr
   );
 
   const groups = groupPhotosByCategory(items);
-  assert.equal(groups.length, 6);
+  assert.equal(groups.length, 4);
   assert.deepEqual(
     groups.map((g) => g.category.id),
     [
-      'friends-and-family',
-      'weddings',
-      'milestones',
-      'adventures',
-      'silliness',
-      'special-moments',
+      'familiar-faces',
+      'our-story',
+      'adventures-and-laughter',
+      'celebrating-love',
     ]
   );
   groups.forEach((g) => assert.equal(g.photos.length, 2));
 
-  const preview = pickMarqueePreviewPhotos(groups, 12);
-  assert.equal(preview.length, 12);
-  // First 6 entries in the marquee ribbon sample one photo from each of the 6 chapters
+  const preview = pickMarqueePreviewPhotos(groups, 8);
+  assert.equal(preview.length, 8);
+  // First 4 entries in the marquee ribbon sample one photo from each chapter
   assert.deepEqual(
-    preview.slice(0, 6).map((p) => p.category),
+    preview.slice(0, 4).map((p) => p.category),
     GALLERY_CATEGORIES.map((c) => c.id)
   );
 });
@@ -192,13 +190,13 @@ test('buildGoldFramePaths produces valid concave-notched double gold frame paths
 
 test('planGalleryBentoGrid assigns portrait photos to tall 1x2 tiles instead of wide strips and resolves safe focus', () => {
   const portraitChapter = parseGalleryManifest([
-    { src: '/gallery/a.webp', category: 'weddings', priority: 'high', width: 1500, height: 2000 },
-    { src: '/gallery/b.webp', category: 'weddings', priority: 'normal', width: 1500, height: 2000 },
-    { src: '/gallery/c.webp', category: 'weddings', priority: 'normal', width: 1500, height: 2000 },
-    { src: '/gallery/d.webp', category: 'weddings', priority: 'normal', width: 1600, height: 1200, focus: '50% 65%' },
-    { src: '/gallery/e.webp', category: 'weddings', priority: 'normal', width: 1600, height: 1200, focus: 'javascript:alert(1)' },
-    { src: '/gallery/f.webp', category: 'weddings', priority: 'normal', width: 1500, height: 2000 },
-    { src: '/gallery/g.webp', category: 'weddings', priority: 'normal', width: 1368, height: 4080 },
+    { src: '/gallery/a.webp', category: 'celebrating-love', priority: 'high', width: 1500, height: 2000 },
+    { src: '/gallery/b.webp', category: 'celebrating-love', priority: 'normal', width: 1500, height: 2000 },
+    { src: '/gallery/c.webp', category: 'celebrating-love', priority: 'normal', width: 1500, height: 2000 },
+    { src: '/gallery/d.webp', category: 'celebrating-love', priority: 'normal', width: 1600, height: 1200, focus: '50% 65%' },
+    { src: '/gallery/e.webp', category: 'celebrating-love', priority: 'normal', width: 1600, height: 1200, focus: 'javascript:alert(1)' },
+    { src: '/gallery/f.webp', category: 'celebrating-love', priority: 'normal', width: 1500, height: 2000 },
+    { src: '/gallery/g.webp', category: 'celebrating-love', priority: 'normal', width: 1368, height: 4080 },
   ]);
 
   assert.equal(isPortraitPhoto(portraitChapter[0]), true);
@@ -225,7 +223,7 @@ test('planGalleryBentoGrid honours manifest priorities without desktop or mobile
     parseGalleryManifest(
       priorities.map((priority, i) => ({
         src: `/gallery/p-${i + 1}.webp`,
-        category: 'weddings',
+        category: 'celebrating-love',
         priority,
       }))
     );
@@ -360,7 +358,7 @@ test('public/gallery/manifest.json has valid entries, existing WebP assets, and 
   );
 
   const groups = groupPhotosByCategory(items);
-  assert.equal(groups.length, 6);
+  assert.equal(groups.length, GALLERY_CATEGORIES.length);
 
   for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
     const group = groups[groupIndex];

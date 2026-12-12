@@ -41,12 +41,24 @@ export interface RsvpSubmissionPayload {
 export interface GuestLookupApiResponse {
   found: boolean;
   guest?: Partial<GuestRecord> & { lang?: string; email_address?: string };
+  previous_responses?: Array<Partial<RsvpResponseRow> & { timestamp?: string }>;
 }
 
 export interface GuestLookupResult {
   status: 'found' | 'not_found' | 'error';
   guest?: GuestRecord;
+  previousResponses?: RsvpResponseRow[];
   errorMessage?: string;
+}
+
+export interface HydratedRsvpState {
+  hasSavedResponse: boolean;
+  members: MemberFormState[];
+  stayingOvernight: OvernightSelection;
+  roomsNeeded: number;
+  roomRequests: string;
+  additionalEmails: string[];
+  sharedNotes: string;
 }
 
 export interface RsvpSubmitResult {
@@ -58,6 +70,226 @@ export interface RsvpSubmitResult {
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
+}
+
+/**
+ * Determines whether developer preview / admin tools (Test View Switcher,
+ * Sheet Manager modal, ?autostart=1, ?admin=1) are allowed.
+ * Always disabled on published/production builds and shared preview hosts
+ * so wedding visitors cannot bypass the personal invitation code gate.
+ */
+export function isDevPreviewAllowed(env: {
+  isDev: boolean;
+  hostname?: string;
+}): boolean {
+  if (!env.isDev) return false;
+  const host = (env.hostname ?? '').trim().toLowerCase();
+  if (host.startsWith('ais-pre-')) return false;
+  return true;
+}
+
+const LOCAL_RSVP_STORAGE_PREFIX = 'wedding_rsvp_saved_v1:';
+
+function normalizeResponseRow(
+  raw: Partial<RsvpResponseRow> | null | undefined
+): RsvpResponseRow | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const guestName = String(raw.guest_name ?? '').trim();
+  if (!guestName) return null;
+  const attendingRaw = String(raw.attending ?? '').trim().toLowerCase();
+  if (attendingRaw !== 'yes' && attendingRaw !== 'no') return null;
+
+  const stayRaw = String(raw.staying_overnight ?? '').trim().toLowerCase();
+  const staying_overnight: 'Yes' | 'No' | 'N/A' =
+    stayRaw === 'yes' ? 'Yes' : stayRaw === 'no' ? 'No' : 'N/A';
+
+  return {
+    guest_name: guestName,
+    attending: attendingRaw === 'yes' ? 'Yes' : 'No',
+    dietary_requirements: String(raw.dietary_requirements ?? '').trim(),
+    staying_overnight,
+    rooms_needed: String(raw.rooms_needed ?? '').trim(),
+    room_requests: String(raw.room_requests ?? '').trim(),
+    update_emails: String(raw.update_emails ?? '').trim(),
+    notes: String(raw.notes ?? '').trim(),
+  };
+}
+
+/**
+ * Splits a saved dietary_requirements string back into known quick-tag values
+ * and freeform custom dietary text.
+ */
+export function parseSavedDietaryString(
+  raw: string | undefined,
+  knownTagValues: readonly string[]
+): { dietaryTags: string[]; dietaryCustom: string } {
+  const cleaned = (raw ?? '').trim();
+  if (
+    !cleaned ||
+    cleaned.toLowerCase() === 'none' ||
+    cleaned.toLowerCase() === 'n/a'
+  ) {
+    return { dietaryTags: [], dietaryCustom: '' };
+  }
+
+  const tagByLower = new Map<string, string>(
+    knownTagValues.map((tag) => [tag.toLowerCase(), tag])
+  );
+  const dietaryTags: string[] = [];
+  const customParts: string[] = [];
+
+  for (const part of cleaned.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const matchedTag = tagByLower.get(trimmed.toLowerCase());
+    if (matchedTag) {
+      if (!dietaryTags.includes(matchedTag)) {
+        dietaryTags.push(matchedTag);
+      }
+    } else {
+      customParts.push(trimmed);
+    }
+  }
+
+  return {
+    dietaryTags,
+    dietaryCustom: customParts.join(', '),
+  };
+}
+
+/**
+ * Restores full RSVP form state from previously submitted response rows
+ * (either returned by Google Apps Script or cached locally on the device).
+ */
+export function hydrateRsvpFormFromResponses(params: {
+  membersList: readonly string[];
+  knownEmails: readonly string[];
+  previousResponses?: readonly RsvpResponseRow[] | null;
+  knownDietaryTags: readonly string[];
+}): HydratedRsvpState {
+  const baseMembers = createInitialMemberStates([...params.membersList]);
+  const rows = params.previousResponses ?? [];
+
+  if (rows.length === 0) {
+    return {
+      hasSavedResponse: false,
+      members: baseMembers,
+      stayingOvernight: '',
+      roomsNeeded: 1,
+      roomRequests: '',
+      additionalEmails: [],
+      sharedNotes: '',
+    };
+  }
+
+  const rowByLowerName = new Map<string, RsvpResponseRow>();
+  for (const row of rows) {
+    rowByLowerName.set(row.guest_name.trim().toLowerCase(), row);
+  }
+
+  let matchedAny = false;
+  const members: MemberFormState[] = baseMembers.map((member) => {
+    const saved = rowByLowerName.get(member.guest_name.trim().toLowerCase());
+    if (!saved) return member;
+    matchedAny = true;
+    const isAttending = saved.attending === 'Yes';
+    const parsedDietary = isAttending
+      ? parseSavedDietaryString(
+          saved.dietary_requirements,
+          params.knownDietaryTags
+        )
+      : { dietaryTags: [], dietaryCustom: '' };
+
+    return {
+      guest_name: member.guest_name,
+      attending: saved.attending,
+      dietaryTags: parsedDietary.dietaryTags,
+      dietaryCustom: parsedDietary.dietaryCustom,
+    };
+  });
+
+  if (!matchedAny) {
+    return {
+      hasSavedResponse: false,
+      members: baseMembers,
+      stayingOvernight: '',
+      roomsNeeded: 1,
+      roomRequests: '',
+      additionalEmails: [],
+      sharedNotes: '',
+    };
+  }
+
+  const attendingRow = rows.find((r) => r.attending === 'Yes');
+  let stayingOvernight: OvernightSelection = '';
+  let roomsNeeded = 1;
+  let roomRequests = '';
+
+  if (attendingRow) {
+    if (attendingRow.staying_overnight === 'Yes') {
+      stayingOvernight = 'Yes';
+      const parsedRooms = Number.parseInt(attendingRow.rooms_needed, 10);
+      if (Number.isInteger(parsedRooms) && parsedRooms >= 1 && parsedRooms <= 3) {
+        roomsNeeded = parsedRooms;
+      }
+      roomRequests = attendingRow.room_requests.trim();
+    } else if (attendingRow.staying_overnight === 'No') {
+      stayingOvernight = 'No';
+    }
+  }
+
+  const knownLower = new Set(
+    params.knownEmails.map((email) => email.trim().toLowerCase())
+  );
+  const firstWithEmails = rows.find((r) => r.update_emails.trim().length > 0);
+  const additionalEmails = firstWithEmails
+    ? parseEmailList(firstWithEmails.update_emails).filter(
+        (email) => !knownLower.has(email.toLowerCase())
+      )
+    : [];
+
+  const firstWithNotes = rows.find((r) => r.notes.trim().length > 0);
+  const sharedNotes = firstWithNotes ? firstWithNotes.notes.trim() : '';
+
+  return {
+    hasSavedResponse: true,
+    members,
+    stayingOvernight,
+    roomsNeeded,
+    roomRequests,
+    additionalEmails,
+    sharedNotes,
+  };
+}
+
+export function saveLocalRsvpResponses(
+  guestId: string,
+  responses: readonly RsvpResponseRow[]
+): void {
+  const key = `${LOCAL_RSVP_STORAGE_PREFIX}${guestId.trim().toLowerCase()}`;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(key, JSON.stringify(responses));
+    }
+  } catch {
+    // Ignore storage quota or privacy-mode restrictions
+  }
+}
+
+export function loadLocalRsvpResponses(guestId: string): RsvpResponseRow[] {
+  const key = `${LOCAL_RSVP_STORAGE_PREFIX}${guestId.trim().toLowerCase()}`;
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => normalizeResponseRow(item as Partial<RsvpResponseRow>))
+      .filter((row): row is RsvpResponseRow => row !== null);
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -339,17 +571,20 @@ export function buildRsvpPayload(params: {
 }
 
 /**
- * Fetches guest details by personal guest_id / password from the Google Apps Script Web App.
+ * Fetches guest details (and any previously submitted RSVP rows) by personal
+ * guest_id / password from the Google Apps Script Web App.
  */
 export async function fetchGuestById(
   scriptUrl: string,
   guestId: string,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  language: LanguageCode = 'en'
 ): Promise<GuestLookupResult> {
   const cleanedId = normalizeGuestCode(guestId);
   if (!cleanedId) {
     return { status: 'not_found' };
   }
+  const isYue = language === 'yue';
 
   try {
     const url = `${scriptUrl}?guest_id=${encodeURIComponent(cleanedId)}`;
@@ -361,12 +596,20 @@ export async function fetchGuestById(
     if (!response.ok) {
       return {
         status: 'error',
-        errorMessage: `Unable to look up invitation (status ${response.status}).`,
+        errorMessage: isYue
+          ? `暫時未能讀取邀請函（狀態碼 ${response.status}），請稍後再試。`
+          : `Unable to look up invitation (status ${response.status}).`,
       };
     }
 
     const data = (await response.json()) as GuestLookupApiResponse;
     if (data && data.found && data.guest) {
+      const previousResponses = Array.isArray(data.previous_responses)
+        ? data.previous_responses
+            .map((row) => normalizeResponseRow(row))
+            .filter((row): row is RsvpResponseRow => row !== null)
+        : undefined;
+
       return {
         status: 'found',
         guest: {
@@ -377,6 +620,10 @@ export async function fetchGuestById(
           language: parseGuestLanguage(data.guest.language ?? data.guest.lang),
           email: String(data.guest.email ?? data.guest.email_address ?? '').trim(),
         },
+        previousResponses:
+          previousResponses && previousResponses.length > 0
+            ? previousResponses
+            : undefined,
       };
     }
 
@@ -384,10 +631,11 @@ export async function fetchGuestById(
   } catch (err) {
     return {
       status: 'error',
-      errorMessage:
-        err instanceof Error
-          ? err.message
-          : 'Could not reach the RSVP service.',
+      errorMessage: isYue
+        ? '暫時未能連接回覆服務，請稍後再試。'
+        : err instanceof Error
+        ? err.message
+        : 'Could not reach the RSVP service.',
     };
   }
 }
@@ -403,12 +651,14 @@ export async function submitRsvpResponses(
   options?: {
     previewMode?: boolean;
     fetchImpl?: typeof fetch;
+    language?: LanguageCode;
   }
 ): Promise<RsvpSubmitResult> {
   if (options?.previewMode) {
     return { ok: true, simulated: true };
   }
 
+  const isYue = options?.language === 'yue';
   const fetchImpl = options?.fetchImpl ?? fetch;
   try {
     const response = await fetchImpl(scriptUrl, {
@@ -423,7 +673,9 @@ export async function submitRsvpResponses(
     if (!response.ok) {
       return {
         ok: false,
-        errorMessage: `The RSVP service returned status ${response.status}. Please try again.`,
+        errorMessage: isYue
+          ? `回覆服務暫時無法處理（狀態碼 ${response.status}），請再試一次。`
+          : `The RSVP service returned status ${response.status}. Please try again.`,
       };
     }
 
@@ -440,10 +692,11 @@ export async function submitRsvpResponses(
         if (parsed.ok === false || parsed.success === false || parsed.error) {
           return {
             ok: false,
-            errorMessage:
-              parsed.error ||
-              parsed.message ||
-              'The RSVP service could not save your response. Please try again.',
+            errorMessage: isYue
+              ? '暫時未能儲存你嘅回覆，請稍後再試。'
+              : parsed.error ||
+                parsed.message ||
+                'The RSVP service could not save your response. Please try again.',
           };
         }
       } catch {
@@ -451,8 +704,9 @@ export async function submitRsvpResponses(
         if (rawText.toLowerCase().includes('script function not found')) {
           return {
             ok: false,
-            errorMessage:
-              'The RSVP backend script is missing a doPost handler. Please check your Apps Script deployment.',
+            errorMessage: isYue
+              ? '回覆系統暫時未能運作，請稍後再試或直接聯絡新人。'
+              : 'The RSVP backend script is missing a doPost handler. Please check your Apps Script deployment.',
           };
         }
       }
@@ -462,10 +716,11 @@ export async function submitRsvpResponses(
   } catch (err) {
     return {
       ok: false,
-      errorMessage:
-        err instanceof Error
-          ? err.message
-          : 'Network error while submitting your RSVP. Please try again.',
+      errorMessage: isYue
+        ? '傳送回覆時出現網絡問題，請再試一次。'
+        : err instanceof Error
+        ? err.message
+        : 'Network error while submitting your RSVP. Please try again.',
     };
   }
 }
@@ -479,7 +734,9 @@ export function generateWeddingIcs(options: {
   coupleNames?: string;
   location?: string;
   householdName?: string;
+  language?: LanguageCode;
 }): string {
+  const isYue = options.language === 'yue';
   const couple = options.coupleNames ?? 'Thomas & Tiffany';
   const location =
     options.location ?? 'Cantley House Hotel, Milton Road, Wokingham, RG40 1JY';
@@ -489,17 +746,33 @@ export function generateWeddingIcs(options: {
     options.inviteType === 'evening' ? '20270814T173000Z' : '20270814T110000Z';
   const dtEnd = '20270814T230000Z';
   const dtStamp = '20261205T120000Z';
-  const invitationLabel =
-    options.inviteType === 'evening'
-      ? 'Arrivals from 18:30'
-      : 'Arrivals from 12:00, ceremony at 13:00';
+  const invitationLabel = isYue
+    ? options.inviteType === 'evening'
+      ? '18:30 開始入場'
+      : '12:00 開始入場，13:00 證婚儀式'
+    : options.inviteType === 'evening'
+    ? 'Arrivals from 18:30'
+    : 'Arrivals from 12:00, ceremony at 13:00';
 
-  const descriptionParts = [
-    `Wedding celebration of ${couple} at Cantley House, Wokingham (RG40 1JY).`,
-    invitationLabel,
-  ];
+  const summary = isYue
+    ? `${couple} — 婚禮慶典`
+    : `${couple} — Wedding Celebration`;
+
+  const descriptionParts = isYue
+    ? [
+        `${couple} 婚禮慶典，地點：Wokingham Cantley House (RG40 1JY)。`,
+        invitationLabel,
+      ]
+    : [
+        `Wedding celebration of ${couple} at Cantley House, Wokingham (RG40 1JY).`,
+        invitationLabel,
+      ];
   if (options.householdName?.trim()) {
-    descriptionParts.push(`Guest party: ${options.householdName.trim()}`);
+    descriptionParts.push(
+      isYue
+        ? `受邀賓客：${options.householdName.trim()}`
+        : `Guest party: ${options.householdName.trim()}`
+    );
   }
 
   const escapeIcs = (value: string) =>
@@ -520,7 +793,7 @@ export function generateWeddingIcs(options: {
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
-    `SUMMARY:${escapeIcs(`${couple} — Wedding Celebration`)}`,
+    `SUMMARY:${escapeIcs(summary)}`,
     `LOCATION:${escapeIcs(location)}`,
     `DESCRIPTION:${escapeIcs(descriptionParts.join('\n'))}`,
     'END:VEVENT',

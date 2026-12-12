@@ -20,7 +20,7 @@ export function GiftsSection({
     <section
       id="gifts"
       data-testid="gifts-section"
-      className={`relative z-10 max-w-4xl mx-auto px-5 sm:px-8 ${
+      className={`relative z-10 max-w-4xl mx-auto px-5 sm:px-8 scroll-mt-20 ${
         embedded ? 'py-10 sm:py-14' : 'py-14 sm:py-20'
       }`}
     >
@@ -67,7 +67,11 @@ export function GiftsSection({
           </a>
 
           {!hasFundUrl && (
-            <p className="text-[14.5px] font-serif italic text-[#7A571A]">
+            <p
+              className={`text-[14.5px] font-serif ${
+                language === 'yue' ? 'not-italic' : 'italic'
+              } text-[#7A571A]`}
+            >
               {copy.gifts.comingSoonNote}
             </p>
           )}

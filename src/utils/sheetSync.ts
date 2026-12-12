@@ -346,11 +346,46 @@ function doGet(e) {
           guest[headers[c]] = values[r][c] === null || values[r][c] === undefined ? '' : String(values[r][c]).trim();
         }
       }
-      return jsonResponse({ found: true, guest: guest });
+      var previousResponses = readLatestResponsesForGuest(ss, targetLower);
+      return jsonResponse({ found: true, guest: guest, previous_responses: previousResponses });
     }
   }
 
   return jsonResponse({ found: false });
+}
+
+function readLatestResponsesForGuest(ss, targetLower) {
+  var sheet = ss.getSheetByName(RESPONSES_TAB);
+  if (!sheet) return [];
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+
+  var headers = values[0].map(function (h) { return String(h || '').trim(); });
+  var idIdx = headers.findIndex(function (h) { return h.toLowerCase() === 'guest_id'; });
+  var nameIdx = headers.findIndex(function (h) { return h.toLowerCase() === 'guest_name'; });
+  if (idIdx === -1 || nameIdx === -1) return [];
+
+  var latestByName = {};
+  var order = [];
+  for (var r = 1; r < values.length; r++) {
+    var rowId = String(values[r][idIdx] || '').trim().toLowerCase();
+    if (rowId !== targetLower) continue;
+    var rowName = String(values[r][nameIdx] || '').trim();
+    if (!rowName) continue;
+    var nameKey = rowName.toLowerCase();
+    if (!latestByName[nameKey]) {
+      order.push(nameKey);
+    }
+    var record = {};
+    for (var c = 0; c < headers.length; c++) {
+      if (headers[c]) {
+        record[headers[c]] = values[r][c] === null || values[r][c] === undefined ? '' : String(values[r][c]).trim();
+      }
+    }
+    latestByName[nameKey] = record;
+  }
+
+  return order.map(function (k) { return latestByName[k]; });
 }
 
 function doPost(e) {

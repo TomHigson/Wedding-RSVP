@@ -10,8 +10,10 @@ import {
 import {
   extractGuestIdFromSearch,
   fetchGuestById,
+  isDevPreviewAllowed,
   normalizeGuestCode,
   parseGuestLanguage,
+  type RsvpResponseRow,
 } from './utils/rsvpLogic';
 import {
   getViewHash,
@@ -82,7 +84,14 @@ export default function App() {
     parseViewFromHash(window.location.hash)
   );
   const [navScrollNonce, setNavScrollNonce] = useState(0);
+  const devToolsEnabled = isDevPreviewAllowed({
+    isDev: import.meta.env.DEV,
+    hostname: typeof window !== 'undefined' ? window.location.hostname : '',
+  });
   const [liveGuest, setLiveGuest] = useState<GuestRecord | null>(null);
+  const [livePreviousResponses, setLivePreviousResponses] = useState<
+    RsvpResponseRow[] | undefined
+  >(undefined);
   const [loadingGuest, setLoadingGuest] = useState<boolean>(
     Boolean(urlGuestId)
   );
@@ -90,9 +99,10 @@ export default function App() {
   const [lookupNoticeCode, setLookupNoticeCode] =
     useState<GateErrorCode | null>(null);
 
-  // Preview controls (only active when no live guest has authenticated via link or code)
+  // Preview controls (strictly disabled in production builds / shared links)
   const [previewGuestMode, setPreviewGuestMode] =
     useState<PreviewGuestMode>(() => {
+      if (!devToolsEnabled) return 'locked';
       const params = new URLSearchParams(window.location.search);
       return params.get('autostart') === '1' ? 'invited' : 'locked';
     });
@@ -106,6 +116,7 @@ export default function App() {
     useState<ViewportFrameMode>('desktop');
   const [switcherDismissed, setSwitcherDismissed] = useState(false);
   const [sheetManagerOpen, setSheetManagerOpen] = useState<boolean>(() => {
+    if (!devToolsEnabled) return false;
     const params = new URLSearchParams(window.location.search);
     return params.get('admin') === '1';
   });
@@ -157,12 +168,13 @@ export default function App() {
     let cancelled = false;
     setLoadingGuest(true);
 
-    fetchGuestById(APPS_SCRIPT_URL, urlGuestId).then((result) => {
+    fetchGuestById(APPS_SCRIPT_URL, urlGuestId, fetch, language).then((result) => {
       if (cancelled) return;
       setLoadingGuest(false);
 
       if (result.status === 'found' && result.guest) {
         setLiveGuest(result.guest);
+        setLivePreviousResponses(result.previousResponses);
         setLanguage(result.guest.language);
         setLookupNoticeCode(null);
       } else if (result.status === 'not_found') {
@@ -190,11 +202,12 @@ export default function App() {
     }
 
     setVerifyingCode(true);
-    const result = await fetchGuestById(APPS_SCRIPT_URL, cleaned);
+    const result = await fetchGuestById(APPS_SCRIPT_URL, cleaned, fetch, language);
     setVerifyingCode(false);
 
     if (result.status === 'found' && result.guest) {
       setLiveGuest(result.guest);
+      setLivePreviousResponses(result.previousResponses);
       setLanguage(result.guest.language);
       setLookupNoticeCode(null);
       return { errorCode: null };
@@ -213,7 +226,7 @@ export default function App() {
   const isLiveInvitation = liveGuest !== null;
   const activeGuest: GuestRecord | null = isLiveInvitation
     ? liveGuest
-    : previewGuestMode === 'invited'
+    : devToolsEnabled && previewGuestMode === 'invited'
     ? getPreviewGuestPreset(
         previewInviteType,
         previewGuestLanguage,
@@ -221,8 +234,9 @@ export default function App() {
       )
     : null;
 
-  // Simulate RSVP submission only when previewing a mock preset via the Test View Switcher
-  const isSimulatedSubmit = !isLiveInvitation && previewGuestMode === 'invited';
+  // Simulate RSVP submission only when previewing a mock preset via the dev Test View Switcher
+  const isSimulatedSubmit =
+    devToolsEnabled && !isLiveInvitation && previewGuestMode === 'invited';
   const copy = getCopy(language);
   const showMidPageAccents = Boolean(activeGuest) && TALL_VIEWS.has(activeView);
 
@@ -301,6 +315,7 @@ export default function App() {
             {/* 5. FAQ View: Dress Code, Gifts, Cantley House Stay, Other Hotels & Q&A */}
             {activeView === 'faq' && (
               <FaqSection
+                inviteType={activeGuest.invite_type}
                 language={language}
                 onNavigateView={handleSelectView}
               />
@@ -318,6 +333,7 @@ export default function App() {
                 isPreviewMode={isSimulatedSubmit}
                 language={language}
                 isActive={activeView === 'rsvp'}
+                previousResponses={isLiveInvitation ? livePreviousResponses : undefined}
               />
             </div>
 
@@ -352,7 +368,7 @@ export default function App() {
                 >
                   {copy.footer.backToTop}
                 </button>
-                {!isLiveInvitation && switcherDismissed && (
+                {devToolsEnabled && !isLiveInvitation && switcherDismissed && (
                   <button
                     type="button"
                     onClick={() => setSwitcherDismissed(false)}
@@ -386,7 +402,7 @@ export default function App() {
         pageContent
       )}
 
-      {!isLiveInvitation && (
+      {devToolsEnabled && !isLiveInvitation && (
         <TestViewSwitcher
           guestMode={previewGuestMode}
           inviteType={previewInviteType}
@@ -421,7 +437,7 @@ export default function App() {
         />
       )}
 
-      {!isLiveInvitation && (
+      {devToolsEnabled && !isLiveInvitation && (
         <SheetManagerModal
           open={sheetManagerOpen}
           onClose={() => setSheetManagerOpen(false)}

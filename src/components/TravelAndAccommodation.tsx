@@ -23,7 +23,7 @@ export function TravelAndAccommodation({
   return (
     <section
       id="travel"
-      className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-10 sm:pb-14"
+      className="scroll-mt-20 relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-10 sm:pb-14"
     >
       <BotanicalDivider label={copy.travel.divider} />
 
@@ -55,10 +55,7 @@ export function TravelAndAccommodation({
               className="w-full h-full border-0"
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-[15px]">
-            <span className="text-[#3E3128]">
-              {WEDDING_CONFIG.venue.fullAddress}
-            </span>
+          <div className="flex items-center justify-end text-[15px]">
             <a
               href={WEDDING_CONFIG.venue.directionsUrl}
               target="_blank"
@@ -102,7 +99,7 @@ export function TravelAndAccommodation({
             <p className="mt-2 text-[15px] leading-relaxed text-[#3E3128]">
               {WEDDING_CONFIG.venue.trainStation.routeDetails[language]}
             </p>
-            <div className="mt-3.5 pt-3 border-t border-[#CFA95B]/45">
+            <div className="mt-4 pt-3.5 border-t border-[#CFA95B]/45">
               <p className="text-sm font-semibold text-[#7E2326]">
                 {copy.travel.walkingHeading}
               </p>
@@ -110,9 +107,6 @@ export function TravelAndAccommodation({
                 {WEDDING_CONFIG.venue.trainStation.walkingNote[language]}
               </p>
             </div>
-            <p className="mt-3 text-[13.5px] sm:text-sm leading-relaxed text-[#5A4A3D]">
-              {WEDDING_CONFIG.venue.trainStation.taxiTip[language]}
-            </p>
           </div>
 
           <div>
@@ -130,6 +124,14 @@ export function TravelAndAccommodation({
             <p className="mt-2 text-[15px] leading-relaxed text-[#3E3128]">
               {WEDDING_CONFIG.venue.parkingNote[language]}
             </p>
+            <div className="mt-4 pt-3.5 border-t border-[#CFA95B]/45">
+              <p className="text-sm font-semibold text-[#7E2326]">
+                {copy.travel.taxisHeading}
+              </p>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#3E3128]">
+                {WEDDING_CONFIG.venue.trainStation.taxiTip[language]}
+              </p>
+            </div>
           </div>
         </div>
       </div>

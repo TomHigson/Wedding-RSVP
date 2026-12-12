@@ -153,20 +153,26 @@ export function RsvpCharacterReaction({
       <div className="mt-3 grid max-w-lg w-full px-2">
         <p
           aria-hidden="true"
-          className="col-start-1 row-start-1 invisible select-none pointer-events-none font-serif italic text-[1.22rem] sm:text-[1.35rem] leading-relaxed"
+          className={`col-start-1 row-start-1 invisible select-none pointer-events-none font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[1.22rem] sm:text-[1.35rem] leading-relaxed`}
         >
           {copy.rsvp.reactionNotAttending}
         </p>
         <p
           aria-hidden="true"
-          className="col-start-1 row-start-1 invisible select-none pointer-events-none font-serif italic text-[1.22rem] sm:text-[1.35rem] leading-relaxed"
+          className={`col-start-1 row-start-1 invisible select-none pointer-events-none font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[1.22rem] sm:text-[1.35rem] leading-relaxed`}
         >
           {copy.rsvp.reactionAttending}
         </p>
         <p
           aria-live="polite"
           data-testid="rsvp-reaction-message"
-          className={`col-start-1 row-start-1 flex items-center justify-center font-serif italic text-[1.22rem] sm:text-[1.35rem] leading-relaxed transition-opacity ${
+          className={`col-start-1 row-start-1 flex items-center justify-center font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[1.22rem] sm:text-[1.35rem] leading-relaxed transition-opacity ${
             prefersReducedMotion ? 'duration-150' : 'duration-300'
           } ${
             state === 'attending'

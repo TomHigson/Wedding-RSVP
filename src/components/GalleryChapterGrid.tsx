@@ -88,7 +88,11 @@ export function GalleryChapterGrid({
 
       {/* Responsive Editorial Bento Mosaic */}
       {count === 0 ? (
-        <p className="py-8 text-center font-serif italic text-[16px] text-[#6B5847]">
+        <p
+          className={`py-8 text-center font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[16px] text-[#6B5847]`}
+        >
           {copy.gallery.emptyGallery}
         </p>
       ) : (

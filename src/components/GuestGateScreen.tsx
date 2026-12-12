@@ -122,7 +122,11 @@ export function GuestGateScreen({
           </div>
 
           {loadingFromUrl ? (
-            <p className="mt-6 text-[15px] font-serif italic text-[#5A4A3D] text-center py-4">
+            <p
+              className={`mt-6 text-[15px] font-serif ${
+                language === 'yue' ? 'not-italic' : 'italic'
+              } text-[#5A4A3D] text-center py-4`}
+            >
               {copy.gate.loadingUrl}
             </p>
           ) : (

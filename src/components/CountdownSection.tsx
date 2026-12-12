@@ -83,7 +83,11 @@ export function CountdownSection({ language }: CountdownSectionProps) {
         </p>
 
         {remaining.isComplete ? (
-          <p className="mt-4 font-serif italic text-3xl sm:text-4xl text-[#7E2326]">
+          <p
+            className={`mt-4 font-serif ${
+              language === 'yue' ? 'not-italic' : 'italic'
+            } text-3xl sm:text-4xl text-[#7E2326]`}
+          >
             {copy.countdown.arrived}
           </p>
         ) : (

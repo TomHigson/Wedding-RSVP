@@ -1,4 +1,4 @@
-import arrivalIllustration from '../assets/images/arrival_luggage_icon_1796773677053.jpg';
+import arrivalIllustration from '../assets/itinerary/arrival.webp';
 import breakfastIllustration from '../assets/itinerary/breakfast.webp';
 import cakeDanceIllustration from '../assets/itinerary/cake.webp';
 import canapesIllustration from '../assets/itinerary/canapes.webp';
@@ -8,7 +8,6 @@ import grazingIllustration from '../assets/itinerary/grazing.webp';
 import morningBreakfastIllustration from '../assets/itinerary/morning-breakfast.webp';
 import musicIllustration from '../assets/itinerary/music.webp';
 import roomsIllustration from '../assets/itinerary/rooms.webp';
-import twilightIllustration from '../assets/itinerary/twilight.webp';
 import { getCopy } from '../data/translations';
 import {
   WEDDING_CONFIG,
@@ -24,7 +23,6 @@ const ITINERARY_ILLUSTRATIONS: Record<ItineraryIllustrationId, string> = {
   canapes: canapesIllustration,
   rooms: roomsIllustration,
   breakfast: breakfastIllustration,
-  twilight: twilightIllustration,
   cake_dance: cakeDanceIllustration,
   music: musicIllustration,
   grazing: grazingIllustration,
@@ -47,7 +45,7 @@ export function TimetableSection({
   return (
     <section
       id="schedule"
-      className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-10"
+      className="scroll-mt-20 relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-10"
     >
       <BotanicalDivider label={copy.timetable.divider} />
 

@@ -23,9 +23,6 @@ export const UI_COPY = {
     },
     welcomeCta: {
       rsvpButton: 'Kindly Reply (RSVP)',
-      exploreLabel: 'Explore the wedding details',
-      scheduleLink: 'View Order of the Day',
-      faqLink: 'Dress Code, Hotels & FAQ',
     },
     gate: {
       invitationLine: 'request the pleasure of your company',
@@ -70,7 +67,9 @@ export const UI_COPY = {
     },
     gallery: {
       divider: 'Our Story in Photographs',
-      heading: 'Our Journey so far',
+      heading: 'Our Journey So Far',
+      introParagraph:
+        'Whether we see you every week or haven’t caught up in years, we wanted to share a little window into our lives together before we all gather at Cantley House. Here’s a flavour of our favourite adventures, quiet everyday moments, and a few of the wonderful people you’ll meet on the day.',
       photoSingular: 'photo',
       photoPlural: 'photos',
       galleryNavAria: 'Jump to a photo gallery',
@@ -90,7 +89,7 @@ export const UI_COPY = {
         'Most guests will be in formal wear, though we are happy for you to come in whatever makes you feel comfortable.',
       footwearHeading: 'A Note on Footwear',
       footwearParagraph:
-        'Some of the celebration will take place outdoors on the gardens and lawn, so please bear this in mind when choosing your shoes.',
+        'Some of the celebration will take place in the gardens and on the lawn, so please bear this in mind when choosing your shoes.',
       paletteHeading: 'Our Wedding Colours',
       paletteDescription:
         'Please wear whatever colours you feel most comfortable in — though if you would like to match our wedding colours, our celebration is styled around cream, red, and gold.',
@@ -119,6 +118,7 @@ export const UI_COPY = {
       walkingHeading: 'Walking from the station',
       byCar: 'By Car & Parking',
       satNavLabel: 'Sat-Nav Postcode:',
+      taxisHeading: 'Local Taxis & Carriages',
     },
     rsvp: {
       divider: 'Kindly Reply',
@@ -233,6 +233,9 @@ export const UI_COPY = {
       stayCheckInLabel: 'Baggage & Check-In',
       stayCheckInDetail:
         'Leave your bags at reception upon arrival; rooms are available from 15:00 before the wedding breakfast.',
+      stayCheckInLabelEvening: 'Check-In',
+      stayCheckInDetailEvening:
+        'Rooms are available from 15:00, so overnight guests can check straight in upon arrival.',
       stayBookingNoteHeading: 'How to Reserve Your Room',
       stayBookingNote:
         'Please do not book directly through the hotel — let us know on your RSVP and pay us directly so we can arrange your room(s) for you.',
@@ -276,9 +279,6 @@ export const UI_COPY = {
     },
     welcomeCta: {
       rsvpButton: '敬請賜覆（回覆出席）',
-      exploreLabel: '瀏覽婚禮詳情',
-      scheduleLink: '查看當日行程',
-      faqLink: '服裝、住宿及常見問題',
     },
     gate: {
       invitationLine: '敬請撥冗光臨，同證良緣',
@@ -323,6 +323,8 @@ export const UI_COPY = {
     gallery: {
       divider: '光影故事',
       heading: '我哋嘅旅程',
+      introParagraph:
+        '無論我哋經常見面，定係好耐冇聚過，喺大家齊集 Cantley House 慶祝之前，我哋都好想同大家分享一下我哋一齊生活嘅點滴。以下收錄咗我哋最珍貴嘅旅程、平凡又溫暖嘅日常，仲有幾位婚禮當日會同大家一齊慶祝嘅親友。',
       photoSingular: '張相片',
       photoPlural: '張相片',
       galleryNavAria: '跳至相簿分類',
@@ -370,6 +372,7 @@ export const UI_COPY = {
       walkingHeading: '由火車站步行前往',
       byCar: '自駕及泊車',
       satNavLabel: '導航郵編：',
+      taxisHeading: '本地的士及回程安排',
     },
     rsvp: {
       divider: '敬請賜覆',
@@ -381,7 +384,7 @@ export const UI_COPY = {
       attendingNo: '未能出席',
       dietaryHeading: '飲食特別要求：',
       dietaryCustomLabel: '其他食物敏感或飲食備註（選填）',
-      dietaryPlaceholder: '請輸入其他食物敏感或特別飲食要求⋯⋯',
+      dietaryPlaceholder: '請輸入其他食物敏感或特別飲食要求…',
       dietaryCustomSrLabel: '其他食物敏感或飲食備註：',
       overnightHeading: '留宿 Cantley House',
       overnightRateHighlight:
@@ -478,6 +481,9 @@ export const UI_COPY = {
       stayCheckInLabel: '行李寄存及入住時間',
       stayCheckInDetail:
         '到達時可先將行李寄存於前台；客房會於 15:00 開放入住，方便大家喺婚禮午宴前安頓。',
+      stayCheckInLabelEvening: '入住時間',
+      stayCheckInDetailEvening:
+        '客房由 15:00 起開放入住，留宿賓客到達時可以直接辦理入住手續。',
       stayBookingNoteHeading: '預訂方法',
       stayBookingNote:
         '請唔好直接經酒店預訂——請喺回覆出席（RSVP）表格話我哋知並直接付款俾我哋，方便我哋為你統一安排房間。',

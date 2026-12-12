@@ -31,13 +31,19 @@ export interface RevealEvaluationInput {
   bottomSnapMarginPx?: number;
 }
 
+export const CHARACTER_ASSET_VERSION = '2';
+
+function buildCharacterAssetUrl(filename: string): string {
+  return `/characters/${filename}?v=${CHARACTER_ASSET_VERSION}`;
+}
+
 function buildSceneFrames(
   id: number,
   phase: CharacterPhase
 ): CharacterSceneFrames {
   return {
-    frame1: `/characters/${id}_${phase}_watercolour1.webp`,
-    frame2: `/characters/${id}_${phase}_watercolour2.webp`,
+    frame1: buildCharacterAssetUrl(`${id}_${phase}_watercolour1.webp`),
+    frame2: buildCharacterAssetUrl(`${id}_${phase}_watercolour2.webp`),
   };
 }
 
@@ -295,16 +301,16 @@ export const RSVP_REACTION_SCENE: RsvpReactionSceneConfig = {
   },
   states: {
     waiting: {
-      frame1: '/characters/10_waiting_watercolour1.webp',
-      frame2: '/characters/10_waiting_watercolour2.webp',
+      frame1: buildCharacterAssetUrl('10_waiting_watercolour1.webp'),
+      frame2: buildCharacterAssetUrl('10_waiting_watercolour2.webp'),
     },
     attending: {
-      frame1: '/characters/10_attending_watercolour1.webp',
-      frame2: '/characters/10_attending_watercolour2.webp',
+      frame1: buildCharacterAssetUrl('10_attending_watercolour1.webp'),
+      frame2: buildCharacterAssetUrl('10_attending_watercolour2.webp'),
     },
     not_attending: {
-      frame1: '/characters/10_not_attending_watercolour1.webp',
-      frame2: '/characters/10_not_attending_watercolour2.webp',
+      frame1: buildCharacterAssetUrl('10_not_attending_watercolour1.webp'),
+      frame2: buildCharacterAssetUrl('10_not_attending_watercolour2.webp'),
     },
   },
   alt: {

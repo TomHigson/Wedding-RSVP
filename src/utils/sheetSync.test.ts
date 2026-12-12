@@ -111,4 +111,6 @@ test('generateHeaderDrivenAppsScript embeds configured tab names cleanly', () =>
   assert.match(script, /const RESPONSES_TAB = "RSVPReplies"/);
   assert.match(script, /function doGet\(e\)/);
   assert.match(script, /function doPost\(e\)/);
+  assert.match(script, /function readLatestResponsesForGuest\(ss, targetLower\)/);
+  assert.match(script, /previous_responses: previousResponses/);
 });

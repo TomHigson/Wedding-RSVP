@@ -17,6 +17,7 @@ import {
 import { BotanicalDivider } from './BotanicalParallax';
 import { GalleryChapterGrid } from './GalleryChapterGrid';
 import { GalleryLightbox } from './GalleryLightbox';
+import { StoryPortraitIntro } from './StoryPortraitIntro';
 
 interface StoryAndGalleryProps {
   language: LanguageCode;
@@ -208,27 +209,19 @@ export function StoryAndGallery({
     <>
       <section
         id="gallery"
-        className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-12"
+        className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-12 scroll-mt-20"
       >
         <BotanicalDivider label={copy.gallery.divider} />
 
-        {/* Editorial Page Header */}
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] leading-[1.12] text-[#2B211B]">
-            {copy.gallery.heading}
-          </h2>
-
-          <p className="font-serif italic text-[15px] sm:text-[15.5px] text-[#7A571A]">
-            {copy.gallery.tapHint}
-          </p>
-        </div>
+        {/* Portrait Gallery Introduction Header */}
+        <StoryPortraitIntro language={language} />
 
         {/* Sticky Gallery Jump Navigation on BOTH Mobile & Desktop:
             - Mobile / Tablet (< lg): Compact 48px sticky bar directly beneath the top site header
               showing the current gallery + "Jump to gallery" toggle that opens a wrapped 2-col grid
-              of all 6 galleries with zero horizontal scrolling.
+              of all 4 galleries with zero horizontal scrolling.
             - Desktop (lg+): Single-row sticky jump bar docked cleanly beneath the top site header
-              with live scroll-spy highlighting as guests scroll through all 6 galleries. */}
+              with live scroll-spy highlighting as guests scroll through all 4 galleries. */}
         <nav
           ref={navRef}
           aria-label={copy.gallery.galleryNavAria}
@@ -277,11 +270,7 @@ export function StoryAndGallery({
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                   className="absolute left-0 right-0 top-full bg-[#FAF6F0]/98 backdrop-blur-md border-b border-[#CFA95B]/80 shadow-lg px-5 sm:px-8 py-3.5"
                 >
-                  <div
-                    className={`grid grid-cols-2 ${
-                      compactViewport ? '' : 'sm:grid-cols-3'
-                    } gap-2`}
-                  >
+                  <div className="grid grid-cols-2 gap-2">
                     {galleryGroups.map((group) => {
                       const isCurrent = activeGalleryId === group.category.id;
                       return (
@@ -291,7 +280,7 @@ export function StoryAndGallery({
                           onClick={() => handleJumpToGallery(group.category.id)}
                           aria-current={isCurrent ? 'location' : undefined}
                           data-testid={`mobile-gallery-jump-${group.category.id}`}
-                          className={`min-h-[44px] px-3 py-2 text-[13.5px] sm:text-[14px] rounded-lg border transition-colors text-center whitespace-nowrap truncate cursor-pointer ${
+                          className={`min-h-[44px] px-2 sm:px-3 py-2 text-[13px] sm:text-[14px] rounded-lg border transition-colors text-center whitespace-nowrap truncate cursor-pointer ${
                             isCurrent
                               ? 'bg-[#7E2326] text-[#FAF6EC] border-[#7E2326] font-semibold ring-1 ring-[#CFA95B]/60'
                               : 'bg-[#FCF8EE] text-[#3E3128] border-[#D6C29C] hover:border-[#B58E43] hover:text-[#7E2326] font-medium'
@@ -312,7 +301,7 @@ export function StoryAndGallery({
             className={
               compactViewport
                 ? 'hidden'
-                : 'hidden lg:flex items-center justify-between gap-2 bg-[#FAF6F0]/94 backdrop-blur-md border-y border-[#D6C29C]/80 py-1.5 px-4'
+                : 'hidden lg:flex items-center justify-center gap-6 xl:gap-10 bg-[#FAF6F0]/94 backdrop-blur-md border-y border-[#D6C29C]/80 py-1.5 px-6'
             }
           >
             {galleryGroups.map((group) => {
@@ -349,7 +338,7 @@ export function StoryAndGallery({
           </div>
         </nav>
 
-        {/* All 6 Galleries Always Visible */}
+        {/* All 4 Galleries Always Visible */}
         <div className="mt-7 sm:mt-10">
           {isLoadingManifest ? (
             <div className="space-y-12" aria-hidden="true">

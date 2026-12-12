@@ -30,16 +30,19 @@ import {
 import {
   buildRsvpPayload,
   computePostRsvpScrollTarget,
-  createInitialMemberStates,
   generateWeddingIcs,
+  hydrateRsvpFormFromResponses,
   isValidEmail,
+  loadLocalRsvpResponses,
   parseEmailList,
   parseGuestMembers,
+  saveLocalRsvpResponses,
   submitRsvpResponses,
   validateRsvpForm,
   type AccommodationFormState,
   type MemberFormState,
   type OvernightSelection,
+  type RsvpResponseRow,
   type RsvpSubmissionPayload,
 } from '../utils/rsvpLogic';
 import { resolveRsvpReactionState } from '../utils/characterScenes';
@@ -53,7 +56,12 @@ interface RsvpSectionProps {
   isPreviewMode: boolean;
   language: LanguageCode;
   isActive?: boolean;
+  previousResponses?: RsvpResponseRow[];
 }
+
+const KNOWN_DIETARY_TAG_VALUES = WEDDING_CONFIG.dietaryOptions.map(
+  (opt) => opt.value
+);
 
 function formatDietarySummary(raw: string, language: LanguageCode): string {
   if (language === 'en') return raw;
@@ -79,9 +87,12 @@ export function RsvpSection({
   isPreviewMode,
   language,
   isActive = true,
+  previousResponses,
 }: RsvpSectionProps) {
   const copy = getCopy(language);
   const prefersReduced = useReducedMotion();
+  const placeholderItalicClass =
+    language === 'yue' ? 'placeholder:not-italic' : 'placeholder:italic';
 
   const knownEmails = useMemo(
     () => parseEmailList(guest.email),
@@ -89,28 +100,63 @@ export function RsvpSection({
   );
   const hasKnownEmail = knownEmails.length > 0;
 
-  const [members, setMembers] = useState<MemberFormState[]>(() =>
-    createInitialMemberStates(parseGuestMembers(guest.members))
+  const initialHydrated = useMemo(() => {
+    const savedRows =
+      previousResponses && previousResponses.length > 0
+        ? previousResponses
+        : loadLocalRsvpResponses(guest.guest_id);
+    return hydrateRsvpFormFromResponses({
+      membersList: parseGuestMembers(guest.members),
+      knownEmails,
+      previousResponses: savedRows,
+      knownDietaryTags: KNOWN_DIETARY_TAG_VALUES,
+    });
+  }, [guest.guest_id, guest.members, knownEmails, previousResponses]);
+
+  const [members, setMembers] = useState<MemberFormState[]>(
+    () => initialHydrated.members
   );
-  const [stayingOvernight, setStayingOvernight] =
-    useState<OvernightSelection>('');
-  const [roomsNeeded, setRoomsNeeded] = useState<number>(1);
-  const [roomRequests, setRoomRequests] = useState<string>('');
-  const [additionalEmails, setAdditionalEmails] = useState<string[]>([]);
+  const [stayingOvernight, setStayingOvernight] = useState<OvernightSelection>(
+    () => initialHydrated.stayingOvernight
+  );
+  const [roomsNeeded, setRoomsNeeded] = useState<number>(
+    () => initialHydrated.roomsNeeded
+  );
+  const [roomRequests, setRoomRequests] = useState<string>(
+    () => initialHydrated.roomRequests
+  );
+  const [additionalEmails, setAdditionalEmails] = useState<string[]>(
+    () => initialHydrated.additionalEmails
+  );
   const [emailInput, setEmailInput] = useState('');
   const [emailInputError, setEmailInputError] = useState<string | null>(null);
   const [showAdditionalEmailInput, setShowAdditionalEmailInput] =
-    useState<boolean>(() => !hasKnownEmail);
-  const [sharedNotes, setSharedNotes] = useState('');
+    useState<boolean>(
+      () => !hasKnownEmail || initialHydrated.additionalEmails.length > 0
+    );
+  const [sharedNotes, setSharedNotes] = useState(
+    () => initialHydrated.sharedNotes
+  );
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedPayload, setSubmittedPayload] =
     useState<RsvpSubmissionPayload | null>(null);
   const [lastSubmittedPayload, setLastSubmittedPayload] =
-    useState<RsvpSubmissionPayload | null>(null);
+    useState<RsvpSubmissionPayload | null>(() => {
+      if (!initialHydrated.hasSavedResponse) return null;
+      const savedRows =
+        previousResponses && previousResponses.length > 0
+          ? previousResponses
+          : loadLocalRsvpResponses(guest.guest_id);
+      return savedRows.length > 0
+        ? { guest_id: guest.guest_id, responses: savedRows }
+        : null;
+    });
   const [wasSimulated, setWasSimulated] = useState(false);
-  const [hasUpdatedOnce, setHasUpdatedOnce] = useState(false);
+  const [hasUpdatedOnce, setHasUpdatedOnce] = useState(
+    () => initialHydrated.hasSavedResponse
+  );
   const confirmationRef = useRef<HTMLDivElement | null>(null);
   const reactionRef = useRef<HTMLDivElement | null>(null);
   const lastCompensatedPayloadRef = useRef<RsvpSubmissionPayload | null>(null);
@@ -167,22 +213,47 @@ export function RsvpSection({
     window.scrollTo({ top: targetY, behavior: 'instant' });
   }, [submittedPayload, isActive]);
 
-  // Re-synchronise form whenever guest record changes
+  // Re-synchronise form whenever guest record or fetched previous responses change
   useEffect(() => {
-    setMembers(createInitialMemberStates(parseGuestMembers(guest.members)));
-    setStayingOvernight('');
-    setRoomsNeeded(1);
-    setRoomRequests('');
-    setAdditionalEmails([]);
+    const savedRows =
+      previousResponses && previousResponses.length > 0
+        ? previousResponses
+        : loadLocalRsvpResponses(guest.guest_id);
+    const hydrated = hydrateRsvpFormFromResponses({
+      membersList: parseGuestMembers(guest.members),
+      knownEmails: parseEmailList(guest.email),
+      previousResponses: savedRows,
+      knownDietaryTags: KNOWN_DIETARY_TAG_VALUES,
+    });
+
+    setMembers(hydrated.members);
+    setStayingOvernight(hydrated.stayingOvernight);
+    setRoomsNeeded(hydrated.roomsNeeded);
+    setRoomRequests(hydrated.roomRequests);
+    setAdditionalEmails(hydrated.additionalEmails);
+    setSharedNotes(hydrated.sharedNotes);
     setEmailInput('');
     setEmailInputError(null);
-    setShowAdditionalEmailInput(parseEmailList(guest.email).length === 0);
+    setShowAdditionalEmailInput(
+      parseEmailList(guest.email).length === 0 ||
+        hydrated.additionalEmails.length > 0
+    );
     setValidationErrors([]);
     setSubmitError(null);
     setSubmittedPayload(null);
-    setLastSubmittedPayload(null);
-    setHasUpdatedOnce(false);
-  }, [guest.guest_id, guest.members, guest.household_name, guest.email]);
+    setLastSubmittedPayload(
+      hydrated.hasSavedResponse && savedRows.length > 0
+        ? { guest_id: guest.guest_id, responses: savedRows }
+        : null
+    );
+    setHasUpdatedOnce(hydrated.hasSavedResponse);
+  }, [
+    guest.guest_id,
+    guest.members,
+    guest.household_name,
+    guest.email,
+    previousResponses,
+  ]);
 
   // Clear stale validation messages when user switches language
   useEffect(() => {
@@ -319,18 +390,16 @@ export function RsvpSection({
     setIsSubmitting(true);
     const result = await submitRsvpResponses(APPS_SCRIPT_URL, payload, {
       previewMode: isPreviewMode,
+      language,
     });
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setSubmitError(
-        language === 'en' && result.errorMessage
-          ? result.errorMessage
-          : copy.rsvp.submitFallbackError
-      );
+      setSubmitError(result.errorMessage || copy.rsvp.submitFallbackError);
       return;
     }
 
+    saveLocalRsvpResponses(guest.guest_id, payload.responses);
     setSubmittedPayload(payload);
     setLastSubmittedPayload(payload);
     setWasSimulated(Boolean(result.simulated));
@@ -343,6 +412,7 @@ export function RsvpSection({
       coupleNames: WEDDING_CONFIG.couple.displayNames,
       location: WEDDING_CONFIG.venue.fullAddress,
       householdName: guest.household_name,
+      language,
     });
 
     const blob = new Blob([icsContent], {
@@ -361,7 +431,7 @@ export function RsvpSection({
   return (
     <section
       id="rsvp"
-      className="relative max-w-4xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20"
+      className="scroll-mt-20 relative max-w-4xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20"
     >
       <BotanicalDivider label={copy.rsvp.divider} />
 
@@ -691,7 +761,7 @@ export function RsvpSection({
                                       }))
                                     }
                                     placeholder={copy.rsvp.dietaryPlaceholder}
-                                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-[15px] bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow"
+                                    className={`w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-[15px] bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] ${placeholderItalicClass} focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow`}
                                   />
                                 </div>
                               </div>
@@ -882,7 +952,7 @@ export function RsvpSection({
                               value={roomRequests}
                               onChange={(e) => setRoomRequests(e.target.value)}
                               placeholder={copy.rsvp.roomRequestsPlaceholder}
-                              className="mt-2 w-full min-h-[96px] max-h-[240px] px-3.5 py-2.5 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y"
+                              className={`mt-2 w-full min-h-[96px] max-h-[240px] px-3.5 py-2.5 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] ${placeholderItalicClass} focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y`}
                             />
                           </div>
                         </div>
@@ -917,14 +987,14 @@ export function RsvpSection({
 
             {/* Pre-filled known email address(es) from the Guests list */}
             {hasKnownEmail && (
-              <div className="p-3.5 bg-[#F4EDE0]/80 border border-[#DECBA8] rounded-lg flex flex-wrap items-center gap-2">
+              <div className="p-3 sm:p-3.5 bg-[#F4EDE0]/80 border border-[#DECBA8] rounded-lg flex flex-wrap items-center gap-2">
                 {knownEmails.map((email) => (
                   <span
                     key={email}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm sm:text-[15px] font-medium text-[#7E2326] bg-[#FDFBF7] border border-[#D4BF96] rounded-md"
+                    className="inline-flex items-center gap-1.5 max-w-full px-2.5 sm:px-3 py-1.5 text-[13px] sm:text-[15px] font-medium text-[#7E2326] bg-[#FDFBF7] border border-[#D4BF96] rounded-md"
                   >
-                    <Mail className="w-4 h-4 shrink-0 text-[#7A571A]" aria-hidden="true" />
-                    <span className="break-all">{email}</span>
+                    <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-[#7A571A]" aria-hidden="true" />
+                    <span className="break-words [overflow-wrap:anywhere]">{email}</span>
                   </span>
                 ))}
               </div>
@@ -986,7 +1056,7 @@ export function RsvpSection({
                         }}
                         onKeyDown={handleEmailKeyDown}
                         placeholder={copy.rsvp.emailInputPlaceholder}
-                        className="flex-1 min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow"
+                        className={`flex-1 min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] ${placeholderItalicClass} focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow`}
                       />
                       <button
                         type="button"
@@ -1015,14 +1085,14 @@ export function RsvpSection({
                           {additionalEmails.map((email) => (
                             <li
                               key={email}
-                              className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 text-sm sm:text-[15px] text-[#2B211B] bg-[#FAF6EE] border border-[#D4BF96] rounded-md"
+                              className="inline-flex items-center gap-1.5 max-w-full pl-2.5 sm:pl-3 pr-1.5 py-1 text-[13px] sm:text-[15px] text-[#2B211B] bg-[#FAF6EE] border border-[#D4BF96] rounded-md"
                             >
-                              <span className="break-all">{email}</span>
+                              <span className="break-words [overflow-wrap:anywhere]">{email}</span>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveAdditionalEmail(email)}
                                 aria-label={`${copy.rsvp.emailRemoveAria}: ${email}`}
-                                className="inline-flex items-center justify-center w-7 h-7 rounded text-[#5A4A3D] hover:text-[#2B211B] hover:bg-[#E5D7BC] transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center w-7 h-7 rounded text-[#5A4A3D] hover:text-[#2B211B] hover:bg-[#E5D7BC] transition-colors cursor-pointer shrink-0"
                               >
                                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -1054,7 +1124,7 @@ export function RsvpSection({
               value={sharedNotes}
               onChange={(e) => setSharedNotes(e.target.value)}
               placeholder={copy.rsvp.notesPlaceholder}
-              className="mt-2.5 w-full min-h-[100px] max-h-[260px] px-4 py-3 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] placeholder:italic focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y"
+              className={`mt-2.5 w-full min-h-[100px] max-h-[260px] px-4 py-3 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] ${placeholderItalicClass} focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y`}
             />
           </div>
 

@@ -35,6 +35,7 @@
   h3,
   h4 {
     font-family: var(--font-serif);
+    font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
 
@@ -67,8 +68,12 @@
     no-repeat;
 }
 
+.font-serif {
+  font-variant-numeric: lining-nums;
+}
+
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Blends white-ground watercolour illustrations directly into the aged cotton-paper canvas */

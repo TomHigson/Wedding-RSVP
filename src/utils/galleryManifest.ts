@@ -213,21 +213,50 @@ export function getBentoTileLayout(
   let desktopVariant: BentoTileLayout['desktopVariant'] = 'standard';
 
   if (totalInGroup >= 4) {
-    if (isEvenGroup && totalInGroup % 4 === 0) {
-      if (indexInGroup === 0) {
-        desktopVariant = 'wide';
-      } else if (indexInGroup === 1) {
+    if (totalInGroup % 4 === 0) {
+      if (isEvenGroup) {
+        if (indexInGroup === 0) {
+          desktopVariant = 'wide';
+        } else if (indexInGroup === 1) {
+          desktopVariant = 'hero';
+        }
+      } else {
+        if (indexInGroup === 0) {
+          desktopVariant = 'hero';
+        } else if (indexInGroup === 3) {
+          desktopVariant = 'wide';
+        }
+      }
+    } else if (totalInGroup % 4 === 1) {
+      if (isEvenGroup) {
+        if (indexInGroup === 2) {
+          desktopVariant = 'hero';
+        }
+      } else if (indexInGroup === 0) {
         desktopVariant = 'hero';
       }
-    } else if (isEvenGroup) {
-      if (indexInGroup === 2) {
-        desktopVariant = 'hero';
+    } else if (totalInGroup % 4 === 2) {
+      if (isEvenGroup) {
+        if (indexInGroup === 0 || indexInGroup === totalInGroup - 1) {
+          desktopVariant = 'wide';
+        }
+      } else if (indexInGroup === 0 || indexInGroup === 1) {
+        desktopVariant = 'wide';
       }
     } else {
-      if (indexInGroup === 0) {
-        desktopVariant = 'hero';
-      } else if (totalInGroup % 4 === 0 && indexInGroup === 3) {
-        desktopVariant = 'wide';
+      // totalInGroup % 4 === 3 (e.g., 7 or 11 photos): 1 hero (4) + 2 wide (4) + remaining standard -> exact multiple of 4
+      if (isEvenGroup) {
+        if (indexInGroup === 0 || indexInGroup === 4) {
+          desktopVariant = 'wide';
+        } else if (indexInGroup === 1) {
+          desktopVariant = 'hero';
+        }
+      } else {
+        if (indexInGroup === 0) {
+          desktopVariant = 'hero';
+        } else if (indexInGroup === 1 || indexInGroup === totalInGroup - 1) {
+          desktopVariant = 'wide';
+        }
       }
     }
   } else if (totalInGroup === 3 && indexInGroup === 0) {

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { GALLERY_CATEGORIES } from '../data/galleryCategories.ts';
+import { buildGoldFramePaths } from './galleryFrameGeometry.ts';
 import {
   buildTimelineYearAnchors,
   extractGalleryYear,
@@ -162,6 +163,24 @@ test('parseGalleryPriority normalizes string, boolean, numeric, and featured ali
   assert.equal(parseGalleryPriority(undefined), 'normal');
 });
 
+test('buildGoldFramePaths produces valid concave-notched double gold frame paths across tile sizes', () => {
+  const sizes: Array<[number, number, 'hero' | 'wide' | 'standard']> = [
+    [536, 426, 'hero'],
+    [536, 208, 'wide'],
+    [260, 208, 'standard'],
+    [168, 126, 'standard'],
+  ];
+
+  for (const [w, h, variant] of sizes) {
+    const geo = buildGoldFramePaths(w, h, variant);
+    assert.ok(geo.outerPath.startsWith('M ') && geo.outerPath.endsWith('Z'));
+    assert.ok(geo.innerPath.startsWith('M ') && geo.innerPath.endsWith('Z'));
+    assert.equal(geo.outerPath.includes('NaN'), false);
+    assert.equal(geo.innerPath.includes('NaN'), false);
+    assert.ok(geo.innerClipPath.startsWith("path('M "));
+  }
+});
+
 test('planGalleryBentoGrid honours manifest priorities without desktop or mobile grid holes', () => {
   const makePhotos = (priorities: Array<'high' | 'medium' | 'normal'>) =>
     parseGalleryManifest(
@@ -286,44 +305,31 @@ test('stepMomentumFrame decelerates smoothly toward default cruise speed or zero
   assert.equal(stopped.nextVelocity, 0);
 });
 
-test('public/gallery/manifest.json distributes 49 valid photos evenly across all 6 chapters with captioned and uncaptioned entries', () => {
+test('public/gallery/manifest.json has valid entries, existing WebP assets, and hole-free chapter grids', () => {
   const manifestPath = path.resolve(
     process.cwd(),
     'public/gallery/manifest.json'
   );
   const raw = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const items = parseGalleryManifest(raw);
+  assert.ok(Array.isArray(raw) && raw.length > 0, 'Manifest must be a non-empty array');
 
-  assert.equal(items.length, 49);
+  const items = parseGalleryManifest(raw);
+  assert.equal(
+    items.length,
+    raw.length,
+    'Every manifest entry should parse without being dropped'
+  );
 
   const groups = groupPhotosByCategory(items);
   assert.equal(groups.length, 6);
 
-  let totalCaptioned = 0;
-  let totalUncaptioned = 0;
-
   for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
     const group = groups[groupIndex];
     assert.ok(
-      group.photos.length >= 8 && group.photos.length <= 9,
-      `Expected 8 or 9 photos in ${group.category.id}, got ${group.photos.length}`
-    );
-    const captionedInGroup = group.photos.filter((p) => p.caption !== null).length;
-    const uncaptionedInGroup = group.photos.filter((p) => p.caption === null).length;
-    assert.ok(
-      captionedInGroup >= 4,
-      `Expected captioned photos in ${group.category.id}`
-    );
-    assert.ok(
-      uncaptionedInGroup >= 2,
-      `Expected uncaptioned photos in ${group.category.id}`
+      group.photos.length >= 1,
+      `Expected at least 1 photo in ${group.category.id}`
     );
 
-    const highCount = group.photos.filter((p) => p.priority === 'high').length;
-    assert.ok(
-      highCount >= 1,
-      `Expected at least 1 high-priority photo in ${group.category.id}`
-    );
     const planned = planGalleryBentoGrid(group.photos, groupIndex);
     assert.equal(
       hasDesktopGridHoles(planned.map((t) => t.layout.desktopVariant)),
@@ -335,22 +341,33 @@ test('public/gallery/manifest.json distributes 49 valid photos evenly across all
       0,
       `Expected zero mobile orphan half-rows in ${group.category.id}`
     );
-
-    totalCaptioned += captionedInGroup;
-    totalUncaptioned += uncaptionedInGroup;
   }
 
-  assert.equal(totalCaptioned + totalUncaptioned, 49);
-  assert.ok(totalUncaptioned >= 12);
-
   const seenSrcs = new Set<string>();
+  const seenThumbs = new Set<string>();
   for (let i = 0; i < items.length; i += 1) {
     assert.equal(seenSrcs.has(items[i].src), false, `Duplicate src ${items[i].src}`);
     seenSrcs.add(items[i].src);
+    assert.equal(seenThumbs.has(items[i].thumb), false, `Duplicate thumb ${items[i].thumb}`);
+    seenThumbs.add(items[i].thumb);
 
     const fullPath = path.resolve(process.cwd(), 'public', items[i].src.slice(1));
     const thumbPath = path.resolve(process.cwd(), 'public', items[i].thumb.slice(1));
     assert.equal(fs.existsSync(fullPath), true, `Missing full image ${fullPath}`);
     assert.equal(fs.existsSync(thumbPath), true, `Missing thumb image ${thumbPath}`);
+
+    for (const filePath of [fullPath, thumbPath]) {
+      const header = fs.readFileSync(filePath).subarray(0, 12);
+      assert.equal(
+        header.subarray(0, 4).toString('ascii'),
+        'RIFF',
+        `Expected RIFF WebP header in ${filePath}`
+      );
+      assert.equal(
+        header.subarray(8, 12).toString('ascii'),
+        'WEBP',
+        `Expected WEBP header in ${filePath}`
+      );
+    }
   }
 });

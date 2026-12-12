@@ -14,6 +14,7 @@ import {
   type GalleryManifestItem,
   type PlannedBentoTile,
 } from '../utils/galleryManifest';
+import { GalleryPhotoFrame } from './GalleryPhotoFrame';
 
 interface GalleryChapterGridProps {
   group: GalleryCategoryGroup;
@@ -88,7 +89,7 @@ export function GalleryChapterGrid({
           {copy.gallery.emptyGallery}
         </p>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-2.5 sm:gap-3.5 lg:gap-4 lg:auto-rows-[190px] xl:auto-rows-[205px]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-3 sm:gap-4 lg:gap-4.5 lg:auto-rows-[192px] xl:auto-rows-[208px]">
           {tiles.map(({ photo, layout }, indexInGroup) => {
             const dateLabel = formatGalleryTimelineDate(photo.date, language);
             const isHero = layout.desktopVariant === 'hero';
@@ -131,15 +132,12 @@ export function GalleryChapterGrid({
                 }}
                 className={spanClasses}
               >
-                <button
-                  type="button"
-                  data-testid="gallery-photo-tile"
-                  data-has-caption={photo.caption ? 'true' : 'false'}
-                  data-priority={photo.priority}
-                  data-tile-variant={layout.desktopVariant}
+                <GalleryPhotoFrame
+                  variant={layout.desktopVariant}
+                  hasCaption={Boolean(photo.caption)}
+                  priority={photo.priority}
+                  accessibleLabel={accessibleLabel}
                   onClick={() => onSelectPhoto(photo)}
-                  aria-label={accessibleLabel}
-                  className="group relative block w-full h-full rounded-xl overflow-hidden bg-[#E7DCC7] border border-[#D4C09B]/85 hover:border-[#B58E43] shadow-xs hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#7A571A] transition-[border-color,box-shadow] duration-200 cursor-pointer text-left"
                 >
                   {failedImages[photo.id] ? (
                     <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#EFE6D4] to-[#E2D4BA] text-center">
@@ -179,14 +177,14 @@ export function GalleryChapterGrid({
                   {photo.caption && (
                     <div
                       data-testid="gallery-tile-caption"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B120D]/86 via-[#1B120D]/46 to-transparent pt-8 pb-2.5 px-3 sm:pt-10 sm:pb-3 sm:px-3.5 transition-opacity duration-200"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B120D]/86 via-[#1B120D]/46 to-transparent pt-8 pb-3 px-4 sm:pt-10 sm:pb-3.5 sm:px-5 transition-opacity duration-200"
                     >
                       <p className="font-serif italic text-[13.5px] sm:text-[15px] leading-snug text-[#FAF6EC] line-clamp-2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
                         {photo.caption}
                       </p>
                     </div>
                   )}
-                </button>
+                </GalleryPhotoFrame>
               </motion.div>
             );
           })}

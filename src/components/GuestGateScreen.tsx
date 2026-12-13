@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound } from 'lucide-react';
+import keySketch from '../assets/itinerary/rooms.webp';
 import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
@@ -125,9 +125,15 @@ export function GuestGateScreen({
 
         <div className="bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-9 text-left">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center shrink-0">
-              <KeyRound className="w-4 h-4" aria-hidden="true" />
-            </div>
+            <img
+              src={keySketch}
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-12 h-12 sm:w-14 sm:h-14 -my-1 object-contain watercolour-spot-blend select-none pointer-events-none shrink-0"
+            />
             <p className="text-[15px] leading-relaxed text-[#3E3128]">
               {copy.gate.description}
             </p>

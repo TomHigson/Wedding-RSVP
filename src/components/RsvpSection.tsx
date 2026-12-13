@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  BedDouble,
   CalendarPlus,
   Check,
   Edit3,
@@ -19,6 +18,9 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import bedSketch from '../assets/icons/bed.webp';
+import confirmedSketch from '../assets/icons/confirmed.webp';
+import envelopeSketch from '../assets/icons/envelope.webp';
 import { getCopy } from '../data/translations';
 import {
   APPS_SCRIPT_URL,
@@ -468,9 +470,15 @@ export function RsvpSection({
           className="mt-4 sm:mt-6 bg-[#FDFBF7] gold-card-frame rounded-2xl p-6 sm:p-10"
         >
           <div className="flex flex-col items-center text-center pb-8 border-b border-[#CFA95B]/50">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-2 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center">
-              <Check className="w-6 h-6" aria-hidden="true" />
-            </div>
+            <img
+              src={confirmedSketch}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-16 h-16 sm:w-[74px] sm:h-[74px] object-contain watercolour-spot-blend select-none pointer-events-none"
+            />
             <h3 className="mt-4 font-serif text-3xl sm:text-4xl text-[#2B211B]">
               {language === 'en'
                 ? `${copy.rsvp.confirmThankYou} ${guest.household_name}`
@@ -802,9 +810,15 @@ export function RsvpSection({
               >
                 <div className="pt-6 border-t border-[#DFD0B5] space-y-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#7A571A] flex items-center justify-center shrink-0">
-                      <BedDouble className="w-4 h-4" aria-hidden="true" />
-                    </div>
+                    <img
+                      src={bedSketch}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-12 h-12 sm:w-14 sm:h-14 -my-2 object-contain watercolour-spot-blend select-none pointer-events-none shrink-0"
+                    />
                     <h3 className="font-serif text-[1.35rem] sm:text-[1.6rem] text-[#2B211B]">
                       {copy.rsvp.overnightHeading}
                     </h3>
@@ -971,9 +985,15 @@ export function RsvpSection({
             className="pt-6 border-t border-[#DFD0B5] space-y-4"
           >
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-full bg-[#F4EDE0] border border-[#D4BF96] text-[#7A571A] flex items-center justify-center shrink-0 mt-0.5">
-                <Mail className="w-4 h-4" aria-hidden="true" />
-              </div>
+              <img
+                src={envelopeSketch}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-11 h-11 sm:w-[52px] sm:h-[52px] -my-1 object-contain watercolour-spot-blend select-none pointer-events-none shrink-0 mt-0.5"
+              />
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif text-[1.35rem] sm:text-[1.6rem] text-[#2B211B]">
                   {copy.rsvp.emailUpdatesHeading}

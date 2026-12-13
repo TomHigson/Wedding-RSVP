@@ -1,4 +1,6 @@
-import { ExternalLink, Train, Car } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import carSketch from '../assets/icons/car.webp';
+import trainSketch from '../assets/icons/train.webp';
 import { getCopy } from '../data/translations';
 import {
   WEDDING_CONFIG,
@@ -94,10 +96,16 @@ export function TravelAndAccommodation({
         <div className="gold-foil-rule w-full" aria-hidden="true" />
         <div className="pt-12 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#7A571A] flex items-center justify-center shrink-0">
-                <Train className="w-4 h-4" aria-hidden="true" />
-              </span>
+            <div className="flex items-center gap-3">
+              <img
+                src={trainSketch}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-12 h-12 sm:w-14 sm:h-14 -my-1.5 object-contain watercolour-spot-blend select-none pointer-events-none shrink-0"
+              />
               <h3 className="font-serif text-2xl sm:text-[1.6rem] text-[#2B211B]">
                 {copy.travel.byTrain}
               </h3>
@@ -123,10 +131,16 @@ export function TravelAndAccommodation({
           </div>
 
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#7A571A] flex items-center justify-center shrink-0">
-                <Car className="w-4 h-4" aria-hidden="true" />
-              </span>
+            <div className="flex items-center gap-3">
+              <img
+                src={carSketch}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-12 h-12 sm:w-14 sm:h-14 -my-1.5 object-contain watercolour-spot-blend select-none pointer-events-none shrink-0"
+              />
               <h3 className="font-serif text-2xl sm:text-[1.6rem] text-[#2B211B]">
                 {copy.travel.byCar}
               </h3>

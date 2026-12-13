@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { BedDouble, ChevronDown, ExternalLink, MapPin } from 'lucide-react';
+import { ChevronDown, ExternalLink, MapPin } from 'lucide-react';
+import bedSketch from '../assets/icons/bed.webp';
 import { getCopy } from '../data/translations';
 import {
   WEDDING_CONFIG,
@@ -135,13 +136,16 @@ export function FaqSection({
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left editorial details list */}
           <div className="lg:col-span-7">
-            <div className="flex items-center gap-3">
-              <span
+            <div className="flex items-center gap-3.5">
+              <img
+                src={bedSketch}
+                alt=""
                 aria-hidden="true"
-                className="w-10 h-10 rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] text-[#7A571A] flex items-center justify-center shrink-0"
-              >
-                <BedDouble className="w-4 h-4" />
-              </span>
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-13 h-13 sm:w-15 sm:h-15 -my-1.5 object-contain watercolour-spot-blend select-none pointer-events-none shrink-0"
+              />
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.16] text-[#2B211B]">
                 {copy.faq.stayHeading}
               </h2>

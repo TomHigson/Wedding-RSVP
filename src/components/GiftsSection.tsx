@@ -1,4 +1,5 @@
-import { ExternalLink, Gift } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import giftSketch from '../assets/icons/gift.webp';
 import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
@@ -21,7 +22,7 @@ export function GiftsSection({
     <section
       id="gifts"
       data-testid="gifts-section"
-      className={`relative z-10 max-w-4xl mx-auto px-5 sm:px-8 scroll-mt-20 ${
+      className={`relative max-w-4xl mx-auto px-5 sm:px-8 scroll-mt-20 ${
         embedded ? 'py-10 sm:py-14' : 'py-14 sm:py-20'
       }`}
     >
@@ -32,14 +33,21 @@ export function GiftsSection({
           <WatercolourFlourish
             variant="seconds-halo"
             testId="flourish-gifts-emblem"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[134px] sm:w-[150px] h-auto opacity-92 z-0"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[134px] sm:w-[152px] h-auto opacity-88"
           />
           <div
             aria-hidden="true"
-            className="relative z-10 w-12 h-12 mx-auto rounded-full bg-gradient-to-b from-[#FCF7EA] to-[#F3E6C8] border border-[#CFA95B] ring-2 ring-[#DFBE72]/35 text-[#7A571A] flex items-center justify-center shadow-xs"
-          >
-            <Gift className="w-5 h-5" />
-          </div>
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[82px] sm:w-[94px] aspect-square rounded-full bg-[radial-gradient(circle,rgba(250,246,240,0.88)_0%,rgba(250,246,240,0.68)_42%,rgba(250,246,240,0.24)_66%,rgba(250,246,240,0)_85%)]"
+          />
+          <img
+            src={giftSketch}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="relative w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] object-contain watercolour-spot-blend select-none pointer-events-none"
+          />
         </div>
 
         <h2 className="mt-5 font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.16] text-[#2B211B]">

@@ -91,25 +91,26 @@ export function GuestGateScreen({
     <main className="relative z-10 min-h-screen flex items-center justify-center px-5 sm:px-8 py-20">
       <div className="w-full max-w-lg text-center">
         <div className="relative">
-          <div className="relative inline-block">
+          <p className="relative z-10 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+            {WEDDING_CONFIG.hero.kicker[language]}
+          </p>
+
+          <div className="relative inline-block mt-3.5">
             <WatercolourFlourish
               variant="portrait-bloom"
               loading="eager"
               testId="flourish-gate-title"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[54%] w-[300px] sm:w-[390px] max-w-[90vw] h-auto scale-y-[0.58] opacity-76 z-0"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[540px] max-w-[94vw] h-auto scale-y-[0.74] sm:scale-y-[0.40] opacity-78 z-0"
             />
-            <p className="relative z-10 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
-              {WEDDING_CONFIG.hero.kicker[language]}
-            </p>
 
-            <h1 className="relative z-10 mt-3.5 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">
+            <h1 className="relative z-10 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">
               Thomas{' '}
               <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
               Tiffany
             </h1>
           </div>
 
-          <p className="relative z-10 mt-5 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
+          <p className="relative z-10 mt-6 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
             {copy.gate.invitationLine}
           </p>
 

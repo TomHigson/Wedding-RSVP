@@ -29,26 +29,26 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
     >
       {/* Centred fine-stationery header */}
       <div className="relative text-center max-w-2xl mx-auto">
-        <div className="relative inline-block">
+        <p className="relative z-10 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+          {WEDDING_CONFIG.hero.kicker[language]}
+        </p>
+
+        <div className="relative inline-block mt-3.5">
           <WatercolourFlourish
             variant="portrait-bloom"
             loading="eager"
             testId="flourish-hero-title"
-            className="absolute top-1/2 left-1/2 -translate-x-[51%] -translate-y-[54%] w-[290px] sm:w-[390px] lg:w-[435px] max-w-[92vw] h-auto scale-y-[0.56] opacity-82 sm:opacity-86 z-0"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[540px] lg:w-[630px] max-w-[94vw] h-auto scale-y-[0.74] sm:scale-y-[0.40] lg:scale-y-[0.36] opacity-82 sm:opacity-86 z-0"
           />
 
-          <p className="relative z-10 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
-            {WEDDING_CONFIG.hero.kicker[language]}
-          </p>
-
-          <h1 className="relative z-10 mt-3.5 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
+          <h1 className="relative z-10 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
             Thomas{' '}
             <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
             Tiffany
           </h1>
         </div>
 
-        <p className="relative z-10 mt-5 sm:mt-6 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
+        <p className="relative z-10 mt-6 sm:mt-6 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
           {copy.gate.invitationLine}
         </p>
 
@@ -110,15 +110,10 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
         <span className="gold-foil-rule flex-1" />
       </div>
 
-      {/* Personal note from the couple accented by an airy watercolour ribbon */}
-      <div className="relative mt-4 sm:mt-5 max-w-2xl mx-auto text-center">
-        <WatercolourFlourish
-          variant="ceremony-ribbon"
-          testId="flourish-hero-note"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[108%] max-w-[690px] h-auto opacity-62 z-0"
-        />
+      {/* Personal note from the couple */}
+      <div className="mt-4 sm:mt-5 max-w-2xl mx-auto text-center">
         <p
-          className={`relative z-10 font-serif ${
+          className={`font-serif ${
             language === 'yue' ? 'not-italic' : 'italic'
           } text-[1.18rem] sm:text-[1.32rem] leading-relaxed text-[#3E3128]`}
         >

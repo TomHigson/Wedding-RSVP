@@ -110,6 +110,12 @@
   filter: saturate(0.95);
 }
 
+/* Luminous absorption for transparent-alpha watercolour emphasis flourishes over cotton paper */
+.watercolour-flourish-blend {
+  mix-blend-mode: multiply;
+  filter: saturate(1.02);
+}
+
 /* Brushed antique-gold foil styling for heirloom stationery accents */
 .gold-foil-text {
   background: linear-gradient(

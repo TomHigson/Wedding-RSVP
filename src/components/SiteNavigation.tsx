@@ -9,6 +9,7 @@ import {
   type ViewId,
 } from '../utils/navigation';
 import { LanguageToggle } from './LanguageToggle';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface SiteNavigationProps {
   activeView: ViewId;
@@ -289,14 +290,21 @@ export function ViewPagerNav({
       >
         {showRsvpButton && (
           <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1 flex justify-center">
-            <button
-              type="button"
-              data-testid="view-pager-rsvp"
-              onClick={() => onSelectView('rsvp')}
-              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-7 py-3 text-[15.5px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md ring-1 ring-[#CFA95B]/60 shadow-xs transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {copy.welcomeCta.rsvpButton}
-            </button>
+            <div className="relative inline-flex items-center justify-center w-full sm:w-auto">
+              <WatercolourFlourish
+                variant="cta-sweep"
+                testId="flourish-pager-rsvp"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[335px] sm:w-[410px] max-w-[94vw] h-auto opacity-95 z-0"
+              />
+              <button
+                type="button"
+                data-testid="view-pager-rsvp"
+                onClick={() => onSelectView('rsvp')}
+                className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-7 py-3 text-[15.5px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md ring-1 ring-[#CFA95B]/60 shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {copy.welcomeCta.rsvpButton}
+              </button>
+            </div>
           </div>
         )}
 

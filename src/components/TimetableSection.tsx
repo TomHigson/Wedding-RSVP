@@ -16,6 +16,7 @@ import {
   type LanguageCode,
 } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 const ITINERARY_ILLUSTRATIONS: Record<ItineraryIllustrationId, string> = {
   arrival: arrivalIllustration,
@@ -64,29 +65,53 @@ export function TimetableSection({
         <ol className="divide-y divide-[#CFA95B]/45">
           {events.map((item) => {
             const illustrationSrc = ITINERARY_ILLUSTRATIONS[item.illustration];
+            const isCeremony = item.illustration === 'ceremony';
 
             return (
               <li
                 key={`${inviteType}-${item.time}-${item.title.en}`}
-                className={item.dayBanner ? 'pt-6 pb-4 sm:pt-7 sm:pb-5' : 'py-4 sm:py-5'}
+                data-testid={isCeremony ? 'timetable-ceremony-row' : undefined}
+                className={`relative ${
+                  item.dayBanner
+                    ? 'pt-6 pb-4 sm:pt-7 sm:pb-5'
+                    : isCeremony
+                    ? 'py-6 sm:py-8'
+                    : 'py-4 sm:py-5'
+                }`}
               >
                 {item.dayBanner && (
-                  <p className="mb-3 text-[13px] sm:text-sm font-medium tracking-[0.16em] uppercase text-[#7A571A]">
+                  <p className="relative mb-3 text-[13px] sm:text-sm font-medium tracking-[0.16em] uppercase text-[#7A571A]">
                     {item.dayBanner[language]}
                   </p>
                 )}
-                <div className="grid grid-cols-[64px_1fr] sm:grid-cols-[76px_104px_1fr] lg:grid-cols-[84px_116px_1fr] gap-x-4 sm:gap-x-6 items-center">
+                <div className="relative grid grid-cols-[64px_1fr] sm:grid-cols-[76px_104px_1fr] lg:grid-cols-[84px_116px_1fr] gap-x-4 sm:gap-x-6 items-center">
                   <div
                     aria-hidden="true"
-                    className="flex items-center justify-center shrink-0"
+                    className="relative flex items-center justify-center shrink-0"
                   >
+                    {isCeremony && (
+                      <>
+                        <WatercolourFlourish
+                          variant="rings-splat"
+                          loading="eager"
+                          testId="flourish-ceremony-rings"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[114px] sm:w-[134px] lg:w-[148px] max-w-none h-auto opacity-88"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[82px] sm:w-[94px] lg:w-[102px] aspect-square rounded-full bg-[radial-gradient(circle,rgba(250,246,240,0.95)_0%,rgba(250,246,240,0.8)_42%,rgba(250,246,240,0.34)_64%,rgba(250,246,240,0)_82%)]"
+                        />
+                      </>
+                    )}
                     <img
                       src={illustrationSrc}
                       alt=""
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none"
+                      className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none ${
+                        isCeremony ? 'contrast-[1.24] saturate-[1.2]' : ''
+                      }`}
                     />
                   </div>
 

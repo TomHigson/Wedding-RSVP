@@ -11,6 +11,7 @@ import { BotanicalDivider } from './BotanicalParallax';
 import { CharacterScene } from './CharacterScene';
 import { DressCodeSection } from './DressCodeSection';
 import { GiftsSection } from './GiftsSection';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface FaqSectionProps {
   inviteType: InviteType;
@@ -60,14 +61,20 @@ export function FaqSection({
     <div data-testid="faq-view" className="relative">
       {/* FAQ View Header & Quiet Typographic Quick-Jump Index */}
       <section className="scroll-mt-20 max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-4">
-        <div className="text-center max-w-2xl mx-auto">
-          <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+        <div className="relative text-center max-w-2xl mx-auto">
+          <WatercolourFlourish
+            variant="ceremony-ribbon"
+            loading="eager"
+            testId="flourish-faq-header"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[58%] w-[110%] max-w-[680px] h-auto opacity-62 z-0"
+          />
+          <p className="relative z-10 text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
             {copy.faq.divider}
           </p>
-          <h1 className="mt-2.5 font-serif text-4xl sm:text-5xl text-[#2B211B]">
+          <h1 className="relative z-10 mt-2.5 font-serif text-4xl sm:text-5xl text-[#2B211B]">
             {copy.faq.heading}
           </h1>
-          <p className="mt-3.5 text-[15.5px] sm:text-[16.5px] leading-relaxed text-[#3E3128]">
+          <p className="relative z-10 mt-3.5 text-[15.5px] sm:text-[16.5px] leading-relaxed text-[#3E3128]">
             {copy.faq.intro}
           </p>
 
@@ -184,21 +191,28 @@ export function FaqSection({
           </div>
 
           {/* Right booking instructions card */}
-          <div className="lg:col-span-5 bg-[#FDFBF7]/95 gold-card-frame rounded-xl p-6 sm:p-8">
-            <h3 className="font-serif text-2xl sm:text-[1.6rem] text-[#7E2326]">
+          <div className="relative overflow-hidden lg:col-span-5 bg-[#FDFBF7]/95 gold-card-frame rounded-xl p-6 sm:p-8">
+            <h3 className="relative z-10 font-serif text-2xl sm:text-[1.6rem] text-[#7E2326]">
               {copy.faq.stayBookingNoteHeading}
             </h3>
-            <p className="mt-3 text-[15.5px] leading-[1.72] text-[#2B211B]">
+            <p className="relative z-10 mt-3 text-[15.5px] leading-[1.72] text-[#2B211B]">
               {copy.faq.stayBookingNote}
             </p>
-            <div className="mt-6 pt-5 border-t border-[#CFA95B]/45">
-              <button
-                type="button"
-                onClick={() => onNavigateView('rsvp')}
-                className="w-full sm:w-auto inline-flex items-center justify-center min-h-[46px] px-6 py-3 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md ring-1 ring-[#CFA95B]/60 transition-colors cursor-pointer shadow-xs"
-              >
-                {copy.faq.stayRsvpCta}
-              </button>
+            <div className="relative z-10 mt-6 pt-5 border-t border-[#CFA95B]/45">
+              <div className="relative inline-flex items-center justify-center w-full sm:w-auto">
+                <WatercolourFlourish
+                  variant="cta-sweep"
+                  testId="flourish-faq-stay-cta"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[325px] sm:w-[375px] max-w-[122%] h-auto opacity-92 z-0"
+                />
+                <button
+                  type="button"
+                  onClick={() => onNavigateView('rsvp')}
+                  className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center min-h-[46px] px-6 py-3 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] rounded-md ring-1 ring-[#CFA95B]/60 transition-colors cursor-pointer shadow-xs"
+                >
+                  {copy.faq.stayRsvpCta}
+                </button>
+              </div>
             </div>
           </div>
         </div>

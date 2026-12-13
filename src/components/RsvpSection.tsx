@@ -49,6 +49,7 @@ import { resolveRsvpReactionState } from '../utils/characterScenes';
 import { BotanicalDivider } from './BotanicalParallax';
 import { CharacterScene } from './CharacterScene';
 import { RsvpCharacterReaction } from './RsvpCharacterReaction';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface RsvpSectionProps {
   guest: GuestRecord;
@@ -1152,23 +1153,30 @@ export function RsvpSection({
           )}
 
           {/* Submit / Update CTA */}
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-[13.5px] sm:text-sm leading-relaxed text-[#5A4A3D]">
+          <div className="pt-5 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <p className="relative z-10 text-[13.5px] sm:text-sm leading-relaxed text-[#5A4A3D]">
               {isPreviewMode
                 ? copy.rsvp.previewFooterNote
                 : copy.rsvp.liveFooterNote}
             </p>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="min-h-[46px] px-8 py-3.5 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
-            >
-              {isSubmitting
-                ? copy.rsvp.submittingButton
-                : hasUpdatedOnce
-                ? copy.rsvp.updateButton
-                : copy.rsvp.submitButton}
-            </button>
+            <div className="relative inline-flex items-center justify-center shrink-0 sm:mr-8">
+              <WatercolourFlourish
+                variant="cta-sweep"
+                testId="flourish-rsvp-submit"
+                className="absolute top-1/2 left-1/2 -translate-x-[53%] -translate-y-1/2 w-[255px] sm:w-[268px] max-w-[84vw] h-auto scale-y-[1.12] opacity-95 z-0"
+              />
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="relative z-10 w-full sm:w-auto min-h-[46px] px-8 py-3.5 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+              >
+                {isSubmitting
+                  ? copy.rsvp.submittingButton
+                  : hasUpdatedOnce
+                  ? copy.rsvp.updateButton
+                  : copy.rsvp.submitButton}
+              </button>
+            </div>
           </div>
         </form>
       )}

@@ -77,30 +77,30 @@ export function CountdownSection({ language }: CountdownSectionProps) {
       aria-label={copy.countdown.ariaLabel}
       className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-6 sm:py-8"
     >
-      <div className="bg-[#FDFBF7]/94 gold-card-frame rounded-xl px-5 sm:px-10 py-8 sm:py-10 text-center">
-        <p className="text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+      <div className="relative overflow-hidden bg-[#FDFBF7]/94 gold-card-frame rounded-xl px-5 sm:px-10 py-8 sm:py-10 text-center">
+        <p className="relative z-10 text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
           {copy.countdown.kicker}
         </p>
 
         {remaining.isComplete ? (
           <p
-            className={`mt-4 font-serif ${
+            className={`relative z-10 mt-4 font-serif ${
               language === 'yue' ? 'not-italic' : 'italic'
             } text-3xl sm:text-4xl text-[#7E2326]`}
           >
             {copy.countdown.arrived}
           </p>
         ) : (
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-0 sm:divide-x divide-[#CFA95B]/55">
+          <div className="relative z-10 mt-6 grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-0 sm:divide-x divide-[#CFA95B]/55">
             {units.map((unit) => (
               <div
                 key={unit.id}
                 data-testid={`countdown-${unit.id}`}
-                className="flex flex-col items-center justify-center px-3"
+                className="flex flex-col items-center justify-center px-3 py-2"
               >
                 <span
                   className={`font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-none tabular-nums ${
-                    unit.accent ? 'gold-foil-text font-medium' : 'text-[#2B211B]'
+                    unit.accent ? 'gold-foil-text' : 'text-[#2B211B]'
                   }`}
                 >
                   {unit.value}

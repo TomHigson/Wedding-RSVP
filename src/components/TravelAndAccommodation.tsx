@@ -6,6 +6,7 @@ import {
 } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
 import { CharacterScene } from './CharacterScene';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface TravelAndAccommodationProps {
   language: LanguageCode;
@@ -28,7 +29,7 @@ export function TravelAndAccommodation({
       <BotanicalDivider label={copy.travel.divider} />
 
       <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        <div className="lg:col-span-5">
+        <div className="relative lg:col-span-5">
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.16] text-[#2B211B]">
             {copy.travel.heading}
           </h2>
@@ -46,16 +47,28 @@ export function TravelAndAccommodation({
 
         {/* Embedded Google Maps iframe + directions */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 bg-[#E7DCC7] shadow-xs">
-            <iframe
-              title={copy.travel.mapTitle}
-              src={WEDDING_CONFIG.venue.mapEmbedUrl}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full border-0"
+          <div className="relative">
+            <WatercolourFlourish
+              variant="gallery-splodge"
+              testId="flourish-travel-map-top"
+              className="absolute -top-9 -right-7 sm:-top-11 sm:-right-10 w-[200px] sm:w-[260px] max-w-[60vw] h-auto opacity-78 rotate-6 z-0"
             />
+            <WatercolourFlourish
+              variant="portrait-bloom"
+              testId="flourish-travel-map-bottom"
+              className="absolute -bottom-8 -left-6 sm:-bottom-10 sm:-left-10 w-[195px] sm:w-[250px] max-w-[58vw] h-auto opacity-74 -scale-x-100 -rotate-6 z-0"
+            />
+            <div className="relative z-10 w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#CFA95B] ring-1 ring-[#DFBE72]/35 bg-[#E7DCC7] shadow-xs">
+              <iframe
+                title={copy.travel.mapTitle}
+                src={WEDDING_CONFIG.venue.mapEmbedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-full border-0"
+              />
+            </div>
           </div>
-          <div className="flex items-center justify-end text-[15px]">
+          <div className="relative z-10 flex items-center justify-end text-[15px]">
             <a
               href={WEDDING_CONFIG.venue.directionsUrl}
               target="_blank"

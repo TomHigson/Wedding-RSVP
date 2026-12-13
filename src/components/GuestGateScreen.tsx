@@ -3,6 +3,7 @@ import { KeyRound } from 'lucide-react';
 import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 export type GateErrorCode =
   | 'empty'
@@ -89,23 +90,33 @@ export function GuestGateScreen({
   return (
     <main className="relative z-10 min-h-screen flex items-center justify-center px-5 sm:px-8 py-20">
       <div className="w-full max-w-lg text-center">
-        <p className="text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
-          {WEDDING_CONFIG.hero.kicker[language]}
-        </p>
+        <div className="relative">
+          <div className="relative inline-block">
+            <WatercolourFlourish
+              variant="portrait-bloom"
+              loading="eager"
+              testId="flourish-gate-title"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[54%] w-[300px] sm:w-[390px] max-w-[90vw] h-auto scale-y-[0.58] opacity-76 z-0"
+            />
+            <p className="relative z-10 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+              {WEDDING_CONFIG.hero.kicker[language]}
+            </p>
 
-        <h1 className="mt-3.5 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">
-          Thomas{' '}
-          <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
-          Tiffany
-        </h1>
+            <h1 className="relative z-10 mt-3.5 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">
+              Thomas{' '}
+              <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
+              Tiffany
+            </h1>
+          </div>
 
-        <p className="mt-4 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
-          {copy.gate.invitationLine}
-        </p>
+          <p className="relative z-10 mt-5 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
+            {copy.gate.invitationLine}
+          </p>
 
-        <p className="mt-4 font-serif text-[1.25rem] sm:text-[1.45rem] font-normal leading-snug text-[#2B211B]">
-          {WEDDING_CONFIG.date.displayLong[language]}
-        </p>
+          <p className="relative z-10 mt-4 font-serif text-[1.25rem] sm:text-[1.45rem] font-normal leading-snug text-[#2B211B]">
+            {WEDDING_CONFIG.date.displayLong[language]}
+          </p>
+        </div>
 
         <div className="my-8">
           <BotanicalDivider />
@@ -130,8 +141,8 @@ export function GuestGateScreen({
               {copy.gate.loadingUrl}
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-3.5" noValidate>
-              <div>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+              <div className="relative z-20">
                 <label
                   htmlFor="guest-invitation-code"
                   className="block text-[13px] font-semibold tracking-wider uppercase text-[#7A571A] mb-2"
@@ -152,17 +163,24 @@ export function GuestGateScreen({
                   placeholder={copy.gate.inputPlaceholder}
                   autoComplete="off"
                   autoFocus
-                  className="w-full px-4 py-3 text-base sm:text-[15px] bg-[#FAF6EE] border border-[#CFA95B]/90 rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] focus:border-[#7A571A] focus:outline-none"
+                  className="relative z-20 w-full px-4 py-3 text-base sm:text-[15px] bg-[#FFFCF7] border border-[#C8A352] rounded-md text-[#2B211B] placeholder:text-[#6D5B4B] shadow-[0_2px_6px_rgba(43,33,27,0.06),inset_0_1px_2px_rgba(43,33,27,0.04)] focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none"
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={verifyingCode}
-                className="w-full min-h-[46px] py-3.5 px-6 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors cursor-pointer shadow-xs"
-              >
-                {verifyingCode ? copy.gate.checkingButton : copy.gate.submitButton}
-              </button>
+              <div className="relative z-10 pt-1.5 flex justify-center">
+                <WatercolourFlourish
+                  variant="cta-sweep"
+                  testId="flourish-gate-cta"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[46%] w-[330px] sm:w-[410px] max-w-[110%] h-auto scale-y-[0.74] opacity-88 z-0"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyingCode}
+                  className="relative z-10 w-full min-h-[46px] py-3.5 px-6 text-[15px] font-medium text-[#FAF6EC] bg-[#7E2326] hover:bg-[#631A1D] disabled:opacity-60 rounded-md ring-1 ring-[#CFA95B]/60 transition-colors cursor-pointer shadow-xs"
+                >
+                  {verifyingCode ? copy.gate.checkingButton : copy.gate.submitButton}
+                </button>
+              </div>
 
               {activeError && (
                 <p

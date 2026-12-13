@@ -18,6 +18,7 @@ import {
   type PlannedBentoTile,
 } from '../utils/galleryManifest';
 import { GalleryPhotoFrame } from './GalleryPhotoFrame';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface GalleryChapterGridProps {
   group: GalleryCategoryGroup;
@@ -130,6 +131,9 @@ export function GalleryChapterGrid({
               .filter(Boolean)
               .join(' — ');
 
+            const mirrorSplodges = (groupIndex + indexInGroup) % 2 === 1;
+            const showFeatureSplodge = !isHero && (isWide || isTall);
+
             return (
               <motion.div
                 key={photo.id}
@@ -145,8 +149,48 @@ export function GalleryChapterGrid({
                     : Math.min(indexInGroup * 0.024, 0.14),
                   ease: TILE_EASE,
                 }}
-                className={spanClasses}
+                className={`relative ${spanClasses}`}
               >
+                {/* Decorative wet-on-wet watercolour washes peeking around larger gallery showcase photographs */}
+                {isHero && (
+                  <>
+                    <WatercolourFlourish
+                      variant="gallery-splodge"
+                      testId={`flourish-gallery-hero-primary-${photo.id}`}
+                      className={`absolute pointer-events-none h-auto w-[210px] sm:w-[270px] lg:w-[310px] max-w-none opacity-92 sm:opacity-95 z-0 ${
+                        mirrorSplodges
+                          ? '-top-10 sm:-top-14 -right-10 sm:-right-16 rotate-12'
+                          : '-top-10 sm:-top-14 -left-10 sm:-left-16 -rotate-12 -scale-x-100'
+                      }`}
+                    />
+                    <WatercolourFlourish
+                      variant={mirrorSplodges ? 'rings-splat' : 'portrait-bloom'}
+                      testId={`flourish-gallery-hero-secondary-${photo.id}`}
+                      className={`absolute pointer-events-none h-auto max-w-none opacity-88 sm:opacity-92 z-0 ${
+                        mirrorSplodges
+                          ? '-bottom-10 sm:-bottom-14 -left-9 sm:-left-14 w-[175px] sm:w-[225px] lg:w-[250px] -rotate-12'
+                          : '-bottom-10 sm:-bottom-14 -right-10 sm:-right-16 w-[205px] sm:w-[260px] lg:w-[295px] rotate-6'
+                      }`}
+                    />
+                  </>
+                )}
+
+                {showFeatureSplodge && (
+                  <WatercolourFlourish
+                    variant={mirrorSplodges ? 'gallery-splodge' : 'rings-splat'}
+                    testId={`flourish-gallery-feature-${photo.id}`}
+                    className={`absolute pointer-events-none h-auto max-w-none opacity-86 sm:opacity-90 z-0 ${
+                      isTall
+                        ? mirrorSplodges
+                          ? '-bottom-9 -right-10 w-[195px] sm:w-[240px] rotate-6'
+                          : '-top-9 -left-9 w-[165px] sm:w-[205px] -rotate-12'
+                        : mirrorSplodges
+                        ? '-top-9 -left-10 w-[200px] sm:w-[250px] -rotate-6 -scale-x-100'
+                        : '-bottom-9 -right-9 w-[170px] sm:w-[210px] rotate-12'
+                    }`}
+                  />
+                )}
+
                 <GalleryPhotoFrame
                   variant={layout.desktopVariant}
                   hasCaption={Boolean(displayCaption)}

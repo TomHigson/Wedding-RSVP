@@ -80,7 +80,7 @@ export function GalleryPhotoFrame({
       data-tile-variant={variant}
       onClick={onClick}
       aria-label={accessibleLabel}
-      className="group relative block w-full h-full text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7A571A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F0] drop-shadow-[0_3px_10px_rgba(122,87,26,0.10)] hover:drop-shadow-[0_7px_18px_rgba(122,87,26,0.18)] hover:-translate-y-[2px] transition-[filter,transform] duration-300 ease-out"
+      className="group relative z-10 block w-full h-full text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7A571A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F0] drop-shadow-[0_3px_10px_rgba(122,87,26,0.10)] hover:drop-shadow-[0_7px_18px_rgba(122,87,26,0.18)] hover:-translate-y-[2px] transition-[filter,transform] duration-300 ease-out"
     >
       {/* Subtle warm cotton-paper mat behind the double gold hairline */}
       <div

@@ -5,6 +5,7 @@ import {
   type GuestRecord,
   type LanguageCode,
 } from '../data/weddingData';
+import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface HeroSectionProps {
   guest: GuestRecord;
@@ -27,22 +28,31 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
       className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-9 sm:pt-12 pb-8 sm:pb-10 scroll-mt-20"
     >
       {/* Centred fine-stationery header */}
-      <div className="text-center max-w-2xl mx-auto">
-        <p className="text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
-          {WEDDING_CONFIG.hero.kicker[language]}
-        </p>
+      <div className="relative text-center max-w-2xl mx-auto">
+        <div className="relative inline-block">
+          <WatercolourFlourish
+            variant="portrait-bloom"
+            loading="eager"
+            testId="flourish-hero-title"
+            className="absolute top-1/2 left-1/2 -translate-x-[51%] -translate-y-[54%] w-[290px] sm:w-[390px] lg:w-[435px] max-w-[92vw] h-auto scale-y-[0.56] opacity-82 sm:opacity-86 z-0"
+          />
 
-        <h1 className="mt-3.5 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
-          Thomas{' '}
-          <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
-          Tiffany
-        </h1>
+          <p className="relative z-10 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium">
+            {WEDDING_CONFIG.hero.kicker[language]}
+          </p>
 
-        <p className="mt-4 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
+          <h1 className="relative z-10 mt-3.5 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">
+            Thomas{' '}
+            <span className="italic gold-foil-text pr-0.5">&amp;</span>{' '}
+            Tiffany
+          </h1>
+        </div>
+
+        <p className="relative z-10 mt-5 sm:mt-6 text-[12.5px] sm:text-sm tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#7A571A] font-medium text-balance">
           {copy.gate.invitationLine}
         </p>
 
-        <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-x-3 gap-y-0.5 font-serif text-[1.25rem] sm:text-[1.45rem] font-normal leading-snug text-[#2B211B]">
+        <div className="relative z-10 mt-4 flex flex-col sm:flex-row items-center justify-center gap-x-3 gap-y-0.5 font-serif text-[1.25rem] sm:text-[1.45rem] font-normal leading-snug text-[#2B211B]">
           <span className="whitespace-nowrap">
             {WEDDING_CONFIG.date.displayLong[language]}
           </span>
@@ -82,9 +92,9 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
           </div>
         )}
         <figcaption
-          className={`mt-1.5 text-[15px] font-serif ${
+          className={`mt-2.5 text-[1.0625rem] sm:text-[1.15rem] leading-snug tracking-[0.01em] font-serif font-medium ${
             language === 'yue' ? 'not-italic' : 'italic'
-          } text-[#7A571A] text-center`}
+          } text-[#4A3828] text-center`}
         >
           {copy.hero.estateCaption}
         </figcaption>
@@ -100,14 +110,21 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
         <span className="gold-foil-rule flex-1" />
       </div>
 
-      {/* Personal note from the couple */}
-      <p
-        className={`mt-4 sm:mt-5 max-w-2xl mx-auto text-center font-serif ${
-          language === 'yue' ? 'not-italic' : 'italic'
-        } text-[1.18rem] sm:text-[1.32rem] leading-relaxed text-[#3E3128]`}
-      >
-        {copy.hero.personalNote}
-      </p>
+      {/* Personal note from the couple accented by an airy watercolour ribbon */}
+      <div className="relative mt-4 sm:mt-5 max-w-2xl mx-auto text-center">
+        <WatercolourFlourish
+          variant="ceremony-ribbon"
+          testId="flourish-hero-note"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[108%] max-w-[690px] h-auto opacity-62 z-0"
+        />
+        <p
+          className={`relative z-10 font-serif ${
+            language === 'yue' ? 'not-italic' : 'italic'
+          } text-[1.18rem] sm:text-[1.32rem] leading-relaxed text-[#3E3128]`}
+        >
+          {copy.hero.personalNote}
+        </p>
+      </div>
 
       {/* Full-width editorial summary strip below hero */}
       <div className="mt-7 sm:mt-8">

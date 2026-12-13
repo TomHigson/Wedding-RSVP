@@ -220,20 +220,37 @@ export function hydrateRsvpFormFromResponses(params: {
     };
   }
 
-  const attendingRow = rows.find((r) => r.attending === 'Yes');
+  const attendingRows = rows.filter((r) => r.attending === 'Yes');
+  const stayingRow =
+    attendingRows.find((r) => r.staying_overnight === 'Yes') ??
+    attendingRows[0];
   let stayingOvernight: OvernightSelection = '';
   let roomsNeeded = 1;
   let roomRequests = '';
 
-  if (attendingRow) {
-    if (attendingRow.staying_overnight === 'Yes') {
+  if (stayingRow) {
+    if (stayingRow.staying_overnight === 'Yes') {
       stayingOvernight = 'Yes';
-      const parsedRooms = Number.parseInt(attendingRow.rooms_needed, 10);
-      if (Number.isInteger(parsedRooms) && parsedRooms >= 1 && parsedRooms <= 3) {
-        roomsNeeded = parsedRooms;
+      const rowWithRooms = attendingRows.find(
+        (r) => r.rooms_needed.trim().length > 0
+      );
+      if (rowWithRooms) {
+        const parsedRooms = Number.parseInt(rowWithRooms.rooms_needed, 10);
+        if (
+          Number.isInteger(parsedRooms) &&
+          parsedRooms >= 1 &&
+          parsedRooms <= 3
+        ) {
+          roomsNeeded = parsedRooms;
+        }
       }
-      roomRequests = attendingRow.room_requests.trim();
-    } else if (attendingRow.staying_overnight === 'No') {
+      const rowWithRoomRequests = attendingRows.find(
+        (r) => r.room_requests.trim().length > 0
+      );
+      if (rowWithRoomRequests) {
+        roomRequests = rowWithRoomRequests.room_requests.trim();
+      }
+    } else if (stayingRow.staying_overnight === 'No') {
       stayingOvernight = 'No';
     }
   }
@@ -539,9 +556,14 @@ export function buildRsvpPayload(params: {
     ? (params.accommodation?.room_requests ?? '').trim()
     : '';
 
-  const responses: RsvpResponseRow[] = params.members.map((member) => {
+  const firstAttendingIndex = params.members.findIndex(
+    (member) => member.attending === 'Yes'
+  );
+
+  const responses: RsvpResponseRow[] = params.members.map((member, index) => {
     const attending: 'Yes' | 'No' = member.attending === 'Yes' ? 'Yes' : 'No';
     const isAttending = attending === 'Yes';
+    const isPrimaryAttending = isAttending && index === firstAttendingIndex;
     const dietary_requirements = isAttending
       ? buildDietaryString(member.dietaryTags, member.dietaryCustom)
       : 'N/A';
@@ -557,8 +579,9 @@ export function buildRsvpPayload(params: {
       attending,
       dietary_requirements,
       staying_overnight,
-      rooms_needed: isAttending && partyStaying ? partyRoomsNeeded : '',
-      room_requests: isAttending && partyStaying ? partyRoomRequests : '',
+      rooms_needed: isPrimaryAttending && partyStaying ? partyRoomsNeeded : '',
+      room_requests:
+        isPrimaryAttending && partyStaying ? partyRoomRequests : '',
       update_emails: mergedEmails,
       notes: trimmedNotes,
     };

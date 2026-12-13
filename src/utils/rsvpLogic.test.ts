@@ -233,6 +233,68 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
   assert.equal(notStayingPayload.responses[0].room_requests, '');
   assert.equal(notStayingPayload.responses[0].dietary_requirements, 'None');
   assert.equal(notStayingPayload.responses[0].update_emails, '');
+
+  // When multiple guests in one party attend and stay overnight, rooms_needed & room_requests
+  // are recorded only on the first attending guest so the sheet column sums cleanly.
+  const coupleStayingPayload = buildRsvpPayload({
+    guestId: 'COUPLE-01',
+    sharedNotes: '',
+    accommodation: {
+      staying_overnight: 'Yes',
+      rooms_needed: 1,
+      room_requests: 'Quieter room please',
+    },
+    members: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+      {
+        guest_name: 'Oliver Hargreaves',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+    ],
+  });
+  assert.equal(coupleStayingPayload.responses[0].staying_overnight, 'Yes');
+  assert.equal(coupleStayingPayload.responses[0].rooms_needed, '1');
+  assert.equal(coupleStayingPayload.responses[0].room_requests, 'Quieter room please');
+  assert.equal(coupleStayingPayload.responses[1].staying_overnight, 'Yes');
+  assert.equal(coupleStayingPayload.responses[1].rooms_needed, '');
+  assert.equal(coupleStayingPayload.responses[1].room_requests, '');
+
+  // If the first guest declines and the second attends, the second guest carries the room count.
+  const secondAttendingPayload = buildRsvpPayload({
+    guestId: 'COUPLE-02',
+    sharedNotes: '',
+    accommodation: {
+      staying_overnight: 'Yes',
+      rooms_needed: 1,
+      room_requests: 'Ground floor',
+    },
+    members: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'No',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+      {
+        guest_name: 'Oliver Hargreaves',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
+    ],
+  });
+  assert.equal(secondAttendingPayload.responses[0].staying_overnight, 'N/A');
+  assert.equal(secondAttendingPayload.responses[0].rooms_needed, '');
+  assert.equal(secondAttendingPayload.responses[1].staying_overnight, 'Yes');
+  assert.equal(secondAttendingPayload.responses[1].rooms_needed, '1');
+  assert.equal(secondAttendingPayload.responses[1].room_requests, 'Ground floor');
 });
 
 test('generateWeddingIcs creates valid calendar content for all-day and evening guests', () => {
@@ -500,6 +562,38 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
   assert.equal(hydrated.roomRequests, 'Ground floor if possible');
   assert.deepEqual(hydrated.additionalEmails, ['oliver@example.com']);
   assert.equal(hydrated.sharedNotes, 'Cannot wait to celebrate!');
+
+  // Hydration still recovers rooms_needed and room_requests if stored on the second attending row
+  const hydratedFromSecondRow = hydrateRsvpFormFromResponses({
+    membersList: ['Eleanor Hargreaves', 'Oliver Hargreaves'],
+    knownEmails: [],
+    knownDietaryTags: known,
+    previousResponses: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietary_requirements: 'None',
+        staying_overnight: 'Yes',
+        rooms_needed: '',
+        room_requests: '',
+        update_emails: '',
+        notes: '',
+      },
+      {
+        guest_name: 'Oliver Hargreaves',
+        attending: 'Yes',
+        dietary_requirements: 'None',
+        staying_overnight: 'Yes',
+        rooms_needed: '1',
+        room_requests: 'Away from music',
+        update_emails: '',
+        notes: '',
+      },
+    ],
+  });
+  assert.equal(hydratedFromSecondRow.stayingOvernight, 'Yes');
+  assert.equal(hydratedFromSecondRow.roomsNeeded, 1);
+  assert.equal(hydratedFromSecondRow.roomRequests, 'Away from music');
 });
 
 test('fetchGuestById parses previous_responses and localizes errors in Cantonese', async () => {

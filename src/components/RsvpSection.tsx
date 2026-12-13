@@ -532,13 +532,21 @@ export function RsvpSection({
             </ul>
 
             {(() => {
-              const attendingRow = submittedPayload.responses.find(
+              const attendingRows = submittedPayload.responses.filter(
                 (r) => r.attending === 'Yes'
               );
-              if (!attendingRow) return null;
+              if (attendingRows.length === 0) return null;
 
-              const isStaying = attendingRow.staying_overnight === 'Yes';
-              const parsedRooms = Number(attendingRow.rooms_needed);
+              const isStaying = attendingRows.some(
+                (r) => r.staying_overnight === 'Yes'
+              );
+              const roomsValue =
+                attendingRows.find((r) => r.rooms_needed.trim().length > 0)
+                  ?.rooms_needed ?? '';
+              const roomRequestsValue =
+                attendingRows.find((r) => r.room_requests.trim().length > 0)
+                  ?.room_requests ?? '';
+              const parsedRooms = Number(roomsValue);
               const roomUnit =
                 parsedRooms === 1
                   ? copy.rsvp.summaryRoomsSingular
@@ -551,15 +559,15 @@ export function RsvpSection({
                       {copy.rsvp.summaryOvernightLabel}{' '}
                     </span>
                     {isStaying
-                      ? `${copy.rsvp.summaryYes} · ${attendingRow.rooms_needed} ${roomUnit}`
+                      ? `${copy.rsvp.summaryYes} · ${roomsValue} ${roomUnit}`
                       : copy.rsvp.summaryNotStaying}
                   </div>
-                  {isStaying && attendingRow.room_requests && (
+                  {isStaying && roomRequestsValue && (
                     <div>
                       <span className="font-semibold text-[#2B211B]">
                         {copy.rsvp.summaryRoomRequestsLabel}{' '}
                       </span>
-                      {attendingRow.room_requests}
+                      {roomRequestsValue}
                     </div>
                   )}
                 </div>

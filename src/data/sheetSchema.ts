@@ -113,14 +113,14 @@ export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
         key: 'rooms_needed',
         label: 'Rooms Needed',
         description:
-          'Number of rooms requested by the party at the £120 wedding guest rate',
+          'Number of rooms requested by the party at the £120 wedding guest rate (recorded once per party on the first attending guest so totals sum accurately)',
         example: '1',
       },
       {
         key: 'room_requests',
         label: 'Room Requests',
         description:
-          'Optional room preferences (e.g. quieter room away from music, extra beds)',
+          'Optional room preferences recorded once per party on the first attending guest (e.g. quieter room away from music, extra beds)',
         example: 'Away from the music (quieter room), 1 additional bed',
       },
       {

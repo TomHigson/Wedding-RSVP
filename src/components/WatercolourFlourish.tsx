@@ -5,6 +5,8 @@ import portraitBloomImg from '../assets/flourishes/portrait-bloom.webp';
 import marginSprayImg from '../assets/flourishes/margin-spray.webp';
 import ringsSplatImg from '../assets/flourishes/rings-splat.webp';
 import gallerySplodgeImg from '../assets/flourishes/gallery-splodge.webp';
+import titleWashWideImg from '../assets/flourishes/title-wash-wide.webp';
+import titleWashMobileImg from '../assets/flourishes/title-wash-mobile.webp';
 import {
   getWatercolourFlourishMeta,
   type WatercolourFlourishVariant,
@@ -18,6 +20,8 @@ const FLOURISH_SOURCES: Record<WatercolourFlourishVariant, string> = {
   'margin-spray': marginSprayImg,
   'rings-splat': ringsSplatImg,
   'gallery-splodge': gallerySplodgeImg,
+  'title-wash-wide': titleWashWideImg,
+  'title-wash-mobile': titleWashMobileImg,
 };
 
 interface WatercolourFlourishProps {

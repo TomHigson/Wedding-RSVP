@@ -35,10 +35,16 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
 
         <div className="relative inline-block mt-3.5">
           <WatercolourFlourish
-            variant="portrait-bloom"
+            variant="title-wash-mobile"
+            loading="eager"
+            testId="flourish-hero-title-mobile"
+            className="sm:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[47%] w-[216px] max-w-[70vw] h-auto opacity-78 z-0"
+          />
+          <WatercolourFlourish
+            variant="title-wash-wide"
             loading="eager"
             testId="flourish-hero-title"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[540px] lg:w-[630px] max-w-[94vw] h-auto scale-y-[0.74] sm:scale-y-[0.40] lg:scale-y-[0.36] opacity-82 sm:opacity-86 z-0"
+            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[490px] lg:w-[560px] max-w-[92vw] h-auto opacity-78 z-0"
           />
 
           <h1 className="relative z-10 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">

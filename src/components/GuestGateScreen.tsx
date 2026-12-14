@@ -97,10 +97,16 @@ export function GuestGateScreen({
 
           <div className="relative inline-block mt-3.5">
             <WatercolourFlourish
-              variant="portrait-bloom"
+              variant="title-wash-mobile"
+              loading="eager"
+              testId="flourish-gate-title-mobile"
+              className="sm:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[47%] w-[216px] max-w-[70vw] h-auto opacity-76 z-0"
+            />
+            <WatercolourFlourish
+              variant="title-wash-wide"
               loading="eager"
               testId="flourish-gate-title"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[540px] max-w-[94vw] h-auto scale-y-[0.74] sm:scale-y-[0.40] opacity-78 z-0"
+              className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] max-w-[92vw] h-auto opacity-76 z-0"
             />
 
             <h1 className="relative z-10 font-serif text-5xl sm:text-6xl font-normal leading-[1.05] tracking-tight text-[#2B211B]">

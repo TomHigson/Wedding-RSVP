@@ -28,6 +28,6 @@ test('all watercolour flourish WebP assets exist on disk with no orphaned files'
     .filter((f) => f.endsWith('.webp'))
     .sort();
 
-  assert.equal(expectedFiles.size, 7);
+  assert.equal(expectedFiles.size, 9);
   assert.deepEqual(actualFiles, Array.from(expectedFiles).sort());
 });

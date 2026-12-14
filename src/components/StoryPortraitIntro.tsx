@@ -260,10 +260,10 @@ export function StoryPortraitIntro({ language }: StoryPortraitIntroProps) {
         {/* Delicate brushed-gold ampersand bridging the two portraits on tablet & desktop */}
         <div
           aria-hidden="true"
-          className="relative z-10 hidden sm:flex flex-col items-center justify-center pb-7 shrink-0"
+          className="relative z-20 hidden sm:flex flex-col items-center justify-center pb-7 shrink-0 w-7 lg:w-8 overflow-visible"
         >
           <span className="w-px h-7 bg-gradient-to-b from-transparent via-[#CFA95B]/75 to-transparent" />
-          <span className="my-1.5 font-serif italic text-3xl lg:text-[2.15rem] gold-foil-text leading-none px-0.5">
+          <span className="my-1 font-serif italic text-5xl lg:text-[3.75rem] gold-foil-text leading-none px-1.5 whitespace-nowrap">
             &amp;
           </span>
           <span className="w-px h-7 bg-gradient-to-b from-transparent via-[#CFA95B]/75 to-transparent" />

@@ -67,14 +67,22 @@ export function FaqSection({
             variant="ceremony-ribbon"
             loading="eager"
             testId="flourish-faq-header"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[58%] w-[110%] max-w-[680px] h-auto opacity-62 z-0"
+            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[58%] w-[110%] max-w-[680px] h-auto opacity-62 z-0"
           />
           <p className="relative z-10 text-[13px] sm:text-sm tracking-[0.2em] uppercase text-[#7A571A] font-medium">
             {copy.faq.divider}
           </p>
-          <h1 className="relative z-10 mt-2.5 font-serif text-4xl sm:text-5xl text-[#2B211B]">
-            {copy.faq.heading}
-          </h1>
+          <div className="relative mt-2.5">
+            <WatercolourFlourish
+              variant="ceremony-ribbon"
+              loading="eager"
+              testId="flourish-faq-header-mobile"
+              className="sm:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[112%] max-w-[360px] h-auto opacity-62 z-0"
+            />
+            <h1 className="relative z-10 font-serif text-4xl sm:text-5xl text-[#2B211B]">
+              {copy.faq.heading}
+            </h1>
+          </div>
           <p className="relative z-10 mt-3.5 text-[15.5px] sm:text-[16.5px] leading-relaxed text-[#3E3128]">
             {copy.faq.intro}
           </p>

@@ -5,7 +5,9 @@ export type WatercolourFlourishVariant =
   | 'portrait-bloom'
   | 'margin-spray'
   | 'rings-splat'
-  | 'gallery-splodge';
+  | 'gallery-splodge'
+  | 'title-wash-wide'
+  | 'title-wash-mobile';
 
 export interface WatercolourFlourishMeta {
   id: WatercolourFlourishVariant;
@@ -58,6 +60,18 @@ export const WATERCOLOUR_FLOURISHES: Readonly<
     filename: 'gallery-splodge.webp',
     width: 880,
     height: 670,
+  },
+  'title-wash-wide': {
+    id: 'title-wash-wide',
+    filename: 'title-wash-wide.webp',
+    width: 980,
+    height: 430,
+  },
+  'title-wash-mobile': {
+    id: 'title-wash-mobile',
+    filename: 'title-wash-mobile.webp',
+    width: 780,
+    height: 613,
   },
 };
 

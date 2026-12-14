@@ -56,6 +56,7 @@ export interface HydratedRsvpState {
   members: MemberFormState[];
   stayingOvernight: OvernightSelection;
   roomsNeeded: number;
+  roomRequestTags: string[];
   roomRequests: string;
   additionalEmails: string[];
   sharedNotes: string;
@@ -158,6 +159,44 @@ export function parseSavedDietaryString(
 }
 
 /**
+ * Splits a saved room_requests string back into known quick-tag values
+ * and freeform custom room request text.
+ */
+export function parseSavedRoomRequestsString(
+  raw: string | undefined,
+  knownTagValues: readonly string[]
+): { roomRequestTags: string[]; roomRequestsCustom: string } {
+  const cleaned = (raw ?? '').trim();
+  if (!cleaned || cleaned.toLowerCase() === 'n/a') {
+    return { roomRequestTags: [], roomRequestsCustom: '' };
+  }
+
+  const tagByLower = new Map<string, string>(
+    knownTagValues.map((tag) => [tag.toLowerCase(), tag])
+  );
+  const roomRequestTags: string[] = [];
+  const customParts: string[] = [];
+
+  for (const part of cleaned.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const matchedTag = tagByLower.get(trimmed.toLowerCase());
+    if (matchedTag) {
+      if (!roomRequestTags.includes(matchedTag)) {
+        roomRequestTags.push(matchedTag);
+      }
+    } else {
+      customParts.push(trimmed);
+    }
+  }
+
+  return {
+    roomRequestTags,
+    roomRequestsCustom: customParts.join(', '),
+  };
+}
+
+/**
  * Restores full RSVP form state from previously submitted response rows
  * (either returned by Google Apps Script or cached locally on the device).
  */
@@ -166,6 +205,7 @@ export function hydrateRsvpFormFromResponses(params: {
   knownEmails: readonly string[];
   previousResponses?: readonly RsvpResponseRow[] | null;
   knownDietaryTags: readonly string[];
+  knownRoomRequestTags?: readonly string[];
 }): HydratedRsvpState {
   const baseMembers = createInitialMemberStates([...params.membersList]);
   const rows = params.previousResponses ?? [];
@@ -176,6 +216,7 @@ export function hydrateRsvpFormFromResponses(params: {
       members: baseMembers,
       stayingOvernight: '',
       roomsNeeded: 1,
+      roomRequestTags: [],
       roomRequests: '',
       additionalEmails: [],
       sharedNotes: '',
@@ -214,6 +255,7 @@ export function hydrateRsvpFormFromResponses(params: {
       members: baseMembers,
       stayingOvernight: '',
       roomsNeeded: 1,
+      roomRequestTags: [],
       roomRequests: '',
       additionalEmails: [],
       sharedNotes: '',
@@ -226,6 +268,7 @@ export function hydrateRsvpFormFromResponses(params: {
     attendingRows[0];
   let stayingOvernight: OvernightSelection = '';
   let roomsNeeded = 1;
+  let roomRequestTags: string[] = [];
   let roomRequests = '';
 
   if (stayingRow) {
@@ -248,7 +291,17 @@ export function hydrateRsvpFormFromResponses(params: {
         (r) => r.room_requests.trim().length > 0
       );
       if (rowWithRoomRequests) {
-        roomRequests = rowWithRoomRequests.room_requests.trim();
+        const knownRoomTags = params.knownRoomRequestTags ?? [];
+        if (knownRoomTags.length > 0) {
+          const parsedRoomRequests = parseSavedRoomRequestsString(
+            rowWithRoomRequests.room_requests,
+            knownRoomTags
+          );
+          roomRequestTags = parsedRoomRequests.roomRequestTags;
+          roomRequests = parsedRoomRequests.roomRequestsCustom;
+        } else {
+          roomRequests = rowWithRoomRequests.room_requests.trim();
+        }
       }
     } else if (stayingRow.staying_overnight === 'No') {
       stayingOvernight = 'No';
@@ -273,6 +326,7 @@ export function hydrateRsvpFormFromResponses(params: {
     members,
     stayingOvernight,
     roomsNeeded,
+    roomRequestTags,
     roomRequests,
     additionalEmails,
     sharedNotes,
@@ -437,6 +491,25 @@ export function buildDietaryString(
     parts.push(cleanedCustom);
   }
   return parts.length > 0 ? parts.join(', ') : 'None';
+}
+
+/**
+ * Combines selected room request quick-tags and freeform room notes into a single string.
+ */
+export function buildRoomRequestsString(
+  selectedTags: string[],
+  customText: string
+): string {
+  const cleanedTags = selectedTags
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  const cleanedCustom = customText.trim();
+
+  const parts = [...cleanedTags];
+  if (cleanedCustom.length > 0) {
+    parts.push(cleanedCustom);
+  }
+  return parts.join(', ');
 }
 
 /**

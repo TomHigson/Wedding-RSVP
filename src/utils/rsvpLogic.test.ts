@@ -5,6 +5,7 @@ import {
   parseGuestMembers,
   normalizeGuestCode,
   buildDietaryString,
+  buildRoomRequestsString,
   validateRsvpForm,
   buildRsvpPayload,
   generateWeddingIcs,
@@ -16,6 +17,7 @@ import {
   computePostRsvpScrollTarget,
   isDevPreviewAllowed,
   parseSavedDietaryString,
+  parseSavedRoomRequestsString,
   hydrateRsvpFormFromResponses,
 } from './rsvpLogic';
 
@@ -594,6 +596,62 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
   assert.equal(hydratedFromSecondRow.stayingOvernight, 'Yes');
   assert.equal(hydratedFromSecondRow.roomsNeeded, 1);
   assert.equal(hydratedFromSecondRow.roomRequests, 'Away from music');
+
+  // Room request quick-tags and freeform text build and hydrate cleanly
+  const knownRoomTags = [
+    'Twin bed',
+    'Quieter room',
+    'Extra bed',
+    'Cot',
+    'Walk-in shower',
+    'Bringing a dog',
+  ];
+  const combinedRoomReq = buildRoomRequestsString(
+    ['Twin bed', 'Quieter room', 'Bringing a dog'],
+    'Ground floor if possible'
+  );
+  assert.equal(
+    combinedRoomReq,
+    'Twin bed, Quieter room, Bringing a dog, Ground floor if possible'
+  );
+  assert.equal(buildRoomRequestsString([], '   '), '');
+
+  const parsedRoomReq = parseSavedRoomRequestsString(
+    'twin bed, Walk-in shower, Near lift',
+    knownRoomTags
+  );
+  assert.deepEqual(parsedRoomReq.roomRequestTags, [
+    'Twin bed',
+    'Walk-in shower',
+  ]);
+  assert.equal(parsedRoomReq.roomRequestsCustom, 'Near lift');
+
+  const hydratedWithRoomTags = hydrateRsvpFormFromResponses({
+    membersList: ['Eleanor Hargreaves'],
+    knownEmails: [],
+    knownDietaryTags: known,
+    knownRoomRequestTags: knownRoomTags,
+    previousResponses: [
+      {
+        guest_name: 'Eleanor Hargreaves',
+        attending: 'Yes',
+        dietary_requirements: 'None',
+        staying_overnight: 'Yes',
+        rooms_needed: '1',
+        room_requests: 'Quieter room, Cot, Early check-in if available',
+        update_emails: '',
+        notes: '',
+      },
+    ],
+  });
+  assert.deepEqual(hydratedWithRoomTags.roomRequestTags, [
+    'Quieter room',
+    'Cot',
+  ]);
+  assert.equal(
+    hydratedWithRoomTags.roomRequests,
+    'Early check-in if available'
+  );
 });
 
 test('fetchGuestById parses previous_responses and localizes errors in Cantonese', async () => {

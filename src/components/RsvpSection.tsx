@@ -30,6 +30,7 @@ import {
   type LanguageCode,
 } from '../data/weddingData';
 import {
+  buildRoomRequestsString,
   buildRsvpPayload,
   computePostRsvpScrollTarget,
   generateWeddingIcs,
@@ -66,6 +67,10 @@ const KNOWN_DIETARY_TAG_VALUES = WEDDING_CONFIG.dietaryOptions.map(
   (opt) => opt.value
 );
 
+const KNOWN_ROOM_REQUEST_TAG_VALUES = WEDDING_CONFIG.roomRequestOptions.map(
+  (opt) => opt.value
+);
+
 function formatDietarySummary(raw: string, language: LanguageCode): string {
   if (language === 'en') return raw;
   if (raw === 'None') return '無特別要求';
@@ -80,6 +85,28 @@ function formatDietarySummary(raw: string, language: LanguageCode): string {
     .map((part) => {
       const trimmed = part.trim();
       return lookup.get(trimmed) ?? trimmed;
+    })
+    .join('、');
+}
+
+function formatRoomRequestsSummary(
+  raw: string,
+  language: LanguageCode
+): string {
+  if (language === 'en') return raw;
+
+  const lookup = new Map<string, string>(
+    WEDDING_CONFIG.roomRequestOptions.map((opt) => [
+      opt.value.toLowerCase(),
+      opt.label.yue,
+    ])
+  );
+
+  return raw
+    .split(',')
+    .map((part) => {
+      const trimmed = part.trim();
+      return lookup.get(trimmed.toLowerCase()) ?? trimmed;
     })
     .join('、');
 }
@@ -113,6 +140,7 @@ export function RsvpSection({
       knownEmails,
       previousResponses: savedRows,
       knownDietaryTags: KNOWN_DIETARY_TAG_VALUES,
+      knownRoomRequestTags: KNOWN_ROOM_REQUEST_TAG_VALUES,
     });
   }, [guest.guest_id, guest.members, knownEmails, previousResponses]);
 
@@ -124,6 +152,9 @@ export function RsvpSection({
   );
   const [roomsNeeded, setRoomsNeeded] = useState<number>(
     () => initialHydrated.roomsNeeded
+  );
+  const [roomRequestTags, setRoomRequestTags] = useState<string[]>(
+    () => initialHydrated.roomRequestTags
   );
   const [roomRequests, setRoomRequests] = useState<string>(
     () => initialHydrated.roomRequests
@@ -227,11 +258,13 @@ export function RsvpSection({
       knownEmails: parseEmailList(guest.email),
       previousResponses: savedRows,
       knownDietaryTags: KNOWN_DIETARY_TAG_VALUES,
+      knownRoomRequestTags: KNOWN_ROOM_REQUEST_TAG_VALUES,
     });
 
     setMembers(hydrated.members);
     setStayingOvernight(hydrated.stayingOvernight);
     setRoomsNeeded(hydrated.roomsNeeded);
+    setRoomRequestTags(hydrated.roomRequestTags);
     setRoomRequests(hydrated.roomRequests);
     setAdditionalEmails(hydrated.additionalEmails);
     setSharedNotes(hydrated.sharedNotes);
@@ -333,6 +366,14 @@ export function RsvpSection({
     });
   };
 
+  const toggleRoomRequestTag = (tagValue: string) => {
+    setRoomRequestTags((prev) =>
+      prev.includes(tagValue)
+        ? prev.filter((t) => t !== tagValue)
+        : [...prev, tagValue]
+    );
+  };
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitError(null);
@@ -366,7 +407,7 @@ export function RsvpSection({
     const accommodation: AccommodationFormState = {
       staying_overnight: stayingOvernight,
       rooms_needed: roomsNeeded,
-      room_requests: roomRequests,
+      room_requests: buildRoomRequestsString(roomRequestTags, roomRequests),
     };
 
     const check = validateRsvpForm({
@@ -567,7 +608,7 @@ export function RsvpSection({
                       <span className="font-semibold text-[#2B211B]">
                         {copy.rsvp.summaryRoomRequestsLabel}{' '}
                       </span>
-                      {roomRequestsValue}
+                      {formatRoomRequestsSummary(roomRequestsValue, language)}
                     </div>
                   )}
                 </div>
@@ -960,23 +1001,76 @@ export function RsvpSection({
                           </div>
 
                           <div>
-                            <label
-                              htmlFor="rsvp-room-requests"
-                              className="block text-[15px] font-medium text-[#2B211B]"
-                            >
+                            <p className="text-[15px] font-medium text-[#2B211B]">
                               {copy.rsvp.roomRequestsLabel}
-                            </label>
+                            </p>
                             <p className="mt-1 text-[13.5px] sm:text-sm leading-relaxed text-[#5A4A3D]">
                               {copy.rsvp.roomRequestsHelp}
                             </p>
-                            <textarea
-                              id="rsvp-room-requests"
-                              rows={3}
-                              value={roomRequests}
-                              onChange={(e) => setRoomRequests(e.target.value)}
-                              placeholder={copy.rsvp.roomRequestsPlaceholder}
-                              className={`mt-2 w-full min-h-[96px] max-h-[240px] px-3.5 py-2.5 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] ${placeholderItalicClass} focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y`}
-                            />
+
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {WEDDING_CONFIG.roomRequestOptions.map(
+                                (option) => {
+                                  const selected = roomRequestTags.includes(
+                                    option.value
+                                  );
+                                  const tagLabel = option.label[language];
+                                  return (
+                                    <button
+                                      key={option.value}
+                                      type="button"
+                                      aria-pressed={selected}
+                                      onClick={() =>
+                                        toggleRoomRequestTag(option.value)
+                                      }
+                                      className={`inline-flex items-center gap-2 min-h-[40px] pl-3 pr-3.5 py-2 text-sm sm:text-[15px] font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                                        selected
+                                          ? 'bg-[#7E2326] border-[#7E2326] text-[#FAF6EC] shadow-xs'
+                                          : 'bg-[#F4EDE0]/90 border-[#D6C29C] text-[#3E3128] hover:border-[#7A571A] hover:bg-[#EFE5D2]'
+                                      }`}
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                                          selected
+                                            ? 'bg-[#FAF6EC]/20 border-[#FAF6EC]/75 text-[#FAF6EC]'
+                                            : 'border-[#BFA472] bg-[#FDFBF7]'
+                                        }`}
+                                      >
+                                        <Check
+                                          className={`w-2.5 h-2.5 transition-opacity ${
+                                            selected
+                                              ? 'opacity-100'
+                                              : 'opacity-0'
+                                          }`}
+                                          strokeWidth={3}
+                                        />
+                                      </span>
+                                      <span>{tagLabel}</span>
+                                    </button>
+                                  );
+                                }
+                              )}
+                            </div>
+
+                            <div className="mt-4">
+                              <label
+                                htmlFor="rsvp-room-requests"
+                                className="block text-[13.5px] font-medium text-[#5A4A3D] mb-1.5"
+                              >
+                                {copy.rsvp.roomRequestsCustomLabel}
+                              </label>
+                              <textarea
+                                id="rsvp-room-requests"
+                                rows={2}
+                                value={roomRequests}
+                                onChange={(e) =>
+                                  setRoomRequests(e.target.value)
+                                }
+                                placeholder={copy.rsvp.roomRequestsPlaceholder}
+                                className={`w-full min-h-[78px] max-h-[220px] px-3.5 py-2.5 text-base sm:text-[15px] leading-6 bg-white border border-[#C8B28A] border-b-[#B59867] rounded-lg shadow-[inset_0_1px_2px_rgba(43,33,27,0.08)] text-[#2B211B] placeholder:text-[#7D6B58] ${placeholderItalicClass} focus:border-[#7A571A] focus:ring-2 focus:ring-[#CFA95B]/35 focus:outline-none transition-shadow resize-y`}
+                              />
+                            </div>
                           </div>
                         </div>
                       </motion.div>

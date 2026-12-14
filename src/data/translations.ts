@@ -148,9 +148,10 @@ export const UI_COPY = {
       roomsIncreaseAria: 'Increase number of rooms',
       roomRequestsLabel: 'Room requests (optional)',
       roomRequestsHelp:
-        'Let us know any preferences — for example, a quieter room away from the music, additional bed(s) (+£25 per bed), or accessibility needs.',
+        'Select any preferences below or add your own notes — we will do our best to accommodate your requests.',
+      roomRequestsCustomLabel: 'Other room requests (optional)',
       roomRequestsPlaceholder:
-        'e.g. Away from the music (quieter room), 1 additional bed needed...',
+        'e.g. Ground floor room, adjoining rooms, or any other preferences...',
       emailUpdatesHeading: 'Wedding Updates by Email',
       emailKnownMessage:
         'We will send any wedding updates and reminders to the email address we have on file for your party:',
@@ -402,9 +403,10 @@ export const UI_COPY = {
       roomsIncreaseAria: '增加房間數目',
       roomRequestsLabel: '房間特別要求（選填）',
       roomRequestsHelp:
-        '如有任何房間偏好歡迎話我哋知——例如遠離音樂（較寧靜房間）、需要加床（每張 +£25）或其他需要。',
+        '請揀選以下任何房間偏好或補充其他需要——我哋會盡力為你安排。',
+      roomRequestsCustomLabel: '其他房間要求（選填）',
       roomRequestsPlaceholder:
-        '例如：希望遠離音樂（較寧靜）、需要加 1 張床…',
+        '例如：希望地下樓層、相鄰房間，或其他特別需要…',
       emailUpdatesHeading: '電郵接收婚禮最新資訊',
       emailKnownMessage: '我哋會將婚禮最新消息同提醒發送到你已登記嘅電郵地址：',
       emailKnownAddPrompt:

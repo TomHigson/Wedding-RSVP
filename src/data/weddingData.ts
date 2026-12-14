@@ -56,6 +56,11 @@ export interface DietaryOption {
   label: LocalizedText;
 }
 
+export interface RoomRequestOption {
+  value: string; // Standardized English value stored in Google Sheets
+  label: LocalizedText;
+}
+
 export interface NearbyHotel {
   id: string;
   name: string;
@@ -413,6 +418,20 @@ export const WEDDING_CONFIG = {
     { value: 'Dairy-Free', label: { en: 'Dairy-Free', yue: '無乳製品' } },
     { value: 'Nut Allergy', label: { en: 'Nut Allergy', yue: '果仁敏感' } },
   ] as DietaryOption[],
+  roomRequestOptions: [
+    { value: 'Twin bed', label: { en: 'Twin bed', yue: '兩張單人床' } },
+    { value: 'Quieter room', label: { en: 'Quieter room', yue: '較寧靜房間' } },
+    { value: 'Extra bed', label: { en: 'Extra bed', yue: '加床' } },
+    { value: 'Cot', label: { en: 'Cot', yue: '嬰兒床' } },
+    {
+      value: 'Walk-in shower',
+      label: { en: 'Walk-in shower', yue: '步入式花灑浴室' },
+    },
+    {
+      value: 'Bringing a dog',
+      label: { en: 'Bringing a dog', yue: '攜帶狗狗' },
+    },
+  ] as RoomRequestOption[],
   accommodation: {
     nearbyHotels: [
       {

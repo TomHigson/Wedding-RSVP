@@ -597,34 +597,47 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
   assert.equal(hydratedFromSecondRow.roomsNeeded, 1);
   assert.equal(hydratedFromSecondRow.roomRequests, 'Away from music');
 
-  // Room request quick-tags and freeform text build and hydrate cleanly
+  // Room request extra beds (up to 2 per room), quick-tags, and freeform text build and hydrate cleanly
   const knownRoomTags = [
-    'Twin bed',
+    'Twin beds',
     'Quieter room',
-    'Extra bed',
     'Cot',
     'Walk-in shower',
-    'Bringing a dog',
+    'Bringing a dog (£25)',
   ];
   const combinedRoomReq = buildRoomRequestsString(
-    ['Twin bed', 'Quieter room', 'Bringing a dog'],
-    'Ground floor if possible'
+    ['Twin beds', 'Quieter room', 'Bringing a dog (£25)'],
+    'Ground floor if possible',
+    4,
+    4
   );
   assert.equal(
     combinedRoomReq,
-    'Twin bed, Quieter room, Bringing a dog, Ground floor if possible'
+    '4 extra beds (£100), Twin beds, Quieter room, Bringing a dog (£25), Ground floor if possible'
   );
-  assert.equal(buildRoomRequestsString([], '   '), '');
+  assert.equal(buildRoomRequestsString([], '', 1, 2), '1 extra bed (£25)');
+  assert.equal(buildRoomRequestsString([], '', 5, 2), '2 extra beds (£50)');
+  assert.equal(buildRoomRequestsString([], '   ', 0, 2), '');
 
   const parsedRoomReq = parseSavedRoomRequestsString(
-    'twin bed, Walk-in shower, Near lift',
+    '3 extra beds (£75), twin bed, Bringing a dog, Walk-in shower, Near lift',
     knownRoomTags
   );
+  assert.equal(parsedRoomReq.extraBeds, 3);
   assert.deepEqual(parsedRoomReq.roomRequestTags, [
-    'Twin bed',
+    'Twin beds',
+    'Bringing a dog (£25)',
     'Walk-in shower',
   ]);
   assert.equal(parsedRoomReq.roomRequestsCustom, 'Near lift');
+
+  // Legacy single "Extra bed" tag also hydrates cleanly as 1 extra bed
+  const parsedLegacyExtraBed = parseSavedRoomRequestsString(
+    'Extra bed, Cot',
+    knownRoomTags
+  );
+  assert.equal(parsedLegacyExtraBed.extraBeds, 1);
+  assert.deepEqual(parsedLegacyExtraBed.roomRequestTags, ['Cot']);
 
   const hydratedWithRoomTags = hydrateRsvpFormFromResponses({
     membersList: ['Eleanor Hargreaves'],
@@ -637,13 +650,15 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
         attending: 'Yes',
         dietary_requirements: 'None',
         staying_overnight: 'Yes',
-        rooms_needed: '1',
-        room_requests: 'Quieter room, Cot, Early check-in if available',
+        rooms_needed: '2',
+        room_requests:
+          '4 extra beds (£100), Quieter room, Cot, Early check-in if available',
         update_emails: '',
         notes: '',
       },
     ],
   });
+  assert.equal(hydratedWithRoomTags.extraBeds, 4);
   assert.deepEqual(hydratedWithRoomTags.roomRequestTags, [
     'Quieter room',
     'Cot',

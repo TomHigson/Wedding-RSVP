@@ -95,17 +95,38 @@ function formatRoomRequestsSummary(
 ): string {
   if (language === 'en') return raw;
 
-  const lookup = new Map<string, string>(
-    WEDDING_CONFIG.roomRequestOptions.map((opt) => [
-      opt.value.toLowerCase(),
-      opt.label.yue,
-    ])
-  );
+  const lookup = new Map<string, string>();
+  for (const opt of WEDDING_CONFIG.roomRequestOptions) {
+    const lower = opt.value.toLowerCase();
+    lookup.set(lower, opt.label.yue);
+    const baseWithoutParen = lower.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    if (baseWithoutParen && !lookup.has(baseWithoutParen)) {
+      lookup.set(baseWithoutParen, opt.label.yue);
+    }
+    if (baseWithoutParen.endsWith('s') && baseWithoutParen.length > 3) {
+      const singular = baseWithoutParen.slice(0, -1);
+      if (!lookup.has(singular)) {
+        lookup.set(singular, opt.label.yue);
+      }
+    }
+  }
 
   return raw
     .split(',')
     .map((part) => {
       const trimmed = part.trim();
+      const numberedMatch = trimmed.match(
+        /^(\d+)\s+extra\s+beds?(?:\s*\([^)]*\))?$/i
+      );
+      if (numberedMatch) {
+        const count = Number.parseInt(numberedMatch[1], 10);
+        if (Number.isInteger(count) && count >= 1) {
+          return `加床 ${count} 張 (£${count * 25})`;
+        }
+      }
+      if (/^extra\s+bed(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+        return '加床 1 張 (£25)';
+      }
       return lookup.get(trimmed.toLowerCase()) ?? trimmed;
     })
     .join('、');
@@ -152,6 +173,9 @@ export function RsvpSection({
   );
   const [roomsNeeded, setRoomsNeeded] = useState<number>(
     () => initialHydrated.roomsNeeded
+  );
+  const [extraBeds, setExtraBeds] = useState<number>(
+    () => initialHydrated.extraBeds
   );
   const [roomRequestTags, setRoomRequestTags] = useState<string[]>(
     () => initialHydrated.roomRequestTags
@@ -264,6 +288,7 @@ export function RsvpSection({
     setMembers(hydrated.members);
     setStayingOvernight(hydrated.stayingOvernight);
     setRoomsNeeded(hydrated.roomsNeeded);
+    setExtraBeds(hydrated.extraBeds);
     setRoomRequestTags(hydrated.roomRequestTags);
     setRoomRequests(hydrated.roomRequests);
     setAdditionalEmails(hydrated.additionalEmails);
@@ -404,10 +429,16 @@ export function RsvpSection({
       setEmailInputError(null);
     }
 
+    const maxExtraBedsForParty = Math.max(1, roomsNeeded) * 2;
     const accommodation: AccommodationFormState = {
       staying_overnight: stayingOvernight,
       rooms_needed: roomsNeeded,
-      room_requests: buildRoomRequestsString(roomRequestTags, roomRequests),
+      room_requests: buildRoomRequestsString(
+        roomRequestTags,
+        roomRequests,
+        extraBeds,
+        maxExtraBedsForParty
+      ),
     };
 
     const check = validateRsvpForm({
@@ -877,7 +908,6 @@ export function RsvpSection({
                     <p className="font-medium text-[#2B211B]">
                       {copy.rsvp.overnightRateHighlight}
                     </p>
-                    <p>{copy.rsvp.overnightBedsNote}</p>
                     <p className="font-semibold text-[#7E2326]">
                       {copy.rsvp.overnightPaymentNote}
                     </p>
@@ -961,9 +991,13 @@ export function RsvpSection({
                             <div className="inline-flex items-center gap-2 self-start sm:self-auto">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setRoomsNeeded((prev) => Math.max(1, prev - 1))
-                                }
+                                onClick={() => {
+                                  const nextRooms = Math.max(1, roomsNeeded - 1);
+                                  setRoomsNeeded(nextRooms);
+                                  setExtraBeds((prev) =>
+                                    Math.min(nextRooms * 2, prev)
+                                  );
+                                }}
                                 disabled={roomsNeeded <= 1}
                                 aria-label={copy.rsvp.roomsDecreaseAria}
                                 className="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#7A571A] disabled:opacity-40 transition-colors cursor-pointer"
@@ -979,8 +1013,13 @@ export function RsvpSection({
                                 onChange={(e) => {
                                   const next = parseInt(e.target.value, 10);
                                   if (!Number.isNaN(next)) {
-                                    setRoomsNeeded(
-                                      Math.min(3, Math.max(1, next))
+                                    const clampedRooms = Math.min(
+                                      3,
+                                      Math.max(1, next)
+                                    );
+                                    setRoomsNeeded(clampedRooms);
+                                    setExtraBeds((prev) =>
+                                      Math.min(clampedRooms * 2, prev)
                                     );
                                   }
                                 }}
@@ -993,6 +1032,65 @@ export function RsvpSection({
                                 }
                                 disabled={roomsNeeded >= 3}
                                 aria-label={copy.rsvp.roomsIncreaseAria}
+                                className="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#7A571A] disabled:opacity-40 transition-colors cursor-pointer"
+                              >
+                                <Plus className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                              <label
+                                htmlFor="rsvp-extra-beds"
+                                className="block text-[15px] font-medium text-[#2B211B]"
+                              >
+                                {copy.rsvp.extraBedsLabel}
+                              </label>
+                              <p className="mt-0.5 text-[13.5px] sm:text-sm text-[#5A4A3D]">
+                                {copy.rsvp.extraBedsHelp}
+                              </p>
+                            </div>
+                            <div className="inline-flex items-center gap-2 self-start sm:self-auto">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExtraBeds((prev) => Math.max(0, prev - 1))
+                                }
+                                disabled={extraBeds <= 0}
+                                aria-label={copy.rsvp.extraBedsDecreaseAria}
+                                className="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#7A571A] disabled:opacity-40 transition-colors cursor-pointer"
+                              >
+                                <Minus className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                              <input
+                                id="rsvp-extra-beds"
+                                type="number"
+                                min={0}
+                                max={roomsNeeded * 2}
+                                value={extraBeds}
+                                onChange={(e) => {
+                                  const next = parseInt(e.target.value, 10);
+                                  if (!Number.isNaN(next)) {
+                                    setExtraBeds(
+                                      Math.min(
+                                        roomsNeeded * 2,
+                                        Math.max(0, next)
+                                      )
+                                    );
+                                  }
+                                }}
+                                className="w-16 h-10 px-2.5 text-center text-base sm:text-[15px] font-semibold tabular-nums bg-[#FAF6EE] border border-[#D4BF96] rounded-md text-[#2B211B] focus:border-[#7A571A] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExtraBeds((prev) =>
+                                    Math.min(roomsNeeded * 2, prev + 1)
+                                  )
+                                }
+                                disabled={extraBeds >= roomsNeeded * 2}
+                                aria-label={copy.rsvp.extraBedsIncreaseAria}
                                 className="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#CEB689] bg-[#FAF6EE] text-[#2B211B] hover:border-[#7A571A] disabled:opacity-40 transition-colors cursor-pointer"
                               >
                                 <Plus className="w-4 h-4" aria-hidden="true" />

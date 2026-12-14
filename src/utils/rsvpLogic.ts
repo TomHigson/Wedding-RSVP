@@ -56,6 +56,7 @@ export interface HydratedRsvpState {
   members: MemberFormState[];
   stayingOvernight: OvernightSelection;
   roomsNeeded: number;
+  extraBeds: number;
   roomRequestTags: string[];
   roomRequests: string;
   additionalEmails: string[];
@@ -159,27 +160,59 @@ export function parseSavedDietaryString(
 }
 
 /**
- * Splits a saved room_requests string back into known quick-tag values
- * and freeform custom room request text.
+ * Splits a saved room_requests string back into extra bed count (up to 2 per room),
+ * known quick-tag values, and freeform custom room request text.
  */
 export function parseSavedRoomRequestsString(
   raw: string | undefined,
   knownTagValues: readonly string[]
-): { roomRequestTags: string[]; roomRequestsCustom: string } {
+): { extraBeds: number; roomRequestTags: string[]; roomRequestsCustom: string } {
   const cleaned = (raw ?? '').trim();
   if (!cleaned || cleaned.toLowerCase() === 'n/a') {
-    return { roomRequestTags: [], roomRequestsCustom: '' };
+    return { extraBeds: 0, roomRequestTags: [], roomRequestsCustom: '' };
   }
 
-  const tagByLower = new Map<string, string>(
-    knownTagValues.map((tag) => [tag.toLowerCase(), tag])
-  );
+  const tagByLower = new Map<string, string>();
+  for (const tag of knownTagValues) {
+    const lower = tag.toLowerCase();
+    tagByLower.set(lower, tag);
+    // Backward-compatible alias if a fee suffix like " (£25)" was added later
+    const baseWithoutParen = lower.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    if (baseWithoutParen && !tagByLower.has(baseWithoutParen)) {
+      tagByLower.set(baseWithoutParen, tag);
+    }
+    // Backward-compatible singular alias (e.g. "twin bed" -> "Twin beds")
+    if (baseWithoutParen.endsWith('s') && baseWithoutParen.length > 3) {
+      const singular = baseWithoutParen.slice(0, -1);
+      if (!tagByLower.has(singular)) {
+        tagByLower.set(singular, tag);
+      }
+    }
+  }
+
+  let extraBeds = 0;
   const roomRequestTags: string[] = [];
   const customParts: string[] = [];
 
   for (const part of cleaned.split(',')) {
     const trimmed = part.trim();
     if (!trimmed) continue;
+
+    const numberedExtraMatch = trimmed.match(
+      /^(\d+)\s+extra\s+beds?(?:\s*\([^)]*\))?$/i
+    );
+    if (numberedExtraMatch) {
+      const parsedCount = Number.parseInt(numberedExtraMatch[1], 10);
+      if (Number.isInteger(parsedCount) && parsedCount >= 1) {
+        extraBeds = Math.min(6, Math.max(extraBeds, parsedCount));
+      }
+      continue;
+    }
+    if (/^extra\s+bed(?:\s*\([^)]*\))?$/i.test(trimmed)) {
+      extraBeds = Math.max(extraBeds, 1);
+      continue;
+    }
+
     const matchedTag = tagByLower.get(trimmed.toLowerCase());
     if (matchedTag) {
       if (!roomRequestTags.includes(matchedTag)) {
@@ -191,6 +224,7 @@ export function parseSavedRoomRequestsString(
   }
 
   return {
+    extraBeds,
     roomRequestTags,
     roomRequestsCustom: customParts.join(', '),
   };
@@ -216,6 +250,7 @@ export function hydrateRsvpFormFromResponses(params: {
       members: baseMembers,
       stayingOvernight: '',
       roomsNeeded: 1,
+      extraBeds: 0,
       roomRequestTags: [],
       roomRequests: '',
       additionalEmails: [],
@@ -255,6 +290,7 @@ export function hydrateRsvpFormFromResponses(params: {
       members: baseMembers,
       stayingOvernight: '',
       roomsNeeded: 1,
+      extraBeds: 0,
       roomRequestTags: [],
       roomRequests: '',
       additionalEmails: [],
@@ -268,6 +304,7 @@ export function hydrateRsvpFormFromResponses(params: {
     attendingRows[0];
   let stayingOvernight: OvernightSelection = '';
   let roomsNeeded = 1;
+  let extraBeds = 0;
   let roomRequestTags: string[] = [];
   let roomRequests = '';
 
@@ -297,6 +334,7 @@ export function hydrateRsvpFormFromResponses(params: {
             rowWithRoomRequests.room_requests,
             knownRoomTags
           );
+          extraBeds = Math.min(roomsNeeded * 2, parsedRoomRequests.extraBeds);
           roomRequestTags = parsedRoomRequests.roomRequestTags;
           roomRequests = parsedRoomRequests.roomRequestsCustom;
         } else {
@@ -326,6 +364,7 @@ export function hydrateRsvpFormFromResponses(params: {
     members,
     stayingOvernight,
     roomsNeeded,
+    extraBeds,
     roomRequestTags,
     roomRequests,
     additionalEmails,
@@ -494,18 +533,31 @@ export function buildDietaryString(
 }
 
 /**
- * Combines selected room request quick-tags and freeform room notes into a single string.
+ * Combines extra beds count (up to 2 per room, at £25 each), selected room request
+ * quick-tags, and freeform room notes into a single string.
  */
 export function buildRoomRequestsString(
   selectedTags: string[],
-  customText: string
+  customText: string,
+  extraBeds = 0,
+  maxExtraBeds = 6
 ): string {
+  const safeMax = Number.isInteger(maxExtraBeds) && maxExtraBeds >= 0 ? maxExtraBeds : 6;
+  const clampedExtraBeds = Number.isInteger(extraBeds)
+    ? Math.min(safeMax, Math.max(0, extraBeds))
+    : 0;
   const cleanedTags = selectedTags
     .map((t) => t.trim())
     .filter((t) => t.length > 0);
   const cleanedCustom = customText.trim();
 
-  const parts = [...cleanedTags];
+  const parts: string[] = [];
+  if (clampedExtraBeds === 1) {
+    parts.push('1 extra bed (£25)');
+  } else if (clampedExtraBeds > 1) {
+    parts.push(`${clampedExtraBeds} extra beds (£${clampedExtraBeds * 25})`);
+  }
+  parts.push(...cleanedTags);
   if (cleanedCustom.length > 0) {
     parts.push(cleanedCustom);
   }

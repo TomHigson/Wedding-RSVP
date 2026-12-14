@@ -135,8 +135,6 @@ export const UI_COPY = {
       overnightHeading: 'Staying Overnight at Cantley House',
       overnightRateHighlight:
         'We have arranged a special wedding guest rate of £120 per room for the night of Saturday 14th August 2027 — breakfast the next morning is included with all rooms.',
-      overnightBedsNote:
-        'Rooms come with double beds, and additional beds can be added for £25 per bed.',
       overnightPaymentNote:
         'Please do not book directly through the hotel — let us know below and pay us directly so we can arrange your room(s) for you.',
       overnightQuestion: 'Would you like room(s) at Cantley House?',
@@ -146,6 +144,10 @@ export const UI_COPY = {
       roomsNeededLabel: 'How many rooms will you need?',
       roomsDecreaseAria: 'Decrease number of rooms',
       roomsIncreaseAria: 'Increase number of rooms',
+      extraBedsLabel: 'Extra beds needed (optional)',
+      extraBedsHelp: 'Up to 2 extra beds per room · £25 per extra bed',
+      extraBedsDecreaseAria: 'Decrease number of extra beds',
+      extraBedsIncreaseAria: 'Increase number of extra beds',
       roomRequestsLabel: 'Room requests (optional)',
       roomRequestsHelp:
         'Select any preferences below or add your own notes — we will do our best to accommodate your requests.',
@@ -390,8 +392,6 @@ export const UI_COPY = {
       overnightHeading: '留宿 Cantley House',
       overnightRateHighlight:
         '我哋已經為婚禮賓客爭取到婚禮當晚（2027年8月14日星期六）特別優惠房價，每間房 £120，房價已包括翌日早餐。',
-      overnightBedsNote:
-        '所有客房均設雙人床，如有需要可加床，每張加床 £25。',
       overnightPaymentNote:
         '請唔好直接經酒店預訂——請喺下方話我哋知並直接付款俾我哋，方便我哋為你統一安排房間。',
       overnightQuestion: '你哋需要預訂 Cantley House 客房嗎？',
@@ -401,6 +401,10 @@ export const UI_COPY = {
       roomsNeededLabel: '需要幾多間房？',
       roomsDecreaseAria: '減少房間數目',
       roomsIncreaseAria: '增加房間數目',
+      extraBedsLabel: '需要加床嗎？（選填）',
+      extraBedsHelp: '每間房最多可加 2 張床 · 每張加床 £25',
+      extraBedsDecreaseAria: '減少加床數目',
+      extraBedsIncreaseAria: '增加加床數目',
       roomRequestsLabel: '房間特別要求（選填）',
       roomRequestsHelp:
         '請揀選以下任何房間偏好或補充其他需要——我哋會盡力為你安排。',

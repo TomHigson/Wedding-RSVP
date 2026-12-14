@@ -419,17 +419,16 @@ export const WEDDING_CONFIG = {
     { value: 'Nut Allergy', label: { en: 'Nut Allergy', yue: '果仁敏感' } },
   ] as DietaryOption[],
   roomRequestOptions: [
-    { value: 'Twin bed', label: { en: 'Twin bed', yue: '兩張單人床' } },
+    { value: 'Twin beds', label: { en: 'Twin beds', yue: '兩張單人床' } },
     { value: 'Quieter room', label: { en: 'Quieter room', yue: '較寧靜房間' } },
-    { value: 'Extra bed', label: { en: 'Extra bed', yue: '加床' } },
     { value: 'Cot', label: { en: 'Cot', yue: '嬰兒床' } },
     {
       value: 'Walk-in shower',
       label: { en: 'Walk-in shower', yue: '步入式花灑浴室' },
     },
     {
-      value: 'Bringing a dog',
-      label: { en: 'Bringing a dog', yue: '攜帶狗狗' },
+      value: 'Bringing a dog (£25)',
+      label: { en: 'Bringing a dog (£25)', yue: '攜帶狗狗 (£25)' },
     },
   ] as RoomRequestOption[],
   accommodation: {

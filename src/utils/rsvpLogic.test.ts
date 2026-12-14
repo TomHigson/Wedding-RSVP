@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   extractGuestIdFromSearch,
   parseGuestMembers,
+  parseHouseholdMembers,
   normalizeGuestCode,
   buildDietaryString,
   buildRoomRequestsString,
@@ -38,6 +39,40 @@ test('parseGuestMembers splits comma-separated names cleanly', () => {
   assert.deepEqual(parseGuestMembers(''), []);
 });
 
+test('parseHouseholdMembers combines adults and children with guest_type and falls back to legacy members', () => {
+  assert.deepEqual(
+    parseHouseholdMembers({
+      adults: 'Jamie Smith, Taylor Smith',
+      children: 'Baby Smith',
+    }),
+    [
+      { guest_name: 'Jamie Smith', guest_type: 'Adult' },
+      { guest_name: 'Taylor Smith', guest_type: 'Adult' },
+      { guest_name: 'Baby Smith', guest_type: 'Child' },
+    ]
+  );
+
+  assert.deepEqual(
+    parseHouseholdMembers({
+      adults: 'Tom, Bom',
+      children: '',
+    }),
+    [
+      { guest_name: 'Tom', guest_type: 'Adult' },
+      { guest_name: 'Bom', guest_type: 'Adult' },
+    ]
+  );
+
+  assert.deepEqual(
+    parseHouseholdMembers({
+      adults: '',
+      children: '',
+      members: 'Legacy Adult',
+    }),
+    [{ guest_name: 'Legacy Adult', guest_type: 'Adult' }]
+  );
+});
+
 test('normalizeGuestCode trims surrounding whitespace', () => {
   assert.equal(normalizeGuestCode('  HARGREAVES-01  '), 'HARGREAVES-01');
   assert.equal(normalizeGuestCode('   '), '');
@@ -58,6 +93,7 @@ test('validateRsvpForm requires a valid guestId, attending status per guest, and
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: '',
         dietaryTags: [],
         dietaryCustom: '',
@@ -72,6 +108,7 @@ test('validateRsvpForm requires a valid guestId, attending status per guest, and
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: ['Vegetarian'],
         dietaryCustom: '',
@@ -91,6 +128,7 @@ test('validateRsvpForm requires a valid guestId, attending status per guest, and
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
@@ -110,6 +148,7 @@ test('validateRsvpForm requires a valid guestId, attending status per guest, and
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
@@ -129,6 +168,7 @@ test('validateRsvpForm requires a valid guestId, attending status per guest, and
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
@@ -148,6 +188,7 @@ test('validateRsvpForm requires a valid guestId, attending status per guest, and
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'No',
         dietaryTags: [],
         dietaryCustom: '',
@@ -176,15 +217,24 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: ['Vegetarian'],
         dietaryCustom: 'No pine nuts',
       },
       {
         guest_name: 'Oliver Hargreaves',
+        guest_type: 'Adult',
         attending: 'No',
         dietaryTags: ['Gluten-Free'],
         dietaryCustom: '',
+      },
+      {
+        guest_name: 'Baby Hargreaves',
+        guest_type: 'Child',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: 'High chair',
       },
     ],
   });
@@ -193,6 +243,7 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
   assert.deepEqual(payload.responses, [
     {
       guest_name: 'Eleanor Hargreaves',
+      guest_type: 'Adult',
       attending: 'Yes',
       dietary_requirements: 'Vegetarian, No pine nuts',
       staying_overnight: 'Yes',
@@ -203,9 +254,21 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
     },
     {
       guest_name: 'Oliver Hargreaves',
+      guest_type: 'Adult',
       attending: 'No',
       dietary_requirements: 'N/A',
       staying_overnight: 'N/A',
+      rooms_needed: '',
+      room_requests: '',
+      update_emails: 'eleanor@example.com, oliver@example.com',
+      notes: 'Play Fleetwood Mac!',
+    },
+    {
+      guest_name: 'Baby Hargreaves',
+      guest_type: 'Child',
+      attending: 'Yes',
+      dietary_requirements: 'High chair',
+      staying_overnight: 'Yes',
       rooms_needed: '',
       room_requests: '',
       update_emails: 'eleanor@example.com, oliver@example.com',
@@ -224,12 +287,14 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
     members: [
       {
         guest_name: 'Hannah Davies',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
       },
     ],
   });
+  assert.equal(notStayingPayload.responses[0].guest_type, 'Adult');
   assert.equal(notStayingPayload.responses[0].staying_overnight, 'No');
   assert.equal(notStayingPayload.responses[0].rooms_needed, '');
   assert.equal(notStayingPayload.responses[0].room_requests, '');
@@ -249,12 +314,14 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
       },
       {
         guest_name: 'Oliver Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
@@ -280,12 +347,14 @@ test('buildRsvpPayload applies single party-level overnight stay, rooms_needed, 
     members: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'No',
         dietaryTags: [],
         dietaryCustom: '',
       },
       {
         guest_name: 'Oliver Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
@@ -337,6 +406,7 @@ test('submitRsvpResponses sends text/plain;charset=utf-8 POST body and surfaces 
     members: [
       {
         guest_name: 'Sam',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietaryTags: [],
         dietaryCustom: '',
@@ -374,9 +444,10 @@ test('fetchGuestById parses found and not_found responses safely', async () => {
       JSON.stringify({
         found: true,
         guest: {
-          guest_id: 'G-99',
-          household_name: 'The Patels',
-          members: 'Samira Patel, Alex Chen',
+          guest_id: 'W4R9',
+          household_name: 'Sam & Alex',
+          adults: 'Sam Patel, Alex Patel',
+          children: 'Timmy Patel',
           invite_type: 'evening',
           language: 'Cantonese',
           email: 'samira@example.com',
@@ -385,12 +456,19 @@ test('fetchGuestById parses found and not_found responses safely', async () => {
       { status: 200 }
     )) as typeof fetch;
 
-  const found = await fetchGuestById('https://example.test/exec', 'G-99', mockFoundFetch);
+  const found = await fetchGuestById('https://example.test/exec', 'W4R9', mockFoundFetch);
   assert.equal(found.status, 'found');
   assert.equal(found.guest?.invite_type, 'evening');
-  assert.equal(found.guest?.household_name, 'The Patels');
+  assert.equal(found.guest?.household_name, 'Sam & Alex');
+  assert.equal(found.guest?.adults, 'Sam Patel, Alex Patel');
+  assert.equal(found.guest?.children, 'Timmy Patel');
   assert.equal(found.guest?.language, 'yue');
   assert.equal(found.guest?.email, 'samira@example.com');
+  assert.deepEqual(parseHouseholdMembers(found.guest!), [
+    { guest_name: 'Sam Patel', guest_type: 'Adult' },
+    { guest_name: 'Alex Patel', guest_type: 'Adult' },
+    { guest_name: 'Timmy Patel', guest_type: 'Child' },
+  ]);
 
   const mockNotFound = (async () =>
     new Response(JSON.stringify({ found: false }), { status: 200 })) as typeof fetch;
@@ -527,12 +605,17 @@ test('parseSavedDietaryString separates known tags from custom dietary notes', (
 test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra emails, and notes', () => {
   const known = ['Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'Nut Allergy'];
   const hydrated = hydrateRsvpFormFromResponses({
-    membersList: ['Eleanor Hargreaves', 'Oliver Hargreaves'],
+    membersList: [
+      { guest_name: 'Eleanor Hargreaves', guest_type: 'Adult' },
+      { guest_name: 'Oliver Hargreaves', guest_type: 'Adult' },
+      { guest_name: 'Baby Hargreaves', guest_type: 'Child' },
+    ],
     knownEmails: ['eleanor@example.com'],
     knownDietaryTags: known,
     previousResponses: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietary_requirements: 'Vegetarian, No mushrooms',
         staying_overnight: 'Yes',
@@ -543,9 +626,21 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
       },
       {
         guest_name: 'Oliver Hargreaves',
+        guest_type: 'Adult',
         attending: 'No',
         dietary_requirements: 'N/A',
         staying_overnight: 'N/A',
+        rooms_needed: '',
+        room_requests: '',
+        update_emails: 'eleanor@example.com, oliver@example.com',
+        notes: 'Cannot wait to celebrate!',
+      },
+      {
+        guest_name: 'Baby Hargreaves',
+        guest_type: 'Adult', // Even if a legacy row lacked Child type, Guests tab guest_type wins
+        attending: 'Yes',
+        dietary_requirements: 'None',
+        staying_overnight: 'Yes',
         rooms_needed: '',
         room_requests: '',
         update_emails: 'eleanor@example.com, oliver@example.com',
@@ -556,9 +651,12 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
 
   assert.equal(hydrated.hasSavedResponse, true);
   assert.equal(hydrated.members[0].attending, 'Yes');
+  assert.equal(hydrated.members[0].guest_type, 'Adult');
   assert.deepEqual(hydrated.members[0].dietaryTags, ['Vegetarian']);
   assert.equal(hydrated.members[0].dietaryCustom, 'No mushrooms');
   assert.equal(hydrated.members[1].attending, 'No');
+  assert.equal(hydrated.members[2].attending, 'Yes');
+  assert.equal(hydrated.members[2].guest_type, 'Child');
   assert.equal(hydrated.stayingOvernight, 'Yes');
   assert.equal(hydrated.roomsNeeded, 2);
   assert.equal(hydrated.roomRequests, 'Ground floor if possible');
@@ -573,6 +671,7 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
     previousResponses: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietary_requirements: 'None',
         staying_overnight: 'Yes',
@@ -583,6 +682,7 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
       },
       {
         guest_name: 'Oliver Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietary_requirements: 'None',
         staying_overnight: 'Yes',
@@ -647,6 +747,7 @@ test('hydrateRsvpFormFromResponses restores saved party answers, rooms, extra em
     previousResponses: [
       {
         guest_name: 'Eleanor Hargreaves',
+        guest_type: 'Adult',
         attending: 'Yes',
         dietary_requirements: 'None',
         staying_overnight: 'Yes',
@@ -723,7 +824,13 @@ test('submitRsvpResponses and generateWeddingIcs localize properly in Cantonese'
     sharedNotes: '',
     accommodation: { staying_overnight: 'No', rooms_needed: 1, room_requests: '' },
     members: [
-      { guest_name: 'May', attending: 'Yes', dietaryTags: [], dietaryCustom: '' },
+      {
+        guest_name: 'May',
+        guest_type: 'Adult',
+        attending: 'Yes',
+        dietaryTags: [],
+        dietaryCustom: '',
+      },
     ],
   });
 

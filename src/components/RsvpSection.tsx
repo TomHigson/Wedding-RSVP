@@ -38,7 +38,7 @@ import {
   isValidEmail,
   loadLocalRsvpResponses,
   parseEmailList,
-  parseGuestMembers,
+  parseHouseholdMembers,
   saveLocalRsvpResponses,
   submitRsvpResponses,
   validateRsvpForm,
@@ -157,13 +157,20 @@ export function RsvpSection({
         ? previousResponses
         : loadLocalRsvpResponses(guest.guest_id);
     return hydrateRsvpFormFromResponses({
-      membersList: parseGuestMembers(guest.members),
+      membersList: parseHouseholdMembers(guest),
       knownEmails,
       previousResponses: savedRows,
       knownDietaryTags: KNOWN_DIETARY_TAG_VALUES,
       knownRoomRequestTags: KNOWN_ROOM_REQUEST_TAG_VALUES,
     });
-  }, [guest.guest_id, guest.members, knownEmails, previousResponses]);
+  }, [
+    guest.guest_id,
+    guest.adults,
+    guest.children,
+    guest.members,
+    knownEmails,
+    previousResponses,
+  ]);
 
   const [members, setMembers] = useState<MemberFormState[]>(
     () => initialHydrated.members
@@ -278,7 +285,7 @@ export function RsvpSection({
         ? previousResponses
         : loadLocalRsvpResponses(guest.guest_id);
     const hydrated = hydrateRsvpFormFromResponses({
-      membersList: parseGuestMembers(guest.members),
+      membersList: parseHouseholdMembers(guest),
       knownEmails: parseEmailList(guest.email),
       previousResponses: savedRows,
       knownDietaryTags: KNOWN_DIETARY_TAG_VALUES,
@@ -310,6 +317,8 @@ export function RsvpSection({
     setHasUpdatedOnce(hydrated.hasSavedResponse);
   }, [
     guest.guest_id,
+    guest.adults,
+    guest.children,
     guest.members,
     guest.household_name,
     guest.email,
@@ -574,9 +583,9 @@ export function RsvpSection({
               {copy.rsvp.summaryHeading}
             </h4>
             <ul className="mt-4 divide-y divide-[#DFD0B5]">
-              {submittedPayload.responses.map((row) => (
+              {submittedPayload.responses.map((row, idx) => (
                 <li
-                  key={row.guest_name}
+                  key={`${row.guest_name}-${idx}`}
                   className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
                 >
                   <div>

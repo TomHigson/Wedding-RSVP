@@ -14,10 +14,14 @@ export interface LocalizedText {
   yue: string;
 }
 
+export type GuestType = 'Adult' | 'Child';
+
 export interface GuestRecord {
   guest_id: string;
   household_name: string;
-  members: string;
+  adults: string;
+  children: string;
+  members?: string;
   invite_type: InviteType;
   language: LanguageCode;
   email?: string;
@@ -565,7 +569,8 @@ export const WEDDING_CONFIG = {
     all_day: {
       guest_id: 'PREVIEW-AD',
       household_name: 'The Hargreaves Household',
-      members: 'Eleanor Hargreaves, Oliver Hargreaves',
+      adults: 'Eleanor Hargreaves, Oliver Hargreaves',
+      children: '',
       invite_type: 'all_day' as InviteType,
       language: 'en' as LanguageCode,
       email: 'eleanor.hargreaves@example.com',
@@ -573,7 +578,8 @@ export const WEDDING_CONFIG = {
     evening: {
       guest_id: 'PREVIEW-EV',
       household_name: 'Samira Patel & Alex Chen',
-      members: 'Samira Patel, Alex Chen',
+      adults: 'Samira Patel, Alex Chen',
+      children: '',
       invite_type: 'evening' as InviteType,
       language: 'en' as LanguageCode,
       email: '',

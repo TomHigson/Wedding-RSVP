@@ -42,7 +42,8 @@ test('computeSheetSchemaDiff identifies missing tabs, missing columns, and legac
         headers: [
           'guest_id',
           'household_name',
-          'members',
+          'adults',
+          'children',
           'invite_type',
           'overnight_eligible',
         ],
@@ -61,7 +62,7 @@ test('computeSheetSchemaDiff identifies missing tabs, missing columns, and legac
 
   const responsesPlan = plan.tabs.find((t) => t.schemaId === 'responses')!;
   assert.equal(responsesPlan.tabExists, false);
-  assert.equal(responsesPlan.missingColumns.length, 10);
+  assert.equal(responsesPlan.missingColumns.length, 11);
   assert.equal(responsesPlan.needsUpdate, true);
 });
 
@@ -84,22 +85,28 @@ test('applySheetSchemaSync creates missing tabs and appends missing headers non-
       {
         sheetId: 0,
         title: 'Guests',
-        headers: ['guest_id', 'household_name', 'members', 'invite_type'],
+        headers: [
+          'guest_id',
+          'household_name',
+          'adults',
+          'children',
+          'invite_type',
+        ],
       },
     ],
   });
 
   await applySheetSchemaSync(plan, 'fake-token', mockFetch);
 
-  // 1 batchUpdate to create Responses tab + 2 PUTs for Guests (E1:F1) & Responses (A1:J1)
+  // 1 batchUpdate to create Responses tab + 2 PUTs for Guests (F1:G1) & Responses (A1:K1)
   assert.equal(calls.length, 3);
   assert.match(calls[0].url, /:batchUpdate$/);
   assert.equal(calls[0].method, 'POST');
-  assert.match(decodeURIComponent(calls[1].url), /'Guests'!E1:F1/);
+  assert.match(decodeURIComponent(calls[1].url), /'Guests'!F1:G1/);
   assert.deepEqual((calls[1].body as { values: string[][] }).values, [
     ['language', 'email'],
   ]);
-  assert.match(decodeURIComponent(calls[2].url), /'Responses'!A1:J1/);
+  assert.match(decodeURIComponent(calls[2].url), /'Responses'!A1:K1/);
 });
 
 test('generateHeaderDrivenAppsScript embeds configured tab names cleanly', () => {

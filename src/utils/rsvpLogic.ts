@@ -1,5 +1,6 @@
 import type {
   GuestRecord,
+  GuestType,
   InviteType,
   LanguageCode,
 } from '../data/weddingData';
@@ -7,8 +8,14 @@ import type {
 export type AttendingChoice = 'Yes' | 'No' | '';
 export type OvernightChoice = 'Yes' | 'No' | 'N/A';
 
+export interface HouseholdMember {
+  guest_name: string;
+  guest_type: GuestType;
+}
+
 export interface MemberFormState {
   guest_name: string;
+  guest_type: GuestType;
   attending: AttendingChoice;
   dietaryTags: string[];
   dietaryCustom: string;
@@ -24,6 +31,7 @@ export interface AccommodationFormState {
 
 export interface RsvpResponseRow {
   guest_name: string;
+  guest_type: GuestType;
   attending: 'Yes' | 'No';
   dietary_requirements: string;
   staying_overnight: 'Yes' | 'No' | 'N/A';
@@ -92,6 +100,10 @@ export function isDevPreviewAllowed(env: {
 
 const LOCAL_RSVP_STORAGE_PREFIX = 'wedding_rsvp_saved_v1:';
 
+function normalizeGuestType(raw: unknown): GuestType {
+  return String(raw ?? '').trim().toLowerCase() === 'child' ? 'Child' : 'Adult';
+}
+
 function normalizeResponseRow(
   raw: Partial<RsvpResponseRow> | null | undefined
 ): RsvpResponseRow | null {
@@ -107,6 +119,7 @@ function normalizeResponseRow(
 
   return {
     guest_name: guestName,
+    guest_type: normalizeGuestType(raw.guest_type),
     attending: attendingRaw === 'yes' ? 'Yes' : 'No',
     dietary_requirements: String(raw.dietary_requirements ?? '').trim(),
     staying_overnight,
@@ -235,7 +248,7 @@ export function parseSavedRoomRequestsString(
  * (either returned by Google Apps Script or cached locally on the device).
  */
 export function hydrateRsvpFormFromResponses(params: {
-  membersList: readonly string[];
+  membersList: readonly (string | HouseholdMember)[];
   knownEmails: readonly string[];
   previousResponses?: readonly RsvpResponseRow[] | null;
   knownDietaryTags: readonly string[];
@@ -278,6 +291,7 @@ export function hydrateRsvpFormFromResponses(params: {
 
     return {
       guest_name: member.guest_name,
+      guest_type: member.guest_type,
       attending: saved.attending,
       dietaryTags: parsedDietary.dietaryTags,
       dietaryCustom: parsedDietary.dietaryCustom,
@@ -425,6 +439,34 @@ export function parseGuestMembers(members: string): string[] {
 }
 
 /**
+ * Builds the full ordered household member list from separate `adults` and `children`
+ * spreadsheet columns, falling back to a legacy `members` column if both are empty.
+ */
+export function parseHouseholdMembers(guest: {
+  adults?: string;
+  children?: string;
+  members?: string;
+}): HouseholdMember[] {
+  const adultNames = parseGuestMembers(guest.adults ?? '');
+  const childNames = parseGuestMembers(guest.children ?? '');
+
+  if (adultNames.length > 0 || childNames.length > 0) {
+    return [
+      ...adultNames.map(
+        (guest_name): HouseholdMember => ({ guest_name, guest_type: 'Adult' })
+      ),
+      ...childNames.map(
+        (guest_name): HouseholdMember => ({ guest_name, guest_type: 'Child' })
+      ),
+    ];
+  }
+
+  return parseGuestMembers(guest.members ?? '').map(
+    (guest_name): HouseholdMember => ({ guest_name, guest_type: 'Adult' })
+  );
+}
+
+/**
  * Trims a guest's personal invitation password / code.
  */
 export function normalizeGuestCode(input: string): string {
@@ -565,17 +607,28 @@ export function buildRoomRequestsString(
 }
 
 /**
- * Creates initial per-member RSVP state from a comma-separated members list.
+ * Creates initial per-member RSVP state from household members (or plain names).
  */
 export function createInitialMemberStates(
-  membersList: string[]
+  membersList: readonly (string | HouseholdMember)[]
 ): MemberFormState[] {
-  return membersList.map((name) => ({
-    guest_name: name,
-    attending: '',
-    dietaryTags: [],
-    dietaryCustom: '',
-  }));
+  return membersList.map((entry) =>
+    typeof entry === 'string'
+      ? {
+          guest_name: entry,
+          guest_type: 'Adult' as GuestType,
+          attending: '',
+          dietaryTags: [],
+          dietaryCustom: '',
+        }
+      : {
+          guest_name: entry.guest_name,
+          guest_type: entry.guest_type,
+          attending: '',
+          dietaryTags: [],
+          dietaryCustom: '',
+        }
+  );
 }
 
 /**
@@ -701,6 +754,7 @@ export function buildRsvpPayload(params: {
 
     return {
       guest_name: member.guest_name.trim(),
+      guest_type: member.guest_type === 'Child' ? 'Child' : 'Adult',
       attending,
       dietary_requirements,
       staying_overnight,
@@ -758,15 +812,45 @@ export async function fetchGuestById(
             .filter((row): row is RsvpResponseRow => row !== null)
         : undefined;
 
+      const rawGuest = data.guest as Record<string, unknown>;
+      const readGuestField = (...keys: string[]): string => {
+        for (const key of keys) {
+          if (rawGuest[key] !== undefined && rawGuest[key] !== null) {
+            return String(rawGuest[key]).trim();
+          }
+        }
+        const entries = Object.entries(rawGuest);
+        for (const key of keys) {
+          const target = key.toLowerCase();
+          const match = entries.find(
+            ([k]) => k.trim().toLowerCase() === target
+          );
+          if (match && match[1] !== undefined && match[1] !== null) {
+            return String(match[1]).trim();
+          }
+        }
+        return '';
+      };
+
+      const adults = readGuestField('adults');
+      const children = readGuestField('children');
+      const legacyMembers = readGuestField('members');
+
       return {
         status: 'found',
         guest: {
-          guest_id: String(data.guest.guest_id || cleanedId),
-          household_name: String(data.guest.household_name || 'Our Dear Guests'),
-          members: String(data.guest.members || ''),
-          invite_type: data.guest.invite_type === 'evening' ? 'evening' : 'all_day',
-          language: parseGuestLanguage(data.guest.language ?? data.guest.lang),
-          email: String(data.guest.email ?? data.guest.email_address ?? '').trim(),
+          guest_id: readGuestField('guest_id') || cleanedId,
+          household_name:
+            readGuestField('household_name') || 'Our Dear Guests',
+          adults,
+          children,
+          ...(legacyMembers ? { members: legacyMembers } : {}),
+          invite_type:
+            readGuestField('invite_type').toLowerCase() === 'evening'
+              ? 'evening'
+              : 'all_day',
+          language: parseGuestLanguage(readGuestField('language', 'lang')),
+          email: readGuestField('email', 'email_address'),
         },
         previousResponses:
           previousResponses && previousResponses.length > 0

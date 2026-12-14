@@ -39,10 +39,17 @@ export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
         example: 'The Hargreaves Household',
       },
       {
-        key: 'members',
-        label: 'Members',
-        description: 'Comma-separated list of individual guests in this party',
+        key: 'adults',
+        label: 'Adults',
+        description: 'Comma-separated list of adult guests in this party',
         example: 'Eleanor Hargreaves, Oliver Hargreaves',
+      },
+      {
+        key: 'children',
+        label: 'Children',
+        description:
+          'Comma-separated list of child guests in this party (leave blank if none)',
+        example: 'Baby Hargreaves',
       },
       {
         key: 'invite_type',
@@ -91,6 +98,12 @@ export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
         example: 'Eleanor Hargreaves',
       },
       {
+        key: 'guest_type',
+        label: 'Guest Type',
+        description: 'Whether this guest is an Adult or Child (for headcount tracking)',
+        example: 'Adult',
+      },
+      {
         key: 'attending',
         label: 'Attending',
         description: 'Standardized attendance answer (Yes or No)',
@@ -110,6 +123,19 @@ export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
         example: 'Yes',
       },
       {
+        key: 'notes',
+        label: 'Additional Notes',
+        description: 'Any additional notes or messages from the guest party',
+        example: 'Arriving by train from London',
+      },
+      {
+        key: 'update_emails',
+        label: 'Update Emails',
+        description:
+          'Email address(es) to receive wedding updates (existing + any newly added)',
+        example: 'eleanor@example.com, oliver@example.com',
+      },
+      {
         key: 'rooms_needed',
         label: 'Rooms Needed',
         description:
@@ -122,19 +148,6 @@ export const SHEET_SCHEMA: Record<'guests' | 'responses', SheetTabSchema> = {
         description:
           'Optional room preferences recorded once per party on the first attending guest (e.g. quieter room away from music, extra beds)',
         example: 'Away from the music (quieter room), 1 additional bed',
-      },
-      {
-        key: 'update_emails',
-        label: 'Update Emails',
-        description:
-          'Email address(es) to receive wedding updates (existing + any newly added)',
-        example: 'eleanor@example.com, oliver@example.com',
-      },
-      {
-        key: 'notes',
-        label: 'Additional Notes',
-        description: 'Any additional notes or messages from the guest party',
-        example: 'Arriving by train from London',
       },
     ],
   },

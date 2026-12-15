@@ -3,6 +3,7 @@ import thomasPortrait from '../assets/portraits/thomas-portrait.webp';
 import tiffanyPortrait from '../assets/portraits/tiffany-portrait.webp';
 import { getCopy } from '../data/translations';
 import type { LanguageCode } from '../data/weddingData';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface PortraitSubject {
@@ -248,6 +249,11 @@ export function StoryPortraitIntro({ language }: StoryPortraitIntroProps) {
           loading="eager"
           testId="flourish-story-portraits"
           className="absolute top-1/2 left-1/2 -translate-x-[14%] -translate-y-[56%] w-[245px] sm:w-[385px] lg:w-[435px] max-w-[70vw] h-auto -scale-y-100 rotate-6 opacity-86 sm:opacity-90 z-0"
+        />
+        <GoldGlitterOverlay
+          variant="portraits"
+          testId="glitter-story-portraits"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[55%] w-[390px] sm:w-[640px] lg:w-[720px] max-w-[96vw] h-auto z-[5]"
         />
 
         <div className="relative z-10">

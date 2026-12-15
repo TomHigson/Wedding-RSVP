@@ -16,6 +16,7 @@ import {
   type LanguageCode,
 } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
 const ITINERARY_ILLUSTRATIONS: Record<ItineraryIllustrationId, string> = {
@@ -95,11 +96,16 @@ export function TimetableSection({
                           variant="rings-splat"
                           loading="eager"
                           testId="flourish-ceremony-rings"
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[114px] sm:w-[134px] lg:w-[148px] max-w-none h-auto opacity-88"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[114px] sm:w-[134px] lg:w-[148px] max-w-none h-auto opacity-88 z-0"
                         />
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[82px] sm:w-[94px] lg:w-[102px] aspect-square rounded-full bg-[radial-gradient(circle,rgba(250,246,240,0.95)_0%,rgba(250,246,240,0.8)_42%,rgba(250,246,240,0.34)_64%,rgba(250,246,240,0)_82%)]"
+                          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[82px] sm:w-[94px] lg:w-[102px] aspect-square rounded-full bg-[radial-gradient(circle,rgba(250,246,240,0.95)_0%,rgba(250,246,240,0.8)_42%,rgba(250,246,240,0.34)_64%,rgba(250,246,240,0)_82%)] z-[1]"
+                        />
+                        <GoldGlitterOverlay
+                          variant="rings"
+                          testId="glitter-ceremony-rings"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120px] sm:w-[140px] lg:w-[154px] max-w-none h-auto z-[2]"
                         />
                       </>
                     )}
@@ -109,7 +115,7 @@ export function TimetableSection({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none ${
+                      className={`relative z-10 w-16 h-16 sm:w-[72px] sm:h-[72px] lg:w-[78px] lg:h-[78px] -my-1.5 sm:-my-2 object-contain watercolour-spot-blend select-none pointer-events-none ${
                         isCeremony ? 'contrast-[1.24] saturate-[1.2]' : ''
                       }`}
                     />

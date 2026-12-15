@@ -5,6 +5,7 @@ import {
   type GuestRecord,
   type LanguageCode,
 } from '../data/weddingData';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface HeroSectionProps {
@@ -38,13 +39,23 @@ export function HeroSection({ guest, language }: HeroSectionProps) {
             variant="title-wash-mobile"
             loading="eager"
             testId="flourish-hero-title-mobile"
-            className="sm:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[47%] w-[216px] max-w-[70vw] h-auto opacity-78 z-0"
+            className="sm:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[47%] w-[216px] max-w-[70vw] h-auto opacity-[0.44] z-0"
           />
           <WatercolourFlourish
             variant="title-wash-wide"
             loading="eager"
             testId="flourish-hero-title"
-            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[490px] lg:w-[560px] max-w-[92vw] h-auto opacity-78 z-0"
+            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[490px] lg:w-[560px] max-w-[92vw] h-auto opacity-[0.44] z-0"
+          />
+          <GoldGlitterOverlay
+            variant="mobile"
+            testId="glitter-hero-title-mobile"
+            className="sm:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[252px] max-w-[80vw] h-auto z-[5]"
+          />
+          <GoldGlitterOverlay
+            variant="wide"
+            testId="glitter-hero-title"
+            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] lg:w-[620px] max-w-[94vw] h-auto z-[5]"
           />
 
           <h1 className="relative z-10 font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal leading-[1.03] tracking-tight text-[#2B211B]">

@@ -7,6 +7,7 @@ import {
   type RsvpReactionState,
   type SquiggleFrame,
 } from '../utils/characterScenes';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 
 const SQUIGGLE_INTERVAL_MS = 185;
 const REACTION_STATES: readonly RsvpReactionState[] = [
@@ -94,60 +95,79 @@ export function RsvpCharacterReaction({
       data-reaction-state={state}
       className={`flex flex-col items-center text-center ${className}`}
     >
-      <figure
-        ref={containerRef}
-        role="img"
-        aria-label={RSVP_REACTION_SCENE.alt[state][language]}
-        data-testid="character-scene-10"
-        data-scene-id={10}
-        data-state={state}
-        data-frame={frame}
-        className={`relative ${RSVP_REACTION_SCENE.widthClass} ${RSVP_REACTION_SCENE.aspectClass} max-w-full bg-white watercolour-character-blend select-none pointer-events-none`}
+      <div
+        className={`relative ${RSVP_REACTION_SCENE.widthClass} ${RSVP_REACTION_SCENE.aspectClass} max-w-full`}
       >
-        {REACTION_STATES.map((variant) => {
-          const isCurrent = state === variant;
-          const frames = RSVP_REACTION_SCENE.states[variant];
-          const sizeClass = RSVP_REACTION_SCENE.variantSizeClass[variant];
-          return (
-            <div
-              key={variant}
-              aria-hidden="true"
-              className={`absolute inset-0 flex items-center justify-center transition-opacity ${
-                prefersReducedMotion ? 'duration-150' : 'duration-400'
-              } ease-in-out ${isCurrent ? 'opacity-100' : 'opacity-0'}`}
-            >
+        <figure
+          ref={containerRef}
+          role="img"
+          aria-label={RSVP_REACTION_SCENE.alt[state][language]}
+          data-testid="character-scene-10"
+          data-scene-id={10}
+          data-state={state}
+          data-frame={frame}
+          className="relative w-full h-full bg-white watercolour-character-blend select-none pointer-events-none"
+        >
+          {REACTION_STATES.map((variant) => {
+            const isCurrent = state === variant;
+            const frames = RSVP_REACTION_SCENE.states[variant];
+            const sizeClass = RSVP_REACTION_SCENE.variantSizeClass[variant];
+            return (
               <div
-                className={`relative ${sizeClass} ${RSVP_REACTION_SCENE.aspectClass}`}
+                key={variant}
+                aria-hidden="true"
+                className={`absolute inset-0 flex items-center justify-center transition-opacity ${
+                  prefersReducedMotion ? 'duration-150' : 'duration-400'
+                } ease-in-out ${isCurrent ? 'opacity-100' : 'opacity-0'}`}
               >
-                <img
-                  src={frames.frame1}
-                  alt=""
-                  width={RSVP_REACTION_SCENE.width}
-                  height={RSVP_REACTION_SCENE.height}
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className={`absolute inset-0 w-full h-full object-contain ${
-                    frame === 1 ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-                <img
-                  src={frames.frame2}
-                  alt=""
-                  width={RSVP_REACTION_SCENE.width}
-                  height={RSVP_REACTION_SCENE.height}
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className={`absolute inset-0 w-full h-full object-contain ${
-                    frame === 2 ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
+                <div
+                  className={`relative ${sizeClass} ${RSVP_REACTION_SCENE.aspectClass}`}
+                >
+                  <img
+                    src={frames.frame1}
+                    alt=""
+                    width={RSVP_REACTION_SCENE.width}
+                    height={RSVP_REACTION_SCENE.height}
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                    className={`absolute inset-0 w-full h-full object-contain ${
+                      frame === 1 ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                  <img
+                    src={frames.frame2}
+                    alt=""
+                    width={RSVP_REACTION_SCENE.width}
+                    height={RSVP_REACTION_SCENE.height}
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                    className={`absolute inset-0 w-full h-full object-contain ${
+                      frame === 2 ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </figure>
+            );
+          })}
+        </figure>
+
+        {/* Painted gold glitter sparkling across the celebratory flowers only when attending */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-10 transition-opacity ${
+            prefersReducedMotion ? 'duration-150' : 'duration-400'
+          } ease-in-out ${state === 'attending' ? 'opacity-100' : 'opacity-0'}`}
+        >
+          <GoldGlitterOverlay
+            variant="rsvp-attending"
+            active={state === 'attending'}
+            testId="glitter-rsvp-attending"
+            className="w-full h-full"
+          />
+        </div>
+      </div>
 
       {/* Pre-reserved grid stack so message height never expands or shifts the page */}
       <div className="mt-3 grid max-w-lg w-full px-2">

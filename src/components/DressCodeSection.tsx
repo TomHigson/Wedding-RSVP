@@ -1,6 +1,7 @@
 import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import creamSplashImg from '../assets/swatches/cream.webp';
 import goldSplashImg from '../assets/swatches/gold.webp';
 import redSplashImg from '../assets/swatches/red.webp';
@@ -89,14 +90,23 @@ export function DressCodeSection({
                   key={swatch.id}
                   className="flex flex-col items-center gap-1.5"
                 >
-                  <img
-                    src={asset.src}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    decoding="async"
-                    className={`w-20 h-20 sm:w-24 sm:h-24 object-contain select-none ${asset.blendClass} ${asset.scaleClass}`}
-                  />
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24">
+                    <img
+                      src={asset.src}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      className={`w-full h-full object-contain select-none ${asset.blendClass} ${asset.scaleClass}`}
+                    />
+                    {swatch.id === 'gold' && (
+                      <GoldGlitterOverlay
+                        variant="gold-swatch"
+                        testId="glitter-dress-code-gold"
+                        className="absolute inset-0 w-full h-full z-10"
+                      />
+                    )}
+                  </div>
                   <span className="text-[13.5px] sm:text-[15px] font-medium text-[#2B211B] tracking-wide">
                     {swatch.name[language]}
                   </span>

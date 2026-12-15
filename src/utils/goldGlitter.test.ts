@@ -86,6 +86,13 @@ test('generateGlitterParticles supports rings, portraits, and rsvp-attending var
       ((p.x - 0.605) / 0.115) ** 2 + ((p.y - 0.58) / 0.33) ** 2 < 1;
     assert.ok(!inThomas && !inTiffany, 'rsvp-attending glitter should keep both characters clear');
   }
+
+  const goldSwatch = generateGlitterParticles('gold-swatch');
+  assert.equal(goldSwatch.length, 114);
+  for (const p of goldSwatch) {
+    const dist = Math.hypot(p.x - 0.5, p.y - 0.51);
+    assert.ok(dist <= 0.371, `gold-swatch flake (${p.x}, ${p.y}) extends outside the watercolour blob`);
+  }
 });
 
 test('computeParticleGlint gives frequent crisp white flashes with preserved brief fade-in/out and a few longer-lived glints', () => {

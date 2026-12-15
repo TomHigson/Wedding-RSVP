@@ -3,7 +3,8 @@ export type GlitterVariant =
   | 'mobile'
   | 'rings'
   | 'portraits'
-  | 'rsvp-attending';
+  | 'rsvp-attending'
+  | 'gold-swatch';
 export type GlitterTier = 'large' | 'medium' | 'fine';
 export type GlitterShape = 'hex' | 'shard' | 'dot';
 
@@ -62,6 +63,13 @@ interface VariantLayoutSpec {
   radii: Record<GlitterTier, readonly [number, number]>;
   bounds: { minX: number; maxX: number; minY: number; maxY: number };
   fallback: (rand: () => number) => { x: number; y: number };
+  /** Optional multiplier on angular scroll tilt rate (>1 makes sparkles glimmer more vividly) */
+  tiltRateBoost?: number;
+  /** Optional chance of longer-lived glints (defaults to 0.18) */
+  longLivedChance?: number;
+  /** Optional sharpness override [min, max] for brief and long-lived glints */
+  briefSharpness?: readonly [number, number];
+  longSharpness?: readonly [number, number];
 }
 
 function createMulberry32(seed: number): () => number {
@@ -188,6 +196,20 @@ const RSVP_ATTENDING_CLUSTERS: readonly ClusterAnchor[] = [
   { cx: 0.74, cy: 0.82, rx: 0.075, ry: 0.08, weight: 0.9 },
 ];
 
+// Dense, saturated metallic glitter clusters filling the dress-code gold watercolour puddle
+const GOLD_SWATCH_CLUSTERS: readonly ClusterAnchor[] = [
+  // Rich center puddle core
+  { cx: 0.5, cy: 0.51, rx: 0.14, ry: 0.14, weight: 2.0 },
+  // Upper-left warm gold wash
+  { cx: 0.42, cy: 0.37, rx: 0.11, ry: 0.1, weight: 1.15 },
+  // Right sunlit crest
+  { cx: 0.62, cy: 0.46, rx: 0.11, ry: 0.11, weight: 1.2 },
+  // Lower-left deep pigment pool
+  { cx: 0.38, cy: 0.62, rx: 0.11, ry: 0.1, weight: 1.2 },
+  // Lower-right soft gold bloom
+  { cx: 0.58, cy: 0.63, rx: 0.11, ry: 0.1, weight: 1.1 },
+];
+
 const VARIANT_SPECS: Record<GlitterVariant, VariantLayoutSpec> = {
   wide: {
     seed: 0x20270814,
@@ -267,6 +289,30 @@ const VARIANT_SPECS: Record<GlitterVariant, VariantLayoutSpec> = {
       x: rand() < 0.5 ? lerp(0.11, 0.22, rand()) : lerp(0.78, 0.89, rand()),
       y: lerp(0.22, 0.72, rand()),
     }),
+  },
+  'gold-swatch': {
+    seed: 0x901d2027,
+    clusters: GOLD_SWATCH_CLUSTERS,
+    tierCounts: { large: 14, medium: 28, fine: 72 },
+    radii: {
+      large: [1.85, 2.9],
+      medium: [1.05, 1.75],
+      fine: [0.45, 0.9],
+    },
+    bounds: { minX: 0.12, maxX: 0.88, minY: 0.12, maxY: 0.88 },
+    fallback: (rand) => {
+      const angle = rand() * Math.PI * 2;
+      const dist = Math.sqrt(rand()) * 0.26;
+      return {
+        x: 0.5 + Math.cos(angle) * dist,
+        y: 0.51 + Math.sin(angle) * dist,
+      };
+    },
+    // Extra lively specular catch rate so the gold swatch genuinely glimmers as you scroll
+    tiltRateBoost: 1.38,
+    longLivedChance: 0.28,
+    briefSharpness: [36, 76],
+    longSharpness: [7, 13],
   },
 };
 
@@ -366,6 +412,13 @@ function isExcludedForVariant(
     return false;
   }
 
+  if (variant === 'gold-swatch') {
+    // Keep glitter organically contained inside the masked gold watercolour puddle
+    const distFromBlob = Math.hypot(x - 0.5, y - 0.51);
+    const maxRadius = tier === 'fine' ? 0.37 : tier === 'medium' ? 0.33 : 0.29;
+    return distFromBlob > maxRadius;
+  }
+
   // 'rsvp-attending': keep Thomas and Tiffany's faces & outfits clear while sparkling across the surrounding flowers
   if (insideEllipse(x, y, 0.395, 0.52, 0.125, 0.32)) return true;
   if (insideEllipse(x, y, 0.605, 0.58, 0.115, 0.33)) return true;
@@ -430,12 +483,15 @@ export function generateGlitterParticles(
       const basePhase =
         ((i / Math.max(1, count)) * Math.PI * 2 + rand() * 0.9) % (Math.PI * 2);
 
-      // ~18% of particles have broader, longer-lived glints; ~82% flash on and off very briefly
+      // ~18% of particles (more for gold-swatch) have broader, longer-lived glints; majority flash on and off very briefly
       // Scaled inversely with (angularSpeed)^2 so fade-in/out duration stays identical while glinting more often
-      const isLongLived = rand() < 0.18;
+      const isLongLived = rand() < (spec.longLivedChance ?? 0.18);
+      const [longMin, longMax] = spec.longSharpness ?? [10, 18];
+      const [briefMin, briefMax] = spec.briefSharpness ?? [58, 116];
       const glintSharpness = isLongLived
-        ? lerp(10, 18, rand())
-        : lerp(58, 116, rand());
+        ? lerp(longMin, longMax, rand())
+        : lerp(briefMin, briefMax, rand());
+      const rateBoost = spec.tiltRateBoost ?? 1;
 
       particles.push({
         x,
@@ -447,13 +503,12 @@ export function generateGlitterParticles(
         tiltScaleY:
           tier === 'fine' ? lerp(0.86, 1.0, rand()) : lerp(0.76, 1.0, rand()),
         tiltPhase: basePhase,
-        // Gentle per-particle angular rates so each flake glints infrequently as you scroll
         tiltRate:
-          tier === 'large'
+          (tier === 'large'
             ? lerp(0.72, 1.12, rand())
             : tier === 'medium'
             ? lerp(0.8, 1.22, rand())
-            : lerp(0.86, 1.32, rand()),
+            : lerp(0.86, 1.32, rand())) * rateBoost,
         glintSharpness,
         baseTone: rand(),
         baseAlpha:

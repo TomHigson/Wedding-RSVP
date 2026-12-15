@@ -93,6 +93,14 @@ test('generateGlitterParticles supports rings, portraits, and rsvp-attending var
     const dist = Math.hypot(p.x - 0.5, p.y - 0.51);
     assert.ok(dist <= 0.371, `gold-swatch flake (${p.x}, ${p.y}) extends outside the watercolour blob`);
   }
+
+  const ctaSweep = generateGlitterParticles('cta-sweep');
+  assert.equal(ctaSweep.length, 80);
+  for (const p of ctaSweep) {
+    const hiddenUnderButton =
+      p.x >= 0.24 && p.x <= 0.76 && p.y >= 0.3 && p.y <= 0.7;
+    assert.ok(!hiddenUnderButton, `cta-sweep flake (${p.x}, ${p.y}) sits hidden under button core`);
+  }
 });
 
 test('computeParticleGlint gives frequent crisp white flashes with preserved brief fade-in/out and a few longer-lived glints', () => {

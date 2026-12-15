@@ -12,6 +12,7 @@ import { BotanicalDivider } from './BotanicalParallax';
 import { CharacterScene } from './CharacterScene';
 import { DressCodeSection } from './DressCodeSection';
 import { GiftsSection } from './GiftsSection';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface FaqSectionProps {
@@ -216,6 +217,11 @@ export function FaqSection({
                   variant="cta-sweep"
                   testId="flourish-faq-stay-cta"
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[325px] sm:w-[375px] max-w-[122%] h-auto opacity-92 z-0"
+                />
+                <GoldGlitterOverlay
+                  variant="cta-sweep"
+                  testId="glitter-faq-stay-cta"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[325px] sm:w-[375px] max-w-[122%] h-auto z-[5]"
                 />
                 <button
                   type="button"

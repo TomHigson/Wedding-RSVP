@@ -197,6 +197,11 @@ export function GuestGateScreen({
                   testId="flourish-gate-cta"
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[46%] w-[330px] sm:w-[410px] max-w-[110%] h-auto scale-y-[0.74] opacity-88 z-0"
                 />
+                <GoldGlitterOverlay
+                  variant="cta-sweep"
+                  testId="glitter-gate-cta"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[46%] w-[330px] sm:w-[410px] max-w-[110%] h-auto z-[5]"
+                />
                 <button
                   type="submit"
                   disabled={verifyingCode}

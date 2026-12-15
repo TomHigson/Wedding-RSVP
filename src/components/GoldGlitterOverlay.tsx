@@ -22,6 +22,7 @@ const CANONICAL_SIZE: Record<GlitterVariant, { width: number; height: number }> 
     portraits: { width: 680, height: 380 },
     'rsvp-attending': { width: 540, height: 308 },
     'gold-swatch': { width: 96, height: 96 },
+    'cta-sweep': { width: 380, height: 129 },
   };
 
 const ASPECT_CLASS: Record<GlitterVariant, string> = {
@@ -31,6 +32,7 @@ const ASPECT_CLASS: Record<GlitterVariant, string> = {
   portraits: 'aspect-[680/380]',
   'rsvp-attending': 'aspect-[300/171]',
   'gold-swatch': 'aspect-square',
+  'cta-sweep': 'aspect-[920/313]',
 };
 
 function drawHexPath(

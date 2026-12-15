@@ -51,6 +51,7 @@ import {
 import { resolveRsvpReactionState } from '../utils/characterScenes';
 import { BotanicalDivider } from './BotanicalParallax';
 import { CharacterScene } from './CharacterScene';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { RsvpCharacterReaction } from './RsvpCharacterReaction';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
@@ -1393,6 +1394,11 @@ export function RsvpSection({
                 variant="cta-sweep"
                 testId="flourish-rsvp-submit"
                 className="absolute top-1/2 left-1/2 -translate-x-[53%] -translate-y-1/2 w-[255px] sm:w-[268px] max-w-[84vw] h-auto scale-y-[1.12] opacity-95 z-0"
+              />
+              <GoldGlitterOverlay
+                variant="cta-sweep"
+                testId="glitter-rsvp-submit"
+                className="absolute top-1/2 left-1/2 -translate-x-[53%] -translate-y-1/2 w-[255px] sm:w-[268px] max-w-[84vw] h-auto z-[5]"
               />
               <button
                 type="submit"

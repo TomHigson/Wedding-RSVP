@@ -3,6 +3,7 @@ import giftSketch from '../assets/icons/gift.webp';
 import { getCopy } from '../data/translations';
 import { WEDDING_CONFIG, type LanguageCode } from '../data/weddingData';
 import { BotanicalDivider } from './BotanicalParallax';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
 interface GiftsSectionProps {
@@ -64,6 +65,11 @@ export function GiftsSection({
               variant="cta-sweep"
               testId="flourish-gifts-cta"
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[390px] sm:w-[495px] max-w-[96vw] h-auto opacity-95 z-0"
+            />
+            <GoldGlitterOverlay
+              variant="cta-sweep"
+              testId="glitter-gifts-cta"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[390px] sm:w-[495px] max-w-[96vw] h-auto z-[5]"
             />
             <a
               href={hasFundUrl ? rawUrl : '#'}

@@ -4,7 +4,8 @@ export type GlitterVariant =
   | 'rings'
   | 'portraits'
   | 'rsvp-attending'
-  | 'gold-swatch';
+  | 'gold-swatch'
+  | 'cta-sweep';
 export type GlitterTier = 'large' | 'medium' | 'fine';
 export type GlitterShape = 'hex' | 'shard' | 'dot';
 
@@ -210,6 +211,21 @@ const GOLD_SWATCH_CLUSTERS: readonly ClusterAnchor[] = [
   { cx: 0.58, cy: 0.63, rx: 0.11, ry: 0.1, weight: 1.1 },
 ];
 
+// Subtle, restrained glitter clusters hugging the feathered ends & edges of cta-sweep button flourishes
+const CTA_SWEEP_CLUSTERS: readonly ClusterAnchor[] = [
+  // Feathered left brushstroke tail
+  { cx: 0.14, cy: 0.48, rx: 0.07, ry: 0.17, weight: 1.45 },
+  { cx: 0.25, cy: 0.27, rx: 0.075, ry: 0.075, weight: 0.85 },
+  { cx: 0.27, cy: 0.72, rx: 0.075, ry: 0.085, weight: 0.8 },
+  // Right brushstroke bloom & droplets
+  { cx: 0.85, cy: 0.5, rx: 0.075, ry: 0.18, weight: 1.5 },
+  { cx: 0.72, cy: 0.26, rx: 0.08, ry: 0.08, weight: 0.85 },
+  { cx: 0.72, cy: 0.75, rx: 0.085, ry: 0.085, weight: 0.85 },
+  // Gentle top & bottom brushstroke crests peeking past the button
+  { cx: 0.5, cy: 0.18, rx: 0.13, ry: 0.05, weight: 0.6 },
+  { cx: 0.48, cy: 0.82, rx: 0.13, ry: 0.05, weight: 0.6 },
+];
+
 const VARIANT_SPECS: Record<GlitterVariant, VariantLayoutSpec> = {
   wide: {
     seed: 0x20270814,
@@ -314,6 +330,24 @@ const VARIANT_SPECS: Record<GlitterVariant, VariantLayoutSpec> = {
     briefSharpness: [36, 76],
     longSharpness: [7, 13],
   },
+  'cta-sweep': {
+    seed: 0xc7a52027,
+    clusters: CTA_SWEEP_CLUSTERS,
+    tierCounts: { large: 8, medium: 18, fine: 54 },
+    radii: {
+      large: [1.75, 2.7],
+      medium: [0.95, 1.6],
+      fine: [0.42, 0.82],
+    },
+    bounds: { minX: 0.05, maxX: 0.95, minY: 0.11, maxY: 0.89 },
+    fallback: (rand) => ({
+      x: rand() < 0.5 ? lerp(0.1, 0.19, rand()) : lerp(0.81, 0.9, rand()),
+      y: lerp(0.32, 0.68, rand()),
+    }),
+    // Delicate, subtle sparkle rate so buttons feel refined rather than competing with focal art
+    tiltRateBoost: 0.82,
+    longLivedChance: 0.12,
+  },
 };
 
 function pickCluster(
@@ -417,6 +451,15 @@ function isExcludedForVariant(
     const distFromBlob = Math.hypot(x - 0.5, y - 0.51);
     const maxRadius = tier === 'fine' ? 0.37 : tier === 'medium' ? 0.33 : 0.29;
     return distFromBlob > maxRadius;
+  }
+
+  if (variant === 'cta-sweep') {
+    // Avoid wasting flakes hidden behind the central solid crimson CTA button
+    if (x >= 0.24 && x <= 0.76 && y >= 0.3 && y <= 0.7) return true;
+    // Trim transparent outer corners of the cta-sweep brushstroke silhouette
+    if (x < 0.14 && (y < 0.28 || y > 0.72)) return true;
+    if (x > 0.88 && y < 0.24) return true;
+    return false;
   }
 
   // 'rsvp-attending': keep Thomas and Tiffany's faces & outfits clear while sparkling across the surrounding flowers

@@ -8,6 +8,7 @@ import {
   VIEW_ORDER,
   type ViewId,
 } from '../utils/navigation';
+import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 import { LanguageToggle } from './LanguageToggle';
 import { WatercolourFlourish } from './WatercolourFlourish';
 
@@ -295,6 +296,11 @@ export function ViewPagerNav({
                 variant="cta-sweep"
                 testId="flourish-pager-rsvp"
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[335px] sm:w-[410px] max-w-[94vw] h-auto opacity-95 z-0"
+              />
+              <GoldGlitterOverlay
+                variant="cta-sweep"
+                testId="glitter-pager-rsvp"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[335px] sm:w-[410px] max-w-[94vw] h-auto z-[5]"
               />
               <button
                 type="button"

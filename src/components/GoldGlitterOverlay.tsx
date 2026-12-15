@@ -185,8 +185,21 @@ export function GoldGlitterOverlay({
     let rafId: number | null = null;
     let cssWidth = canonical.width;
     let cssHeight = canonical.height;
-    let currentScroll = prefersReduced ? 0 : window.scrollY;
-    let targetScroll = currentScroll;
+    let lastDrawnScroll = prefersReduced ? 0 : window.scrollY;
+
+    const renderCurrentScroll = () => {
+      if (cssWidth <= 0 || cssHeight <= 0) return;
+      const scrollY = prefersReduced ? 0 : window.scrollY;
+      lastDrawnScroll = scrollY;
+      drawGlitterFrame(
+        ctx,
+        cssWidth,
+        cssHeight,
+        particles,
+        scrollY,
+        canonical.width
+      );
+    };
 
     const resizeCanvas = () => {
       const rect = canvas.getBoundingClientRect();
@@ -201,45 +214,20 @@ export function GoldGlitterOverlay({
         canvas.height = pixelH;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawGlitterFrame(
-        ctx,
-        cssWidth,
-        cssHeight,
-        particles,
-        currentScroll,
-        canonical.width
-      );
+      renderCurrentScroll();
     };
 
-    const tick = () => {
+    const flushScrollFrame = () => {
       rafId = null;
-      const diff = targetScroll - currentScroll;
-      if (Math.abs(diff) < 0.15) {
-        currentScroll = targetScroll;
-      } else {
-        // Fluid sweep so brief 5–10px mirror flashes catch the eye cleanly even on notched mouse wheels
-        const step = Math.sign(diff) * Math.min(Math.abs(diff) * 0.34, 14);
-        currentScroll += Math.abs(step) < 0.15 ? diff : step;
-        rafId = window.requestAnimationFrame(tick);
-      }
-
-      if (cssWidth > 0 && cssHeight > 0) {
-        drawGlitterFrame(
-          ctx,
-          cssWidth,
-          cssHeight,
-          particles,
-          currentScroll,
-          canonical.width
-        );
-      }
+      if (prefersReduced) return;
+      if (window.scrollY === lastDrawnScroll) return;
+      renderCurrentScroll();
     };
 
     const handleScroll = () => {
       if (prefersReduced) return;
-      targetScroll = window.scrollY;
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(flushScrollFrame);
       }
     };
 

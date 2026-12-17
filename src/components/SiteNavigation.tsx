@@ -317,25 +317,25 @@ export function ViewPagerNav({
         <div
           className={
             showRsvpButton
-              ? 'col-start-1 row-start-2 md:col-start-1 md:row-start-1 justify-self-start'
-              : ''
+              ? 'relative z-10 col-start-1 row-start-2 md:col-start-1 md:row-start-1 justify-self-start max-w-full'
+              : 'relative z-10 max-w-full'
           }
         >
           {prev ? (
             <button
               type="button"
               onClick={() => onSelectView(prev)}
-              className="group inline-flex items-center gap-2.5 min-h-[48px] py-2 pr-3 text-left text-[#3E3128] hover:text-[#7E2326] transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2.5 max-w-full min-h-[48px] px-3 sm:px-4 py-2 rounded-lg bg-[#FDFBF7]/86 hover:bg-[#FDFBF7]/96 backdrop-blur-[3px] border border-[#CFA95B]/35 hover:border-[#CFA95B]/70 shadow-[0_1px_8px_rgba(122,87,26,0.06)] text-left text-[#3E3128] hover:text-[#7E2326] transition-[background-color,border-color,color] duration-200 cursor-pointer"
             >
               <ArrowLeft
                 className="w-4 h-4 text-[#A27727] group-hover:text-[#7E2326] transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0"
                 aria-hidden="true"
               />
-              <span>
-                <span className="block text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
+              <span className="min-w-0">
+                <span className="block text-[12px] sm:text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
                   {copy.nav.previousView}
                 </span>
-                <span className="font-serif text-xl sm:text-2xl text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
+                <span className="block font-serif text-lg sm:text-2xl leading-snug text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
                   {copy.nav.views[prev]}
                 </span>
               </span>
@@ -348,21 +348,21 @@ export function ViewPagerNav({
         <div
           className={
             showRsvpButton
-              ? 'col-start-2 row-start-2 md:col-start-3 md:row-start-1 justify-self-end'
-              : ''
+              ? 'relative z-10 col-start-2 row-start-2 md:col-start-3 md:row-start-1 justify-self-end max-w-full'
+              : 'relative z-10 max-w-full'
           }
         >
           {next ? (
             <button
               type="button"
               onClick={() => onSelectView(next)}
-              className="group inline-flex items-center gap-2.5 min-h-[48px] py-2 pl-3 text-right text-[#3E3128] hover:text-[#7E2326] transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2.5 max-w-full min-h-[48px] px-3 sm:px-4 py-2 rounded-lg bg-[#FDFBF7]/86 hover:bg-[#FDFBF7]/96 backdrop-blur-[3px] border border-[#CFA95B]/35 hover:border-[#CFA95B]/70 shadow-[0_1px_8px_rgba(122,87,26,0.06)] text-right text-[#3E3128] hover:text-[#7E2326] transition-[background-color,border-color,color] duration-200 cursor-pointer"
             >
-              <span>
-                <span className="block text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
+              <span className="min-w-0">
+                <span className="block text-[12px] sm:text-[12.5px] uppercase tracking-[0.16em] text-[#7A571A]">
                   {copy.nav.nextView}
                 </span>
-                <span className="font-serif text-xl sm:text-2xl text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
+                <span className="block font-serif text-lg sm:text-2xl leading-snug text-[#2B211B] group-hover:text-[#7E2326] transition-colors">
                   {copy.nav.views[next]}
                 </span>
               </span>

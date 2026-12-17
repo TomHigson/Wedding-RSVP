@@ -4,14 +4,10 @@ import {
   evaluateCharacterRevealState,
   getCharacterSceneAlt,
   getCharacterSceneById,
-  getNextSquiggleFrame,
   type CharacterPhase,
   type CharacterSceneConfig,
-  type SquiggleFrame,
 } from '../utils/characterScenes';
 import { autoScrollLock } from '../utils/autoScrollLock';
-
-const SQUIGGLE_INTERVAL_MS = 185; // ~5.4 fps classic hand-drawn squigglevision line boil
 
 interface CharacterSceneProps {
   sceneId: CharacterSceneConfig['id'];
@@ -21,10 +17,8 @@ interface CharacterSceneProps {
 
 /**
  * Storybook watercolour character vignette placed at natural section breaks.
- * - Rapidly alternates between frames 1 and 2 for a hand-drawn squigglevision effect
- *   while visible in or near the viewport (respecting `prefers-reduced-motion`).
- * - Displays the `before` scene while in the bottom half of the viewport, then smoothly
- *   cross-fades to the humorous `after` reveal once scrolled into the top half.
+ * Displays the static `before` illustration while in the bottom half of the viewport,
+ * then smoothly cross-fades to the humorous `after` reveal once scrolled into the top half.
  */
 export function CharacterScene({
   sceneId,
@@ -39,8 +33,6 @@ export function CharacterScene({
   const [isScrollLocked, setIsScrollLocked] = useState<boolean>(() =>
     autoScrollLock.isLocked()
   );
-  const [frame, setFrame] = useState<SquiggleFrame>(1);
-  const [isNearViewport, setIsNearViewport] = useState(sceneId === 1);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,39 +46,6 @@ export function CharacterScene({
     mq.addEventListener('change', handleChange);
     return () => mq.removeEventListener('change', handleChange);
   }, []);
-
-  // Only run squigglevision frame ticks when near/within the viewport
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setIsNearViewport(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        setIsNearViewport(Boolean(entry?.isIntersecting));
-      },
-      { rootMargin: '240px 0px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  // Rapid 2-frame squigglevision cycle
-  useEffect(() => {
-    if (!isNearViewport || prefersReducedMotion) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      setFrame((prev) => getNextSquiggleFrame(prev));
-    }, SQUIGGLE_INTERVAL_MS);
-
-    return () => window.clearInterval(timer);
-  }, [isNearViewport, prefersReducedMotion]);
 
   // Scroll-driven before (bottom half) -> after (top half) reveal.
   // Locked into `before` while the page is auto-scrolling to the top so
@@ -174,7 +133,6 @@ export function CharacterScene({
         data-testid={`character-scene-${scene.id}`}
         data-scene-id={scene.id}
         data-phase={phase}
-        data-frame={frame}
         className={`relative ${scene.widthClass} ${scene.aspectClass} max-w-full bg-white watercolour-character-blend select-none pointer-events-none`}
       >
         {/* BEFORE state (bottom half of viewport) */}
@@ -196,21 +154,7 @@ export function CharacterScene({
             loading={imgLoading}
             decoding="async"
             draggable={false}
-            className={`absolute inset-0 w-full h-full object-contain ${
-              frame === 1 ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-          <img
-            src={scene.before.frame2}
-            alt=""
-            width={scene.width}
-            height={scene.height}
-            loading={imgLoading}
-            decoding="async"
-            draggable={false}
-            className={`absolute inset-0 w-full h-full object-contain ${
-              frame === 2 ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="absolute inset-0 w-full h-full object-contain"
           />
         </div>
 
@@ -233,21 +177,7 @@ export function CharacterScene({
             loading={imgLoading}
             decoding="async"
             draggable={false}
-            className={`absolute inset-0 w-full h-full object-contain ${
-              frame === 1 ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-          <img
-            src={scene.after.frame2}
-            alt=""
-            width={scene.width}
-            height={scene.height}
-            loading={imgLoading}
-            decoding="async"
-            draggable={false}
-            className={`absolute inset-0 w-full h-full object-contain ${
-              frame === 2 ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="absolute inset-0 w-full h-full object-contain"
           />
         </div>
       </figure>

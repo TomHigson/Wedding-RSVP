@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getCopy } from '../data/translations';
 import type { LanguageCode } from '../data/weddingData';
 import {
-  getNextSquiggleFrame,
   RSVP_REACTION_SCENE,
   type RsvpReactionState,
-  type SquiggleFrame,
 } from '../utils/characterScenes';
 import { GoldGlitterOverlay } from './GoldGlitterOverlay';
 
-const SQUIGGLE_INTERVAL_MS = 185;
 const REACTION_STATES: readonly RsvpReactionState[] = [
   'waiting',
   'attending',
@@ -23,7 +20,7 @@ interface RsvpCharacterReactionProps {
 }
 
 /**
- * Reactive squigglevision character vignette at the bottom of the RSVP view.
+ * Reactive character vignette at the bottom of the RSVP view.
  * Blends directly onto the aged-paper backdrop and smoothly transitions
  * between `waiting`, `attending`, and `not_attending` states with pre-reserved
  * message space so toggling attendance never causes page height jumps.
@@ -34,10 +31,7 @@ export function RsvpCharacterReaction({
   className = '',
 }: RsvpCharacterReactionProps) {
   const copy = getCopy(language);
-  const containerRef = useRef<HTMLElement | null>(null);
 
-  const [frame, setFrame] = useState<SquiggleFrame>(1);
-  const [isNearViewport, setIsNearViewport] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,37 +44,6 @@ export function RsvpCharacterReaction({
     mq.addEventListener('change', handleChange);
     return () => mq.removeEventListener('change', handleChange);
   }, []);
-
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setIsNearViewport(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        setIsNearViewport(Boolean(entry?.isIntersecting));
-      },
-      { rootMargin: '240px 0px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isNearViewport || prefersReducedMotion) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      setFrame((prev) => getNextSquiggleFrame(prev));
-    }, SQUIGGLE_INTERVAL_MS);
-
-    return () => window.clearInterval(timer);
-  }, [isNearViewport, prefersReducedMotion]);
 
   const activeMessage =
     state === 'attending'
@@ -99,13 +62,11 @@ export function RsvpCharacterReaction({
         className={`relative ${RSVP_REACTION_SCENE.widthClass} ${RSVP_REACTION_SCENE.aspectClass} max-w-full`}
       >
         <figure
-          ref={containerRef}
           role="img"
           aria-label={RSVP_REACTION_SCENE.alt[state][language]}
           data-testid="character-scene-10"
           data-scene-id={10}
           data-state={state}
-          data-frame={frame}
           className="relative w-full h-full bg-white watercolour-character-blend select-none pointer-events-none"
         >
           {REACTION_STATES.map((variant) => {
@@ -131,21 +92,7 @@ export function RsvpCharacterReaction({
                     loading="eager"
                     decoding="async"
                     draggable={false}
-                    className={`absolute inset-0 w-full h-full object-contain ${
-                      frame === 1 ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                  <img
-                    src={frames.frame2}
-                    alt=""
-                    width={RSVP_REACTION_SCENE.width}
-                    height={RSVP_REACTION_SCENE.height}
-                    loading="eager"
-                    decoding="async"
-                    draggable={false}
-                    className={`absolute inset-0 w-full h-full object-contain ${
-                      frame === 2 ? 'opacity-100' : 'opacity-0'
-                    }`}
+                    className="absolute inset-0 w-full h-full object-contain"
                   />
                 </div>
               </div>
